@@ -61,7 +61,8 @@
   /* Tourne-disque des pages (et de l'accueil) */
   var deck = document.querySelector(".deck");
   if (deck && deck.offsetParent !== null) {
-    if (deck.dataset.joue === "oui") {
+    /* avec une touche START/STOP, le disque ne tourne que pendant la musique */
+    if (deck.dataset.joue === "oui" && !document.querySelector(".deck-lecture")) {
       setTimeout(function () { deck.classList.add("joue"); }, calme.matches ? 0 : 350);
     }
     tourner(deck, deck.querySelector(".deck-rond"), deck.querySelector(".deck-vinyle"), 190, 200, 440,
@@ -195,7 +196,7 @@
     setTimeout(function () { demarre = true; }, 1300);
     if (platine.offsetParent !== null) {
       tourner(svgP, platine.querySelector(".rond"), platine.querySelector(".vinyle"), 340, 340, 820,
-        function () { return demarre; }, 30);
+        function () { return demarre && platine.classList.contains("en-lecture"); }, 30);
     }
   }
 
@@ -296,10 +297,11 @@
     var commandes = document.querySelectorAll(".ecoute-bouton, .deck-lecture");
     var lecteurYt = ecouteBloc.querySelector(".ecoute-lecteur");
     var deckEcoute = document.querySelector(".deck");
-    var deckAuto = deckEcoute && deckEcoute.dataset.joue === "oui";
+    var platineEcoute = document.querySelector(".platine");
     var marquer = function (enLecture) {
       commandes.forEach(function (b) { b.setAttribute("aria-pressed", enLecture ? "true" : "false"); });
-      if (deckEcoute && !deckAuto) deckEcoute.classList.toggle("joue", enLecture);
+      if (deckEcoute) deckEcoute.classList.toggle("joue", enLecture);
+      if (platineEcoute) platineEcoute.classList.toggle("en-lecture", enLecture);
     };
     var lancerYt = function () {
       var f = document.createElement("iframe");
