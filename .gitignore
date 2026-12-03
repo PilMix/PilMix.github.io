@@ -1,0 +1,14 @@
+# Sources de travail : ne pas publier sur GitHub Pages
+*.pdf
+!assets/doc/*.pdf
+skills/
+skills-lock.json
+.claude/
+.impeccable/questions/
+outils/__pycache__/
+.agents/
+.playwright/
+LINKEDIN.md
+.impeccable/review/
+.impeccable/hook.cache.json
+.impeccable/mocks/

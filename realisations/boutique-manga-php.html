@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique de mangas · Valentin Boubil</title>
+<meta name="description" content="Une boutique en ligne complète : catalogue, panier, comptes, commandes en transaction et espace d&amp;#x27;administration.">
+<meta name="author" content="Valentin Boubil">
+<meta property="og:title" content="Boutique de mangas · Valentin Boubil">
+<meta property="og:description" content="Une boutique en ligne complète : catalogue, panier, comptes, commandes en transaction et espace d&amp;#x27;administration.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body class="p-fiche">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<div class="feuille">
+<header class="entete">
+  <a class="marque" href="../index.html">
+    <svg class="marque-disque" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="#050505" stroke="#3e3a3b"/><circle cx="16" cy="16" r="12" fill="none" stroke="#2a2728" stroke-width=".8"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#2a2728" stroke-width=".8"/><circle cx="16" cy="16" r="6" fill="#f2b33d"/><circle cx="16" cy="16" r="1.4" fill="#050505"/><path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#f3f2ee" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+    <span class="marque-nom">Valentin Boubil</span>
+    <span class="marque-feuille">BUT Informatique · Parcours IAMSI</span>
+  </a>
+  <details class="menu">
+    <summary><span>Menu</span><span class="burger" aria-hidden="true"></span></summary>
+    <nav aria-label="Navigation principale"><ul><li><a href="../index.html">Accueil</a></li><li><a href="../parcours.html">Parcours & CV</a></li><li><a href="../realisations.html" aria-current="page">Réalisations</a></li><li><a href="../ia.html">IA & projets</a></li><li><a href="../apprentissage.html">Apprentissage</a></li><li><a href="../passions.html">Passions</a></li><li><a href="../contact.html">Contact</a></li></ul></nav>
+  </details>
+  <nav class="nav-large" aria-label="Navigation principale"><ul><li><a href="../index.html">Accueil</a></li><li><a href="../parcours.html">Parcours & CV</a></li><li><a href="../realisations.html" aria-current="page">Réalisations</a></li><li><a href="../ia.html">IA & projets</a></li><li><a href="../apprentissage.html">Apprentissage</a></li><li><a href="../passions.html">Passions</a></li><li><a href="../contact.html">Contact</a></li></ul></nav>
+</header>
+<main id="contenu">
+
+<article class="fiche">
+  <header class="fiche-tete">
+    <p class="fil"><a href="../realisations.html">Réalisations</a> <span aria-hidden="true">/</span> <svg class="sym" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--c-academique)" stroke-width="1.7"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="var(--c-academique)" stroke-width=".9" opacity=".6"/><circle cx="10" cy="10" r="1.9" fill="var(--c-academique)"/></svg> Projet académique</p>
+    <h1>Boutique de mangas</h1>
+    <p class="fiche-sous">R3.01 Développement web · Site e-commerce en PHP natif (MVC)</p>
+    <p class="fiche-resume">Une boutique en ligne complète : catalogue, panier, comptes, commandes en transaction et espace d'administration.</p>
+  </header>
+  <aside class="cartouche" aria-label="Fiche d'identité du projet">
+    <dl>
+      <div><dt>Période</dt><dd>Automne 2026</dd></div>
+      <div><dt>Durée</dt><dd>Projet de ressource, plusieurs semaines</dd></div>
+      <div><dt>Équipe</dt><dd>Trinôme (part de travail : 1/3 chacun)</dd></div>
+      <div><dt>Mon rôle</dt><dd>Mise en place du projet, base de données, commandes</dd></div>
+      <div><dt>Outils</dt><dd><ul class="outils"><li>PHP 8</li><li>PDO</li><li>MariaDB</li><li>Architecture MVC</li><li>Autoloader PSR-4</li><li>GitLab</li></ul></dd></div>
+      <div><dt>Compétences</dt><dd class="comp-liste"><span class="comp" title="Réaliser un développement d&#x27;applications"><b>C1</b> Réaliser</span><span class="comp" title="Gérer des données de l&#x27;information"><b>C4</b> Gérer</span><span class="comp" title="Collaborer au sein d&#x27;une équipe informatique"><b>C6</b> Collaborer</span></dd></div>
+    </dl>
+  </aside>
+  <div class="fiche-corps">
+    <section aria-labelledby="h-contexte"><h2 id="h-contexte">Contexte</h2><p>Projet de la ressource R3.01 : réaliser un site e-commerce en PHP sans framework, en reprenant l'architecture vue en TD (contrôleur frontal, MVC, repositories génériques). Nous avons choisi de vendre des tomes de mangas. Le site est déployé sur le serveur web de l'IUT.</p></section>
+    <section aria-labelledby="h-fait"><h2 id="h-fait">Ce qui a été réalisé</h2>
+      <div class="deux-volets">
+        <div><h3>Technique et réalisation</h3><ul class="puces"><li><strong>Base de données :</strong> schéma MariaDB avec clés étrangères, contraintes UNIQUE et CHECK, tables préfixées.</li><li><strong>Commandes en transaction :</strong> le stock n'est décrémenté que s'il est suffisant ; au moindre problème, tout est annulé (rollback).</li><li><strong>Sécurité :</strong> requêtes préparées, échappement HTML/URL, mots de passe hachés, contrôle d'accès sur les pages utilisateur et administrateur.</li></ul></div>
+        <div><h3>Gestion de projet et analyse</h3><ul class="puces"><li><strong>Organisation :</strong> dépôt GitLab commun, répartition validée par les trois membres, un fichier de contributions par personne.</li><li><strong>Qualité :</strong> relecture croisée et corrections finales avant le rendu.</li><li><strong>Lien IAMSI :</strong> un site marchand, c'est un petit système d'information (clients, stocks, commandes) à garder cohérent.</li></ul></div>
+      </div>
+    </section>
+    <section aria-labelledby="h-contrib" class="contribution"><h2 id="h-contrib">Ma contribution</h2><p>Mise en place du projet et de la base de données, puis développement du catalogue, du passage de commande (transaction PDO), de l'historique et du détail des commandes, ainsi que de la navigation. Côté modèle : les repositories des genres, des mangas et des lignes de commande. Corrections et relecture finale à ma charge. L'IA a servi de relecteur : explication d'erreurs et recherche de failles de sécurité.</p></section>
+    <section aria-labelledby="h-preuves"><h2 id="h-preuves">Preuves</h2><div class="preuves preuves-2"><figure><a href="../assets/img/php-catalogue.webp" class="zoom" aria-label="Agrandir l'image : Le catalogue déployé : disponibilité calculée à partir du stock en base."><img src="../assets/img/php-catalogue.webp" alt="Le catalogue déployé : disponibilité calculée à partir du stock en base." loading="lazy"></a><figcaption><span class="fig-num">Fig. 1</span> Le catalogue déployé : disponibilité calculée à partir du stock en base.</figcaption></figure><figure><a href="../assets/img/php-detail.webp" class="zoom" aria-label="Agrandir l'image : La fiche d&#x27;un tome, avec l&#x27;ajout au panier."><img src="../assets/img/php-detail.webp" alt="La fiche d&#x27;un tome, avec l&#x27;ajout au panier." loading="lazy"></a><figcaption><span class="fig-num">Fig. 2</span> La fiche d'un tome, avec l'ajout au panier.</figcaption></figure></div><figure class="code"><pre><code>$pdo-&gt;beginTransaction();
+try {
+    $sqlStock = &quot;UPDATE p_manga SET stock = stock - :quantiteTag
+                 WHERE idManga = :idMangaTag AND stock &gt;= :quantiteMinTag&quot;;
+    $pdoStatementStock = $pdo-&gt;prepare($sqlStock);
+    foreach ($lignes as $ligne) {
+        $pdoStatementStock-&gt;execute([...]);
+        if ($pdoStatementStock-&gt;rowCount() === 0) {
+            throw new Exception(&quot;Stock insuffisant pour « &quot; . $ligne[&#x27;manga&#x27;]-&gt;getNom() . &quot; »&quot;);
+        }
+    }
+    // création de la commande et de ses lignes…
+    $pdo-&gt;commit();
+} catch (Exception $e) {
+    $pdo-&gt;rollBack();
+}</code></pre><figcaption>Extrait de CommandeRepository::enregistrerCommande(), que j'ai écrit : la mise à jour du stock échoue proprement si la quantité n'est plus disponible.</figcaption></figure></section>
+    <section aria-labelledby="h-ac"><h2 id="h-ac">Compétences travaillées</h2><ul class="ac"><li>C1 · Élaborer et implémenter les spécifications fonctionnelles à partir des exigences</li><li>C1 · Adopter de bonnes pratiques de conception et de programmation (MVC, PSR-4)</li><li>C4 · Optimiser les modèles de données (contraintes, clés étrangères)</li><li>C4 · Assurer la confidentialité des données (requêtes préparées, hachage)</li><li>C4 · Organiser la restitution de données à travers la programmation (historique)</li></ul></section>
+    <section aria-labelledby="h-retiens"><h2 id="h-retiens">Ce que j'en retiens</h2>
+      <div class="deux-volets retiens">
+        <div><h3>Sur le plan technique</h3><p>Une transaction bien écrite protège la cohérence des données mieux que dix vérifications dans l'interface.</p></div>
+        <div><h3>Sur le plan humain</h3><p>Écrire noir sur blanc qui fait quoi évite les tensions au moment du rendu.</p></div>
+      </div>
+    </section>
+    <p class="liens-projet"><a class="bouton" href="https://webinfo.iutmontp.univ-montp2.fr/~chaaa/projetphp/web/controleurFrontal.php" target="_blank" rel="noopener">Voir le site déployé <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none"/></svg></a></p>
+  </div>
+  <nav class="suite" aria-label="Autres réalisations"><a href="sae-3-01-break-the-code.html" class="suite-prec"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" fill="none"/></svg><span><small>Précédente</small>Break The Code</span></a><a href="../realisations.html" class="suite-index">Toutes les réalisations</a><a href="code-game-jam-2025.html" class="suite-suiv"><span><small>Suivante</small>Code Game Jam 2025</span><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a></nav>
+</article>
+
+</main>
+<footer class="pied">
+  <div class="pied-contact">
+    <a href="mailto:valentinboubil@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z" fill="none"/><path d="m3 7 9 6 9-6" fill="none"/></svg><span>valentinboubil@gmail.com</span></a>
+    <a href="https://www.linkedin.com/in/valentinboubil" rel="me noopener" target="_blank"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" fill="none"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" fill="none"/></svg><span>LinkedIn</span></a>
+    <a href="https://github.com/PilMix" rel="me noopener" target="_blank"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none"/></svg><span>GitHub</span></a>
+    <a href="../assets/doc/CV-Valentin-Boubil.pdf" download><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z" fill="none"/><path d="M14 3v4h4M9 13h6M9 17h6" fill="none"/></svg><span>CV en PDF</span></a>
+  </div>
+  <p class="pied-mention">Pressage test · décembre 2026 · IUT de Montpellier-Sète</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1066 @@
+"""Génère toutes les pages HTML du portfolio à partir de outils/contenu.py.
+
+    python3 outils/build.py
+
+Les pages sont écrites à la racine du dépôt (prêtes pour GitHub Pages).
+"""
+import html
+import math
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import contenu as C  # noqa: E402
+
+RACINE = Path(__file__).resolve().parent.parent
+ID = C.IDENTITE
+PAR_SLUG = {r["slug"]: r for r in C.REALISATIONS}
+NUM = {r["slug"]: i for i, r in enumerate(C.REALISATIONS, start=1)}  # numéro de repère unique
+
+NAV = [
+    ("index.html", "Accueil"),
+    ("parcours.html", "Parcours & CV"),
+    ("realisations.html", "Réalisations"),
+    ("ia.html", "IA & projets"),
+    ("apprentissage.html", "Apprentissage"),
+    ("passions.html", "Passions"),
+    ("contact.html", "Contact"),
+]
+
+
+# --------------------------------------------------------------------------- outils
+def t(s):
+    """Texte riche : [[...]] devient une zone à compléter."""
+    return re.sub(r"\[\[(.+?)\]\]", r'<mark class="a-completer" title="À compléter">\1</mark>', s, flags=re.S)
+
+
+def plain(s):
+    return html.escape(re.sub(r"\[\[(.+?)\]\]", r"\1", re.sub(r"<[^>]+>", "", s)))
+
+
+def mini_disque(taille=26, etiquette="#e3262b", classe="marque-disque"):
+    """Petit vinyle : disque noir, sillons, étiquette colorée."""
+    return (f'<svg class="{classe}" width="{taille}" height="{taille}" viewBox="0 0 32 32" aria-hidden="true">'
+            '<circle cx="16" cy="16" r="15.5" fill="#050505" stroke="#3e3a3b"/>'
+            '<circle cx="16" cy="16" r="12" fill="none" stroke="#2a2728" stroke-width=".8"/>'
+            '<circle cx="16" cy="16" r="9.5" fill="none" stroke="#2a2728" stroke-width=".8"/>'
+            f'<circle cx="16" cy="16" r="6" fill="{etiquette}"/><circle cx="16" cy="16" r="1.4" fill="#050505"/>'
+            '<path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#f3f2ee" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>')
+
+
+def symbole(cat, taille=18):
+    """Symboles des catégories, des objets de musique dessinés en SVG (une couleur par catégorie)."""
+    if cat == "academique":    # vinyle
+        forme = ('<circle cx="10" cy="10" r="8" fill="none" stroke="var(--c-academique)" stroke-width="1.7"/>'
+                 '<circle cx="10" cy="10" r="4.6" fill="none" stroke="var(--c-academique)" stroke-width=".9" opacity=".6"/>'
+                 '<circle cx="10" cy="10" r="1.9" fill="var(--c-academique)"/>')
+    elif cat == "perso":       # cassette
+        forme = ('<rect x="1.8" y="4.2" width="16.4" height="11.6" rx="1.8" fill="none" stroke="var(--c-perso)" stroke-width="1.7"/>'
+                 '<circle cx="7" cy="9.4" r="1.8" fill="none" stroke="var(--c-perso)" stroke-width="1.4"/>'
+                 '<circle cx="13" cy="9.4" r="1.8" fill="none" stroke="var(--c-perso)" stroke-width="1.4"/>'
+                 '<path d="M6 15.8 L7.4 13.2 H12.6 L14 15.8" fill="none" stroke="var(--c-perso)" stroke-width="1.2"/>')
+    elif cat == "ia":          # forme d'onde
+        forme = ('<g stroke="var(--c-ia)" stroke-width="1.9" stroke-linecap="round">'
+                 + "".join(f'<line x1="{x}" y1="{10 - h}" x2="{x}" y2="{10 + h}"/>' for x, h in ((2.5, 1.5), (6.2, 4.5), (10, 7.5), (13.8, 3.5), (17.5, 5.5)))
+                 + '</g>')
+    elif cat == "pro":         # casque
+        forme = ('<path d="M3.2 12.5 V10 A6.8 6.8 0 0 1 16.8 10 V12.5" fill="none" stroke="var(--c-pro)" stroke-width="1.7"/>'
+                 '<rect x="1.8" y="11.2" width="4" height="6.2" rx="1.4" fill="var(--c-pro)"/>'
+                 '<rect x="14.2" y="11.2" width="4" height="6.2" rx="1.4" fill="var(--c-pro)"/>')
+    else:                      # étape du parcours
+        forme = '<circle cx="10" cy="10" r="8.5" fill="var(--noir)" stroke="var(--blanc)" stroke-width="1.2"/><circle cx="10" cy="10" r="3" fill="var(--rouge)"/>'
+    return f'<svg class="sym" width="{taille}" height="{taille}" viewBox="0 0 20 20" aria-hidden="true">{forme}</svg>'
+
+
+ICONES = {
+    "mail": '<path d="M3 6h18v12H3z" fill="none"/><path d="m3 7 9 6 9-6" fill="none"/>',
+    "linkedin": '<rect x="3" y="3" width="18" height="18" rx="2" fill="none"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" fill="none"/>',
+    "github": '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none"/>',
+    "pdf": '<path d="M6 3h8l4 4v14H6z" fill="none"/><path d="M14 3v4h4M9 13h6M9 17h6" fill="none"/>',
+    "tiktok": '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 4.5" fill="none"/>',
+    "fleche": '<path d="M5 12h14M13 6l6 6-6 6" fill="none"/>',
+    "retour": '<path d="M19 12H5M11 6l-6 6 6 6" fill="none"/>',
+    "copier": '<rect x="8" y="8" width="12" height="12" fill="none"/><path d="M16 8V4H4v12h4" fill="none"/>',
+    "externe": '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none"/>',
+    "jeux": '<rect x="2.5" y="7" width="19" height="11" rx="5.5" fill="none"/><path d="M7 10.5v4M5 12.5h4" fill="none"/><path d="M15.5 11.5h.01M18 13.5h.01" fill="none"/>',
+    "montage": '<rect x="3" y="9" width="18" height="11" rx="1.5" fill="none"/><path d="M3 9l2.5-5 15 0L18 9M8.5 4 6.5 9M14 4l-2 5" fill="none"/>',
+    "musique": '<path d="M9 18V5l11-2v13" fill="none"/><circle cx="6.5" cy="18" r="2.5" fill="none"/><circle cx="17.5" cy="16" r="2.5" fill="none"/>',
+    "sport": '<circle cx="12" cy="12" r="9" fill="none"/><path d="M12 7.5l4.3 3.1-1.6 5H9.3l-1.6-5z" fill="none"/><path d="M12 3v4.5M20.6 9.2l-4.3 1.4M17.3 19.3l-2.6-3.7M6.7 19.3l2.6-3.7M3.4 9.2l4.3 1.4" fill="none"/>',
+    "mangas": '<path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13" fill="none"/>',
+    "geo": '<circle cx="12" cy="12" r="9" fill="none"/><ellipse cx="12" cy="12" rx="4" ry="9" fill="none"/><path d="M3 12h18" fill="none"/>',
+    "lecture": '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+    "pause": '<path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/>',
+    "lieu": '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" fill="none"/><circle cx="12" cy="9.5" r="2.5" fill="none"/>',
+}
+
+
+def icone(nom, taille=18):
+    return (f'<svg class="ico" width="{taille}" height="{taille}" viewBox="0 0 24 24" aria-hidden="true" '
+            f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICONES[nom]}</svg>')
+
+
+def puce_comp(code):
+    court, long = C.COMPETENCES[code]
+    return f'<span class="comp" title="{html.escape(long)}"><b>{code}</b> {court}</span>'
+
+
+# --------------------------------------------------------------------------- gabarit
+def page(nom_fichier, titre, description, corps, racine="", actif=None, classe=""):
+    r = racine
+    liens = []
+    for href, lib in NAV:
+        courant = ' aria-current="page"' if href == actif else ""
+        liens.append(f'<li><a href="{r}{href}"{courant}>{lib}</a></li>')
+    nav = "".join(liens)
+    cle = PAGE_CLE.get(actif)
+    marque = mini_disque(etiquette=PALETTES[cle]["v1"] if cle else "#e3262b")
+    entete_page = '<header class="page-tete">'
+    if cle and entete_page in corps:
+        debut = corps.index(entete_page)
+        fin = corps.index("</header>", debut)
+        platine_html = platine()[0] if cle == "parcours" else tourne_disque(cle)
+        if cle in MUSIQUES:  # le lecteur se place juste après le texte d'introduction
+            intro = corps.index("</p>", debut) + 4
+            corps = corps[:intro] + "\n  " + ecoute(cle) + corps[intro:]
+            fin = corps.index("</header>", debut)
+        corps = (corps[:debut] + '<header class="page-tete avec-deck">' + corps[debut + len(entete_page):fin]
+                 + f'<div class="tete-deck{" platine" if cle == "parcours" else ""}"><div class="deck-cadre">{platine_html}'
+                 + (bouton_platine("parcours" if cle == "parcours" else "deck") if cle in MUSIQUES else "") + '</div></div>' + corps[fin:])
+    return f"""<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titre}</title>
+<meta name="description" content="{html.escape(description)}">
+<meta name="author" content="{ID['nom']}">
+<meta property="og:title" content="{titre}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="{r}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{r}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{r}assets/css/site.css">
+<script src="{r}assets/js/site.js" defer></script>
+</head>
+<body class="{classe}">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<div class="feuille">
+<header class="entete">
+  <a class="marque" href="{r}index.html">
+    {marque}
+    <span class="marque-nom">{ID['nom']}</span>
+    <span class="marque-feuille">BUT Informatique · {ID['parcours']}</span>
+  </a>
+  <details class="menu">
+    <summary><span>Menu</span><span class="burger" aria-hidden="true"></span></summary>
+    <nav aria-label="Navigation principale"><ul>{nav}</ul></nav>
+  </details>
+  <nav class="nav-large" aria-label="Navigation principale"><ul>{nav}</ul></nav>
+</header>
+<main id="contenu">
+{t(corps)}
+</main>
+<footer class="pied">
+  <div class="pied-contact">
+    <a href="mailto:{ID['email']}">{icone('mail')}<span>{ID['email']}</span></a>
+    <a href="{ID['linkedin']}" rel="me noopener" target="_blank">{icone('linkedin')}<span>LinkedIn</span></a>
+    <a href="{ID['github']}" rel="me noopener" target="_blank">{icone('github')}<span>GitHub</span></a>
+    <a href="{r}{ID['cv']}" download>{icone('pdf')}<span>CV en PDF</span></a>
+  </div>
+  <p class="pied-mention">Pressage test · décembre 2026 · {ID['iut']}</p>
+</footer>
+</div>
+</body>
+</html>
+"""
+
+
+# --------------------------------------------------------------------------- platine d'accueil
+# Le disque du parcours : une piste (un sillon) par étape, de l'extérieur vers le centre,
+# comme sur un vrai vinyle. Le bras de lecture est posé sur l'année en cours.
+CX, CY, R_DISQUE = 340, 340, 320          # centre et rayon du disque (viewBox 760 x 680)
+PIVOT, BRAS = (700, 70), 345               # pivot du bras et longueur du bras (pointe en (-14, BRAS-1))
+R_ETIQUETTE = 96
+
+PISTES = [
+    # (code, titre, années, note, rayon extérieur, rayon intérieur, état)
+    ("A1", "Bac STI2D", "2022–2024", "Lycée Jean Mermoz, Montpellier", 312, 276, "passe"),
+    ("A2", "BUT 1", "2024–2025", "IUT de Montpellier-Sète", 270, 238, "passe"),
+    ("A3", "BUT 1, redoublement", "2025–2026", "Une deuxième 1re année", 232, 200, "passe"),
+    ("A4", "BUT 2 · IAMSI", "2026–2027", "En lecture", 194, 162, "ici"),
+    ("A5", "BUT 3", "2027–2028", "[[À préciser]]", 156, 130, "avenir"),
+    ("A6", "Après le BUT", "", "Intégration et pilotage de SI", 124, 104, "avenir"),
+]
+
+
+def angle_bras(r):
+    """Rotation (en degrés) du bras, dessiné vers le bas au repos, pour que sa pointe tombe sur le rayon r."""
+    px, py = PIVOT
+    d = math.hypot(px - CX, py - CY)
+    L = math.hypot(14, BRAS - 1)
+    # intersection du cercle (centre, r) et du cercle (pivot, BRAS)
+    a = (L ** 2 - r ** 2 + d ** 2) / (2 * d)
+    h = math.sqrt(max(L ** 2 - a ** 2, 0))
+    ux, uy = (CX - px) / d, (CY - py) / d
+    mx, my = px + a * ux, py + a * uy
+    meilleurs = []
+    for s in (1, -1):
+        sx, sy = mx + s * h * -uy, my + s * h * ux
+        rot = math.degrees(math.atan2(sy - py, sx - px)) - math.degrees(math.atan2(BRAS - 1, -14))
+        meilleurs.append(rot)
+    return round(min(r for r in meilleurs if r > 0), 2)
+
+
+def platine():
+    bandes, blancs = [], []
+    for code, titre, annees, note, r_ext, r_int, etat in PISTES:
+        sillons = "".join(f'<circle cx="{CX}" cy="{CY}" r="{r}"/>' for r in range(r_int + 2, r_ext - 1, 3))
+        rmoy = (r_ext + r_int) / 2
+        bandes.append(
+            f'<g class="bande bande-{etat}" data-piste="{code}">'
+            f'<circle cx="{CX}" cy="{CY}" r="{rmoy}" class="bande-fond" fill="none" stroke-width="{r_ext - r_int}"/>'
+            f'<g class="sillons">{sillons}</g></g>')
+    # blancs entre les pistes (anneaux lisses)
+    for (_, _, _, _, _, r_int, _), (_, _, _, _, r_ext2, _, _) in zip(PISTES, PISTES[1:]):
+        blancs.append(f'<circle cx="{CX}" cy="{CY}" r="{(r_int + r_ext2) / 2}" fill="none" stroke-width="{r_int - r_ext2}" class="d-blanc-anneau"/>')
+    r_ici = [(p[4] + p[5]) / 2 for p in PISTES if p[6] == "ici"][0]
+    a_ici = angle_bras(r_ici)
+    px, py = PIVOT
+    reflets = (f'<path d="M{CX} {CY} L{CX + 330 * math.cos(math.radians(-62))} {CY + 330 * math.sin(math.radians(-62))} '
+               f'A330 330 0 0 1 {CX + 330 * math.cos(math.radians(-38))} {CY + 330 * math.sin(math.radians(-38))} Z" class="reflet"/>'
+               f'<path d="M{CX} {CY} L{CX + 330 * math.cos(math.radians(118))} {CY + 330 * math.sin(math.radians(118))} '
+               f'A330 330 0 0 1 {CX + 330 * math.cos(math.radians(142))} {CY + 330 * math.sin(math.radians(142))} Z" class="reflet"/>')
+    svg = f"""<svg class="disque" viewBox="0 0 820 760" role="img" aria-labelledby="disque-titre disque-desc">
+<title id="disque-titre">Le disque de mon parcours</title>
+<desc id="disque-desc">Un vinyle dont chaque sillon est une étape : bac STI2D, BUT 1, BUT 1 redoublé, BUT 2 parcours IAMSI, BUT 3, après le BUT. Le bras de lecture est posé sur le BUT 2, l'année en cours.</desc>
+<defs>
+  <linearGradient id="reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<g transform="translate(30 30)">
+<rect x="-29" y="-29" width="818" height="758" rx="22" class="deck-socle"/>
+<circle cx="{CX}" cy="{CY}" r="{R_DISQUE + 12}" class="deck-plateau"/>
+<circle cx="0" cy="695" r="7" class="deck-led"/>
+<rect x="15" y="667" width="156" height="56" rx="6" class="deck-bouton"/>
+<g class="vinyle">
+  <circle cx="{CX}" cy="{CY}" r="{R_DISQUE}" class="d-corps"/>
+  <g class="pistes">{''.join(bandes)}</g>
+  <g class="blancs">{''.join(blancs)}</g>
+  <circle cx="{CX}" cy="{CY}" r="{R_DISQUE - 1}" class="d-bord"/>
+  {reflets}
+  <g class="rond" transform="rotate(0 {CX} {CY})">
+    <circle cx="{CX}" cy="{CY}" r="{R_ETIQUETTE}" class="etiquette"/>
+    <circle cx="{CX}" cy="{CY}" r="{R_ETIQUETTE - 9}" class="etiquette-anneau"/>
+    <text x="{CX}" y="{CY - 50}" class="e-tampon">PRESSAGE TEST</text>
+    <text x="{CX}" y="{CY - 15}" class="e-nom">VALENTIN</text>
+    <text x="{CX}" y="{CY + 31}" class="e-nom">BOUBIL</text>
+    <text x="{CX}" y="{CY + 50}" class="e-sous">BUT Informatique · IAMSI</text>
+    <text x="{CX - 58}" y="{CY + 5}" class="e-vitesse">33⅓</text>
+    <text x="{CX + 58}" y="{CY + 5}" class="e-vitesse">FACE A</text>
+  </g>
+  <circle cx="{CX}" cy="{CY}" r="5.5" class="axe"/>
+</g>
+<g class="bras" style="--bras:{a_ici}deg">
+  <circle cx="{px}" cy="{py}" r="34" class="bras-socle"/>
+  <rect x="{px - 13}" y="{py - 62}" width="26" height="30" rx="4" class="bras-contrepoids"/>
+  <path d="M{px} {py - 34} L{px} {py + BRAS - 40} L{px - 9} {py + BRAS - 18}" class="bras-tige"/>
+  <rect x="{px - 25}" y="{py + BRAS - 26}" width="26" height="34" rx="3" transform="rotate(22 {px - 12} {py + BRAS - 9})" class="bras-tete"/>
+  <circle cx="{px - 14}" cy="{py + BRAS - 1}" r="3.2" class="bras-pointe"/>
+  <circle cx="{px}" cy="{py}" r="11" class="bras-pivot"/>
+</g>
+</g>
+</svg>"""
+    pistes_html = []
+    for code, titre, annees, note, r_ext, r_int, etat in PISTES:
+        angle = angle_bras((r_ext + r_int) / 2)
+        statut = ' <span class="statut">En lecture</span>' if etat == "ici" else ""
+        note_txt = "" if etat == "ici" else f'<span class="piste-note">{note}</span>'
+        cls = f"piste-{etat}" + (" actif" if etat == "ici" else "")
+        pistes_html.append(
+            f'<li class="{cls}" data-piste="{code}" data-angle="{angle}">'
+            f'<a href="parcours.html#h-frise"><span class="piste-code">{code}</span>'
+            f'<span class="piste-titre">{titre}{statut}</span>'
+            f'<span class="piste-annees">{annees or "Ensuite"}</span>{note_txt}</a></li>')
+    return svg, "".join(pistes_html), a_ici
+
+
+# --------------------------------------------------------------------------- disques par page
+# Une couleur de vinyle par page, reprise des pochettes préférées de Valentin (couleurs seulement).
+# v1 : cire du disque, v2 : étiquette, v3 : texte de l'étiquette, v4 : sillons.
+PALETTES = {
+    "accueil":       dict(v1="#0a0a0b", v2="#f3f2ee", v3="#b81419", v4="#262324", titre="Pressage test"),
+    "parcours":      dict(v1="#6b2fa0", v2="#f06aa6", v3="#1a0b24", v4="rgba(0,0,0,.3)", titre="Parcours & CV"),   # Graduation
+    "realisations":  dict(v1="#f2b33d", v2="#2f5fb3", v3="#ffffff", v4="rgba(0,0,0,.2)", titre="Réalisations"),   # Astroworld
+    "ia":            dict(v1="#7d1a1d", v2="#c9c3bd", v3="#0c0c0d", v4="rgba(0,0,0,.35)", titre="IA & projets"),  # Hurry Up Tomorrow
+    "apprentissage": dict(v1="#1d3654", v2="#9cc3e6", v3="#0c0c0d", v4="rgba(0,0,0,.32)", titre="Apprentissage"),  # Dawn FM
+    "passions":      dict(v1="#f28dbb", v2="#3a0f24", v3="#fde8f1", v4="rgba(0,0,0,.18)", titre="Passions"),      # Pink Tape
+    "contact":       dict(v1="#e3262b", v2="#0c0c0d", v3="#f3f2ee", v4="rgba(0,0,0,.3)", titre="Contact"),        # Whole Lotta Red
+}
+PAGE_CLE = {"parcours.html": "parcours", "realisations.html": "realisations", "ia.html": "ia",
+            "apprentissage.html": "apprentissage", "passions.html": "passions", "contact.html": "contact"}
+
+
+# instrumentales jouées par la platine de chaque page (vidéos YouTube intégrées, chargées seulement au clic)
+MUSIQUES = {
+    "parcours":      ("-FJoTupdY58", "I Wonder", "Kanye West", "Ace"),
+    "realisations":  ("BLl8FzWa0ag", "ASTROTHUNDER", "Travis Scott", "untit!ed beats"),
+    "ia":            ("LiXIoqGXfh8", "Timeless", "The Weeknd", "The Weeknd - Topic"),
+    "apprentissage": ("nJqzuNettjY", "Is There Someone Else?", "The Weeknd", "Rockstar Beats"),
+    "passions":      ("ISXMByV8q8k", "x2", "Lil Uzi Vert", "und3rwrld4"),
+    "contact":       ("rDOPUUTplRI", "ILoveUIHateU", "Playboi Carti", "cashnitro"),
+}
+
+
+# touche START/STOP du socle : position dans le viewBox (x, y, largeur, hauteur, largeur et hauteur du viewBox)
+TOUCHES = {"deck": (38, 356, 64, 32, 440, 400), "parcours": (48, 700, 150, 50, 820, 760)}
+
+
+def bouton_platine(modele="deck"):
+    x, y, l, h, vl, vh = TOUCHES[modele]
+    pos = f"left:{x / vl * 100:.2f}%;top:{y / vh * 100:.2f}%;width:{l / vl * 100:.2f}%;height:{h / vh * 100:.2f}%"
+    return (f'<button type="button" class="deck-lecture" style="{pos}" aria-pressed="false" aria-label="Start / stop : lire ou arrêter la musique">'
+            f'<span class="touche-icones">{icone("lecture", 12)}{icone("pause", 12)}</span></button>')
+
+
+def bloc_ecoute(yt, morceau, artiste, chaine, classe="", choix=""):
+    return (f'<div class="ecoute{classe}" data-yt="{yt}" data-titre="{html.escape(morceau)} (instrumentale), {html.escape(artiste)}">'
+            f'<button type="button" class="bouton ecoute-bouton" aria-pressed="false">'
+            f'<span class="ecoute-on">{icone("lecture", 16)} Écouter</span><span class="ecoute-off">{icone("pause", 16)} Couper le son</span></button>'
+            f'<p class="ecoute-titre"><b>{html.escape(morceau)}</b> · {html.escape(artiste)}, instrumentale'
+            f'<small>Vidéo YouTube de {html.escape(chaine)}, chargée seulement si vous cliquez.</small></p>'
+            f'{choix}<div class="ecoute-lecteur"></div></div>')
+
+
+def ecoute(cle):
+    return bloc_ecoute(*MUSIQUES[cle])
+
+
+def id_youtube(lien):
+    """Identifiant d'une vidéo à partir d'un lien YouTube (ou de l'identifiant lui-même)."""
+    m = re.search(r"(?:v=|youtu\.be/|embed/|shorts/)([\w-]{11})", lien)
+    return m.group(1) if m else lien.strip()
+
+
+def style_palette(cle):
+    p = PALETTES[cle]
+    return f"--v1:{p['v1']};--v2:{p['v2']};--v3:{p['v3']};--v4:{p['v4']}"
+
+
+# tourne-disque : viewBox 440 x 400, disque centré en (190, 200)
+DX, DY, DR = 190, 200, 170
+DPIVOT, DPOINTE = (398, 56), (-12, 262)    # pivot du bras, pointe du bras au repos (relative au pivot)
+
+
+def angle_deck(r_cible):
+    """Rotation du bras (degrés, sens horaire) qui pose la pointe sur le rayon r_cible."""
+    px, py = DPIVOT
+    meilleur, ecart = 0, 1e9
+    for i in range(0, 6000):
+        a = math.radians(i / 100)
+        x = px + DPOINTE[0] * math.cos(a) - DPOINTE[1] * math.sin(a)
+        y = py + DPOINTE[0] * math.sin(a) + DPOINTE[1] * math.cos(a)
+        e = abs(math.hypot(x - DX, y - DY) - r_cible)
+        if e < ecart:
+            meilleur, ecart = i / 100, e
+    return meilleur
+
+
+def tourne_disque(cle, joue=True):
+    """La platine de la page : disque coloré, étiquette au titre de la page, bras de lecture."""
+    p = PALETTES[cle]
+    px, py = DPIVOT
+    sillons = "".join(f'<circle cx="{DX}" cy="{DY}" r="{r / 10}"/>' for r in range(660, 1660, 32))
+    strobo = "".join(
+        f'<circle cx="{DX + 175 * math.cos(math.radians(a)):.1f}" cy="{DY + 175 * math.sin(math.radians(a)):.1f}" r="1.2"/>'
+        for a in range(0, 360, 6))
+    def coin(a1, a2):
+        return (f'<path d="M{DX} {DY} L{DX + 166 * math.cos(math.radians(a1)):.1f} {DY + 166 * math.sin(math.radians(a1)):.1f} '
+                f'A166 166 0 0 1 {DX + 166 * math.cos(math.radians(a2)):.1f} {DY + 166 * math.sin(math.radians(a2)):.1f} Z" class="deck-reflet"/>')
+    sous = "Valentin Boubil" if cle == "accueil" else "Face A · 33⅓"
+    titre = html.escape(p["titre"]).upper()
+    etat = ' data-joue="oui"' if joue else ""
+    return f"""<svg class="deck" viewBox="0 0 440 400" style="{style_palette(cle)}" data-cle="{cle}"{etat} role="img" aria-label="Tourne-disque : le disque « {html.escape(p['titre'])} »">
+<defs><linearGradient id="deck-reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect x="1" y="1" width="438" height="398" rx="14" class="deck-socle"/>
+<circle cx="{DX}" cy="{DY}" r="180" class="deck-plateau"/>
+<g class="deck-vinyle">
+  <g class="deck-rond" transform="rotate(0 {DX} {DY})"><g class="deck-strobo">{strobo}</g>
+    <circle cx="{DX}" cy="{DY}" r="{DR}" class="deck-cire"/>
+    <g class="deck-sillons">{sillons}</g>
+    <circle cx="{DX}" cy="{DY}" r="56" class="deck-etiquette"/>
+    <circle cx="{DX}" cy="{DY}" r="49" class="deck-etiquette-anneau"/>
+    <text x="{DX}" y="{DY - 14}" class="deck-titre">{titre}</text>
+    <text x="{DX}" y="{DY + 26}" class="deck-sous">{sous}</text>
+  </g>
+  {coin(-62, -36)}{coin(118, 144)}
+  <circle cx="{DX}" cy="{DY}" r="3.6" class="deck-axe"/>
+</g>
+<circle cx="22" cy="372" r="4.5" class="deck-led"/>
+<rect x="35" y="353" width="70" height="38" rx="4" class="deck-bouton"/>
+<g class="deck-bras" style="--bras:{angle_deck(118)}deg">
+  <circle cx="{px}" cy="{py}" r="26" class="bras-socle"/>
+  <rect x="{px - 10}" y="{py - 48}" width="20" height="24" rx="3" class="bras-contrepoids"/>
+  <path d="M{px} {py - 24} L{px} {py + 222} L{px - 8} {py + 244}" class="bras-tige"/>
+  <rect x="{px - 23}" y="{py + 234}" width="22" height="30" rx="3" transform="rotate(20 {px - 12} {py + 249})" class="bras-tete"/>
+  <circle cx="{px + DPOINTE[0]}" cy="{py + DPOINTE[1]}" r="2.8" class="bras-pointe"/>
+  <circle cx="{px}" cy="{py}" r="8" class="bras-pivot"/>
+</g>
+</svg>"""
+
+
+def mini_vinyle(cle):
+    p = PALETTES[cle]
+    sillons = "".join(f'<circle cx="50" cy="50" r="{r}"/>' for r in range(21, 48, 3))
+    return (f'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.5" fill="{p["v1"]}"/>'
+            f'<g fill="none" stroke="{p["v4"]}" stroke-width=".6">{sillons}</g>'
+            f'<path d="M50 50 L28 7 A48 48 0 0 1 50 2 Z" fill="#fff" opacity=".12"/>'
+            f'<circle cx="50" cy="50" r="17" fill="{p["v2"]}"/><circle cx="50" cy="50" r="1.8" fill="#0c0c0d"/></svg>')
+
+
+# pochettes du mur : un dessin de ce que contient la page, aux couleurs d'un album (jamais la vraie pochette)
+def _barres_niveaux():
+    # six compétences, chacune avec sa jauge (comme l'autoévaluation de la page Apprentissage)
+    out = []
+    for i, niv in enumerate((.55, .7, .62, .85, .5, .75)):
+        x = 14 + i * 13
+        out.append(f'<rect x="{x}" y="40" width="8" height="46" rx="1.5" fill="#2c4a6e"/>'
+                   f'<rect x="{x}" y="{86 - 46 * niv:.1f}" width="8" height="{46 * niv:.1f}" rx="1.5" fill="#9cc3e6"/>')
+    return "".join(out)
+
+
+def _reseau():
+    couches = [(20, (46, 62, 78)), (50, (40, 54, 68, 82)), (80, (52, 72))]
+    traits, noeuds = [], []
+    for (x1, ys1), (x2, ys2) in zip(couches, couches[1:]):
+        for y1 in ys1:
+            for y2 in ys2:
+                traits.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>')
+    for x, ys in couches:
+        for y in ys:
+            noeuds.append(f'<circle cx="{x}" cy="{y}" r="4.2"/>')
+    return (f'<g stroke="#c9c3bd" stroke-width=".8" opacity=".55">{"".join(traits)}</g>'
+            f'<g fill="#5e1214" stroke="#eeeae6" stroke-width="1.8">{"".join(noeuds)}</g>'
+            '<circle cx="80" cy="52" r="4.2" fill="#eeeae6"/>')
+
+
+POCHETTES = {
+    "realisations": ("#173a73", "Astroworld", "Travis Scott",
+        '<rect width="100" height="100" fill="#f2b33d"/>'
+        '<rect x="22" y="32" width="66" height="50" rx="3" fill="none" stroke="#2f5fb3" stroke-width="2" opacity=".55"/>'
+        '<rect x="12" y="40" width="68" height="52" rx="3" fill="#2f5fb3"/>'
+        '<rect x="12" y="40" width="68" height="9" rx="3" fill="#173a73"/>'
+        '<g fill="#f2b33d"><circle cx="18" cy="44.5" r="1.6"/><circle cx="23.5" cy="44.5" r="1.6"/><circle cx="29" cy="44.5" r="1.6"/></g>'
+        '<g stroke-width="2.6" stroke-linecap="round"><line x1="19" y1="57" x2="44" y2="57" stroke="#f2b33d"/>'
+        '<line x1="25" y1="64" x2="60" y2="64" stroke="#ffffff"/><line x1="25" y1="71" x2="52" y2="71" stroke="#ffffff" opacity=".75"/>'
+        '<line x1="19" y1="78" x2="38" y2="78" stroke="#f2b33d"/><line x1="44" y1="78" x2="70" y2="78" stroke="#ffffff" opacity=".5"/></g>'
+        '<rect x="20" y="83" width="5" height="2.4" fill="#f2b33d"/>'),
+    "ia": ("#eeeae6", "Hurry Up Tomorrow", "The Weeknd",
+        '<rect width="100" height="100" fill="#7d1a1d"/>' + _reseau()),
+    "apprentissage": ("#eef1f3", "Dawn FM", "The Weeknd",
+        '<rect width="100" height="100" fill="#1d3654"/>' + _barres_niveaux()
+        + '<line x1="10" y1="90" x2="90" y2="90" stroke="#eef1f3" stroke-width="1.4"/>'),
+    "parcours": ("#ffffff", "Graduation", "Kanye West",
+        '<rect width="100" height="100" fill="#6b2fa0"/>'
+        '<line x1="18" y1="38" x2="18" y2="90" stroke="#f7c948" stroke-width="1.6" stroke-dasharray="2 3"/>'
+        '<g fill="#f7c948"><circle cx="18" cy="40" r="3"/><circle cx="18" cy="56" r="3"/><circle cx="18" cy="72" r="3"/></g>'
+        '<circle cx="18" cy="88" r="4.4" fill="#f06aa6" stroke="#ffffff" stroke-width="1.4"/>'
+        '<g transform="rotate(5 64 64)"><rect x="40" y="34" width="46" height="58" rx="2" fill="#fbe7f1"/>'
+        '<circle cx="51" cy="46" r="6" fill="#f06aa6"/>'
+        '<g stroke-linecap="round"><line x1="61" y1="43" x2="79" y2="43" stroke="#6b2fa0" stroke-width="2.6"/><line x1="61" y1="50" x2="74" y2="50" stroke="#c2457f" stroke-width="1.8"/>'
+        '<g stroke="#6b2fa0" stroke-width="1.6" opacity=".55"><line x1="46" y1="62" x2="80" y2="62"/><line x1="46" y1="68" x2="76" y2="68"/><line x1="46" y1="74" x2="80" y2="74"/><line x1="46" y1="80" x2="70" y2="80"/></g></g></g>'),
+    "passions": ("#3a0f24", "Pink Tape", "Lil Uzi Vert",
+        '<rect width="100" height="100" fill="#f28dbb"/>'
+        '<g fill="#3a0f24">'
+        # deux croches (musique)
+        '<ellipse cx="20" cy="57" rx="4.6" ry="3.6" transform="rotate(-20 20 57)"/><ellipse cx="36" cy="53" rx="4.6" ry="3.6" transform="rotate(-20 36 53)"/>'
+        '<rect x="23.2" y="37" width="1.9" height="20"/><rect x="39.2" y="33" width="1.9" height="20"/><polygon points="23.2,37 41.1,33 41.1,38 23.2,42"/>'
+        # manette (jeux vidéo)
+        '<rect x="56" y="38" width="34" height="18" rx="9"/></g>'
+        '<g fill="#f28dbb"><rect x="61.5" y="45.8" width="8" height="2.4"/><rect x="64.3" y="43" width="2.4" height="8"/>'
+        '<circle cx="80" cy="44.5" r="1.8"/><circle cx="84.5" cy="49" r="1.8"/></g>'
+        # ballon (sport)
+        '<circle cx="27" cy="80" r="10" fill="#3a0f24"/>'
+        '<polygon points="27.0,76.0 30.8,78.8 29.4,83.2 24.6,83.2 23.2,78.8" fill="#f28dbb"/><g stroke="#f28dbb" stroke-width="1.3"><line x1="27.0" y1="76.0" x2="27.0" y2="70.0"/><line x1="30.8" y1="78.8" x2="36.5" y2="76.9"/><line x1="29.4" y1="83.2" x2="32.9" y2="88.1"/><line x1="24.6" y1="83.2" x2="21.1" y2="88.1"/><line x1="23.2" y1="78.8" x2="17.5" y2="76.9"/></g>'
+        # globe et repère (GeoGuessr)
+        '<g fill="none" stroke="#3a0f24" stroke-width="2"><circle cx="70" cy="80" r="10"/><ellipse cx="70" cy="80" rx="4.4" ry="10"/><line x1="60" y1="80" x2="80" y2="80"/></g>'
+        '<path d="M83 61 a5 5 0 0 1 5 5 c0 4-5 9-5 9 s-5-5-5-9 a5 5 0 0 1 5-5z" fill="#3a0f24"/><circle cx="83" cy="66" r="1.8" fill="#f28dbb"/>'),
+    "contact": ("#ffffff", "Whole Lotta Red", "Playboi Carti",
+        '<rect width="100" height="100" fill="#c8161c"/>'
+        '<rect x="14" y="44" width="72" height="46" rx="3" fill="#0c0c0d"/>'
+        '<polyline points="14,46 50,72 86,46" fill="none" stroke="#c8161c" stroke-width="2.4" stroke-linejoin="round"/>'
+        '<polygon points="50,62 52.6,68.4 59.5,68.8 54.2,73.2 55.9,79.9 50,76.2 44.1,79.9 45.8,73.2 40.5,68.8 47.4,68.4" fill="#ffffff"/>'),
+}
+
+
+def mur():
+    n_ia = sum(1 for r in C.REALISATIONS if r["cat"] == "ia")
+    n_cours = sum(1 for r in C.REALISATIONS if r["en_cours"])
+    disques = {
+        "realisations": ("realisations.html", "Réalisations", f"{len(C.REALISATIONS)} réalisations",
+                         "les projets du BUT, les projets perso et l'expérience pro, avec leurs preuves."),
+        "ia": ("ia.html", "IA & projets", f"{n_ia} projets IA · {n_cours} en cours",
+               "les projets menés avec l'IA, ceux en cours, et ce qui s'apprend en les construisant."),
+        "apprentissage": ("apprentissage.html", "Apprentissage", "Compétences C1 à C6",
+                          "les compétences du BUT et la façon dont elles ont été travaillées."),
+        "parcours": ("parcours.html", "Parcours & CV", "6 pistes · CV en PDF",
+                     "le parcours piste par piste, les compétences et le CV."),
+        "passions": ("passions.html", "Passions", f"Face B · {len(C.PASSIONS)} pistes",
+                     "jeux vidéo, montage vidéo, musique, sport, manga et GeoGuessr."),
+        "contact": ("contact.html", "Contact", "E-mail · LinkedIn · GitHub",
+                    "un e-mail, LinkedIn ou GitHub."),
+    }
+    etageres = [("Travaux", ["realisations", "ia", "apprentissage"]), ("Profil", ["parcours", "passions", "contact"])]
+    blocs = []
+    for nom, cles in etageres:
+        items = []
+        for cle in cles:
+            href, titre, info, desc = disques[cle]
+            coul, album, artiste, art = POCHETTES[cle]
+            p = PALETTES[cle]
+            fond = "#c8161c" if cle == "contact" else p["v1"]
+            items.append(
+                f'<li class="mur-item" data-titre="{html.escape(p["titre"])}" '
+                f'data-desc="{html.escape(titre)} : {info}. {html.escape(desc[0].upper() + desc[1:])} Pressé aux couleurs de {html.escape(album)} ({artiste})." '
+                f'data-v1="{p["v1"]}" data-v2="{p["v2"]}" data-v3="{p["v3"]}" data-v4="{p["v4"]}">'
+                f'<a class="mur-lien" href="{href}">'
+                f'<span class="mur-disque">{mini_vinyle(cle)}</span>'
+                f'<span class="mur-pochette" style="--t:{coul};background:{fond}">'
+                f'<svg class="mur-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{art}</svg>'
+                f'<span class="mur-titre">{html.escape(titre)}</span></span></a></li>')
+        blocs.append(f'<div class="etagere"><h2 class="etagere-nom">{nom}</h2><ul class="etagere-disques">{"".join(items)}</ul></div>')
+    return f"""<nav class="mur" aria-label="Le mur de disques : les pages du portfolio">{''.join(blocs)}</nav>
+<p class="mur-legende" aria-hidden="true" data-defaut="Survolez un disque pour le sortir de sa pochette, cliquez pour l'écouter.">Survolez un disque pour le sortir de sa pochette, cliquez pour l'écouter.</p>"""
+
+
+# --------------------------------------------------------------------------- pages
+def zone_vide():
+    return ""
+
+
+def ligne_realisation(r, n=None, racine=""):
+    n = n or NUM[r["slug"]]
+    vignette = ""
+    if r["preuves"]:
+        img = r.get("vignette") or r["preuves"][0][0]
+        vignette = f'<img src="{racine}assets/img/{img}" alt="" loading="lazy" width="160" height="100">'
+    else:
+        vignette = '<span class="vignette-vide" aria-hidden="true"></span>'
+    num = f'<span class="ligne-num">{n}</span>' if n else ""
+    comp = "".join(puce_comp(c) for c in r["comp"])
+    statut = '<span class="statut">En cours</span>' if r["en_cours"] else ""
+    return f"""<li class="ligne" data-cat="{r['cat']}" data-encours="{str(r['en_cours']).lower()}">
+<a href="{racine}realisations/{r['slug']}.html">
+  <span class="ligne-sym">{symbole(r['cat'], 20)}{num}</span>
+  <span class="ligne-texte">
+    <span class="ligne-titre">{t(r['titre'])}{statut}</span>
+    <span class="ligne-sous">{t(r['sous_titre'])}</span>
+    <span class="ligne-comp">{comp}</span>
+  </span>
+  <span class="ligne-meta"><span>{r['annee']}</span> <span>{t(r['periode'])}</span></span>
+  <span class="ligne-vignette">{vignette}</span>
+</a></li>"""
+
+
+def page_accueil():
+    pistes = [(id_youtube(lien), titre, artiste, chaine) for lien, titre, artiste, chaine in C.ACCUEIL_MUSIQUES]
+    choix_pistes = ""
+    if pistes:
+        liste = ""
+        if len(pistes) > 1:
+            liste = '<ol class="pistes-accueil" aria-label="Choisir la musique">' + "".join(
+                f'<li><button type="button" class="piste-choix" data-yt="{yt}" data-morceau="{html.escape(titre)}" '
+                f'data-artiste="{html.escape(artiste)}" data-chaine="{html.escape(chaine)}" aria-pressed="{"true" if i == 1 else "false"}">'
+                f'<span class="piste-code">A{i}</span> {html.escape(titre)} <span class="piste-artiste">· {html.escape(artiste)}</span></button></li>'
+                for i, (yt, titre, artiste, chaine) in enumerate(pistes, start=1)) + "</ol>"
+        choix_pistes = bloc_ecoute(*pistes[0], classe=" ecoute-accueil", choix=liste)
+    vedettes = [r for r in C.REALISATIONS if r["vedette"]]
+    lignes = "".join(ligne_realisation(r) for r in vedettes)
+    corps = f"""
+<section class="accueil" aria-labelledby="titre-accueil">
+  <div class="intro">
+    <h1 id="titre-accueil"><span>Valentin</span> <span>Boubil</span></h1>
+    <p class="intro-sous">Étudiant en 2e année de BUT Informatique, parcours <abbr title="{ID['parcours_long']}">IAMSI</abbr>, à l'{ID['iut']}.</p>
+    <p class="intro-pitch">Développeur qui aime piloter : du code en Java et en PHP, et une tendance naturelle à prendre la conduite des projets d'équipe. [[Ce que tu recherches ou vises aujourd'hui, en une phrase.]]</p>
+  </div>
+  <div class="accueil-deck"><div class="deck-cadre">{tourne_disque("accueil", joue=False)}{bouton_platine("deck") if pistes else ""}</div>{choix_pistes}
+    <a class="bouton" href="{ID['cv']}" download>{icone('pdf')} CV en PDF</a>
+  </div>
+  <div class="accueil-mur">{mur()}</div>
+</section>
+
+<section class="bloc presentation" aria-labelledby="titre-pres">
+  <h2 id="titre-pres">En quelques mots</h2>
+  <div class="presentation-texte">
+    <p>Valentin, 20 ans. Issu d'un bac STI2D option SIN, entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, toujours aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret. C'est cette envie de mêler technique et management qui a guidé le choix du parcours IAMSI.</p>
+    <p>Ponctuel, rigoureux et adaptable, avec une expérience de terrain : chaque été, la gestion du parc informatique des écoles d'une mairie, et la conception d'une interface de supervision du réseau de la ville. En dehors des cours : composition sur FL Studio, montage vidéo, 14 ans de handball et de longues parties de GeoGuessr.</p>
+    <p class="liens-suite"><a class="lien-fleche" href="parcours.html">Parcours, compétences et projet {icone('fleche')}</a>
+    <a class="lien-fleche" href="passions.html">Toutes les passions {icone('fleche')}</a></p>
+  </div>
+</section>
+
+<section class="bloc remarquables" aria-labelledby="titre-rem">
+  <h2 id="titre-rem">Disques d'or</h2>
+  <dl class="releve">
+    <div><dt>{mini_disque(22, '#f2b33d', 'disque-or')}Major de promotion</dt><dd>SAÉ 1.05, premier projet de gestion : 16,69/20. <a href="realisations/sae-1-05-escape-game.html">Voir le projet</a></dd></div>
+    <div><dt>{mini_disque(22, '#f2b33d', 'disque-or')}Code Game Jam 2025</dt><dd>2e meilleur jeu de Montpellier, 1er au prix du design à l'international. <a href="realisations/code-game-jam-2025.html">Voir le projet</a></dd></div>
+    <div><dt>{mini_disque(22, '#f2b33d', 'disque-or')}Mairie de Saint-Gély-du-Fesc</dt><dd>Deux étés en poste : maintenance du parc des écoles et supervision réseau avec Zabbix. <a href="realisations/mairie-saint-gely.html">Voir l'expérience</a></dd></div>
+  </dl>
+</section>
+
+<section class="bloc" aria-labelledby="titre-ved">
+  <div class="bloc-tete">
+    <h2 id="titre-ved">Réalisations à la une</h2>
+    <a class="lien-fleche" href="realisations.html">Les {len(C.REALISATIONS)} réalisations {icone('fleche')}</a>
+  </div>
+  <ol class="liste-realisations">{lignes}</ol>
+</section>
+
+<section class="bloc bloc-ia" aria-labelledby="titre-iaa">
+  <div class="bloc-ia-texte">
+    <h2 id="titre-iaa">L'IA comme équipe de production</h2>
+    <p>L'IA comme un collaborateur à diriger : elle produit ; le cadrage, la vérification et la décision restent humains. De là sont nés deux comptes vidéo bilingues, le jeu Roblox LAST STOP et The Cursed Commerce.</p>
+    <a class="lien-fleche" href="ia.html">Les projets IA et la méthode {icone('fleche')}</a>
+  </div>
+  <img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d'un épisode" width="380" height="676" loading="lazy">
+</section>
+"""
+    return page("index.html", f"{ID['nom']} · Portfolio BUT Informatique",
+                "Portfolio de Valentin Boubil, étudiant en BUT Informatique parcours IAMSI à l'IUT de Montpellier-Sète.",
+                corps, actif="index.html", classe="p-accueil")
+
+
+def page_realisation(r, prec, suiv):
+    rr = "../"
+    cat_lib = C.CATEGORIES[r["cat"]][0]
+    outils = "".join(f"<li>{t(o)}</li>" for o in r["outils"])
+    comp = "".join(puce_comp(c) for c in r["comp"])
+    tech = "".join(f"<li>{t(x)}</li>" for x in r["technique"])
+    gest = "".join(f"<li>{t(x)}</li>" for x in r["gestion"])
+    ac = "".join(f"<li>{t(x)}</li>" for x in r["ac"])
+    preuves = ""
+    if r["preuves"]:
+        figs = "".join(
+            f'<figure><a href="{rr}assets/img/{img}" class="zoom" aria-label="Agrandir l\'image : {plain(leg)}">'
+            f'<img src="{rr}assets/img/{img}" alt="{plain(leg)}" loading="lazy"></a>'
+            f'<figcaption><span class="fig-num">Fig. {i}</span> {t(leg)}</figcaption></figure>'
+            for i, (img, leg) in enumerate(r["preuves"], start=1))
+        preuves = f'<div class="preuves preuves-{min(len(r["preuves"]), 3)}">{figs}</div>'
+    if r.get("preuve_manquante"):
+        preuves += f'<p class="preuve-vide">{t(r["preuve_manquante"])}</p>'
+    code = ""
+    if r.get("code"):
+        c = r["code"]
+        code = (f'<figure class="code"><pre><code>{html.escape(c["texte"])}</code></pre>'
+                f'<figcaption>{t(c["legende"])}</figcaption></figure>')
+    liens = ""
+    if r["liens"]:
+        liens = '<p class="liens-projet">' + "".join(
+            f'<a class="bouton" href="{u}" target="_blank" rel="noopener">{l} {icone("externe")}</a>' for l, u in r["liens"]) + "</p>"
+    statut = '<span class="statut">En cours</span>' if r["en_cours"] else ""
+    nav_bas = '<nav class="suite" aria-label="Autres réalisations">'
+    if prec:
+        nav_bas += f'<a href="{prec["slug"]}.html" class="suite-prec">{icone("retour")}<span><small>Précédente</small>{t(prec["titre"])}</span></a>'
+    nav_bas += f'<a href="{rr}realisations.html" class="suite-index">Toutes les réalisations</a>'
+    if suiv:
+        nav_bas += f'<a href="{suiv["slug"]}.html" class="suite-suiv"><span><small>Suivante</small>{t(suiv["titre"])}</span>{icone("fleche")}</a>'
+    nav_bas += "</nav>"
+    corps = f"""
+<article class="fiche">
+  <header class="fiche-tete">
+    <p class="fil"><a href="{rr}realisations.html">Réalisations</a> <span aria-hidden="true">/</span> {symbole(r['cat'])} {cat_lib}{statut}</p>
+    <h1>{t(r['titre'])}</h1>
+    <p class="fiche-sous">{t(r['sous_titre'])}</p>
+    <p class="fiche-resume">{t(r['resume'])}</p>
+  </header>
+  <aside class="cartouche" aria-label="Fiche d'identité du projet">
+    <dl>
+      <div><dt>Période</dt><dd>{t(r['periode'])}</dd></div>
+      <div><dt>Durée</dt><dd>{t(r['duree'])}</dd></div>
+      <div><dt>Équipe</dt><dd>{t(r['equipe'])}</dd></div>
+      <div><dt>Mon rôle</dt><dd>{t(r['role'])}</dd></div>
+      <div><dt>Outils</dt><dd><ul class="outils">{outils}</ul></dd></div>
+      <div><dt>Compétences</dt><dd class="comp-liste">{comp}</dd></div>
+    </dl>
+  </aside>
+  <div class="fiche-corps">
+    <section aria-labelledby="h-contexte"><h2 id="h-contexte">Contexte</h2><p>{t(r['contexte'])}</p></section>
+    <section aria-labelledby="h-fait"><h2 id="h-fait">Ce qui a été réalisé</h2>
+      <div class="deux-volets">
+        <div><h3>Technique et réalisation</h3><ul class="puces">{tech}</ul></div>
+        <div><h3>Gestion de projet et analyse</h3><ul class="puces">{gest}</ul></div>
+      </div>
+    </section>
+    <section aria-labelledby="h-contrib" class="contribution"><h2 id="h-contrib">Ma contribution</h2><p>{t(r['contribution'])}</p></section>
+    <section aria-labelledby="h-preuves"><h2 id="h-preuves">Preuves</h2>{preuves}{code}</section>
+    <section aria-labelledby="h-ac"><h2 id="h-ac">Compétences travaillées</h2><ul class="ac">{ac}</ul></section>
+    <section aria-labelledby="h-retiens"><h2 id="h-retiens">Ce que j'en retiens</h2>
+      <div class="deux-volets retiens">
+        <div><h3>Sur le plan technique</h3><p>{t(r['retiens_tech'])}</p></div>
+        <div><h3>Sur le plan humain</h3><p>{t(r['retiens_humain'])}</p></div>
+      </div>
+    </section>
+    {liens}
+  </div>
+  {nav_bas}
+</article>
+"""
+    return page(f"realisations/{r['slug']}.html", f"{plain(r['titre'])} · {ID['nom']}",
+                plain(r["resume"]), corps, racine=rr, actif="realisations.html", classe="p-fiche")
+
+
+def page_realisations():
+    groupes = [
+        ("BUT 2 · 2026–2027", "annee", lambda r: r["annee"] == "BUT 2"),
+        ("Projets IA et projets en cours", "ia", lambda r: r["cat"] == "ia"),
+        ("Expérience professionnelle", "pro", lambda r: r["cat"] == "pro"),
+        ("Projets personnels", "perso", lambda r: r["cat"] == "perso"),
+        ("BUT 1 · 2024–2026", "annee", lambda r: r["annee"] == "BUT 1"),
+    ]
+    sections = []
+    for titre, cat, filtre in groupes:
+        items = [r for r in C.REALISATIONS if filtre(r)]
+        sections.append(f'<section class="groupe" data-cat="{cat}"><h2>{titre}</h2><ol class="liste-realisations">{"".join(ligne_realisation(r) for r in items)}</ol></section>')
+    filtres = ''.join(
+        f'<button type="button" data-filtre="{cat}" aria-pressed="false">{symbole(cat)}{lib}</button>'
+        for cat, (lib, _) in C.CATEGORIES.items())
+    corps = f"""
+<header class="page-tete">
+  <h1>Réalisations</h1>
+  <p>{len(C.REALISATIONS)} projets, du premier Blackjack en console à la plateforme CTF de cette année. Chaque page détaille le contexte, le travail réalisé, les preuves et les compétences travaillées.</p>
+  <div class="filtres" role="group" aria-label="Filtrer par type">
+    <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>{filtres}
+    <button type="button" data-filtre="encours" aria-pressed="false"><span class="statut-point" aria-hidden="true"></span>En cours</button>
+  </div>
+  <p class="filtre-vide" hidden>Aucune réalisation dans cette catégorie pour l'instant.</p>
+</header>
+<div class="groupes">{''.join(sections)}</div>
+"""
+    return page("realisations.html", f"Réalisations · {ID['nom']}",
+                "Les réalisations de Valentin Boubil : SAÉ du BUT Informatique, projets personnels, projets IA et expériences.",
+                corps, actif="realisations.html", classe="p-index")
+
+
+def page_parcours():
+    etapes = []
+    for e in reversed(C.PARCOURS):
+        ici = " etape-ici" if e.get("ici") else ""
+        etapes.append(f'<li class="frise-etape frise-{e["type"]}{ici}"><span class="frise-date">{e["date"]}</span>'
+                      f'<div><h3>{e["titre"]}</h3><p>{t(e["texte"])}</p></div></li>')
+    corps = f"""
+<header class="page-tete">
+  <h1>Parcours &amp; CV</h1>
+  <p>La formation, les savoir-faire, et la suite envisagée après le BUT.</p>
+  <p class="actions"><a class="bouton bouton-route" href="{ID['cv']}" download>{icone('pdf')} Télécharger le CV (PDF)</a>
+  <a class="bouton" href="{ID['linkedin']}" target="_blank" rel="noopener">{icone('linkedin')} LinkedIn</a>
+  <a class="bouton" href="{ID['github']}" target="_blank" rel="noopener">{icone('github')} GitHub</a></p>
+</header>
+
+<section class="bloc tracklist-bloc" aria-labelledby="h-face-a">
+  <h2 id="h-face-a">Face A, piste par piste</h2>
+  <ol class="tracklist">{platine()[1]}</ol>
+</section>
+
+<section class="bloc deux-col" aria-labelledby="h-moi">
+  <h2 id="h-moi">Présentation</h2>
+  <div class="texte-courant">
+    <p>De nature <strong>organisé et fiable</strong> : un projet engagé doit aboutir, à l'heure et proprement. En groupe, souvent dans le rôle de coordinateur, avec une idée simple de la collaboration : garder une communication claire, anticiper les besoins de l'équipe et valoriser les compétences de chacun.</p>
+    <p><strong>Curieux et autodidacte</strong>, avec beaucoup d'apprentissages faits en dehors des cours : déployer un serveur dans le cloud, programmer des bots Discord, composer de la musique et, cette année, piloter des projets entiers avec l'intelligence artificielle. Le sport collectif (14 ans de handball, du volley à l'université) a forgé l'esprit d'équipe et la persévérance.</p>
+    <p><strong>Centres d'intérêt :</strong> informatique, musique, montage vidéo, sport, mangas, jeux vidéo et GeoGuessr, détaillés sur la <a href="passions.html">page Passions</a>.</p>
+  </div>
+</section>
+
+<section class="bloc" aria-labelledby="h-frise">
+  <h2 id="h-frise">Chronologie</h2>
+  <ol class="frise">{''.join(etapes)}</ol>
+</section>
+
+<section class="bloc deux-col" aria-labelledby="h-projet">
+  <h2 id="h-projet">Projet professionnel</h2>
+  <div class="texte-courant">
+    <p><strong>À court terme :</strong> [[ton objectif pour la 3e année de BUT.]]</p>
+    <p><strong>À moyen terme :</strong> le parcours IAMSI prépare aux métiers d'intégrateur d'applications, d'assistant chef de projet et de Product Owner. Une direction qui correspond au profil : rester proche de la technique tout en coordonnant les équipes, les utilisateurs et les prestataires. Les meilleurs résultats obtenus sont d'ailleurs en conduite de projet et en bases de données.</p>
+    <p><strong>Après le BUT :</strong> [[poursuite d'études envisagée (par exemple master MIAGE ou école d'ingénieur en alternance) ou insertion directe : à préciser.]]</p>
+  </div>
+</section>
+
+<section class="bloc" aria-labelledby="h-comp">
+  <h2 id="h-comp">Compétences et outils</h2>
+  <div class="grille-competences">
+    <div><h3>Langages</h3><p>Java (POO, JavaFX), PHP, SQL et PL/SQL, C, HTML, CSS, Luau</p></div>
+    <div><h3>Outils</h3><p>Git, GitLab, GitHub, VS Code, IntelliJ IDEA, Docker, Oracle, MariaDB, Unity, App Inventor</p></div>
+    <div><h3>Gestion de projet</h3><p>Trello, MindView, GANTT, PERT, story mapping, Draw.io (SysML)</p></div>
+    <div><h3>Systèmes et réseaux</h3><p>Linux Ubuntu, SSH, SFTP, VLAN, Zabbix, Oracle Cloud</p></div>
+    <div><h3>Création</h3><p>FL Studio, CapCut, Alight Motion, SolidWorks, SketchUp</p></div>
+    <div><h3>Langues</h3><p>Anglais B2, espagnol (niveau scolaire)</p></div>
+  </div>
+</section>
+
+<section class="bloc cv" aria-labelledby="h-cv">
+  <div>
+    <h2 id="h-cv">Le CV</h2>
+    <p>Version à jour, au format PDF. Formations, expériences, projets académiques et compétences, sur une page.</p>
+    <p class="actions"><a class="bouton bouton-route" href="{ID['cv']}" download>{icone('pdf')} Télécharger le CV</a>
+    <a class="bouton" href="{ID['cv']}" target="_blank" rel="noopener">Ouvrir dans le navigateur {icone('externe')}</a></p>
+  </div>
+  <a href="{ID['cv']}" target="_blank" rel="noopener" class="cv-apercu"><img src="assets/img/cv-apercu.webp" alt="Aperçu de la première page du CV de Valentin Boubil" width="600" height="849" loading="lazy"></a>
+</section>
+"""
+    return page("parcours.html", f"Parcours & CV · {ID['nom']}",
+                "Parcours de formation, expériences, compétences, projet professionnel et CV de Valentin Boubil.",
+                corps, actif="parcours.html", classe="p-parcours")
+
+
+def page_ia():
+    ia = [r for r in C.REALISATIONS if r["cat"] == "ia"]
+    encours = [r for r in C.REALISATIONS if r["en_cours"] and r["cat"] != "ia"]
+    corps = f"""
+<header class="page-tete">
+  <h1>IA &amp; projets</h1>
+  <p>L'intelligence artificielle fait partie du quotidien de travail, et c'est le domaine où l'envie d'apprendre est la plus forte en ce moment. L'objectif n'est pas seulement de s'en servir, mais de comprendre comment construire avec.</p>
+</header>
+
+<section class="bloc" aria-labelledby="h-apprendre">
+  <h2 id="h-apprendre">Apprendre à construire avec l'IA</h2>
+  <p class="intro">Les outils changent tous les mois. Plutôt que de suivre de loin, l'apprentissage passe par la pratique, sur des projets personnels : chacun sert à tester une compétence encore nouvelle.</p>
+  <ul class="atelier">
+    <li><h3><span>Skills</span> Écrire des méthodes réutilisables</h3>
+      <p>Une skill est une fiche de méthode qu'un agent IA relit avant de travailler. Les deux comptes vidéo, Le Stagiaire SCP et How It Really Works, ont chacun les leurs : la charte, la liste des sujets, les étapes de production et de publication. Chaque épisode suit ainsi le même cadre, quel que soit le jour de son lancement.</p></li>
+    <li><h3><span>Agents</span> Découper le travail comme pour une équipe</h3>
+      <p>Des tâches en plusieurs étapes confiées à des agents : chercher, écrire, produire, vérifier. Le vrai travail est en amont : découper, dire précisément ce qui est attendu, puis contrôler le résultat. [[Un exemple concret d'agent ou de tâche que tu as déléguée, et ce que tu as appris en le faisant.]]</p></li>
+    <li><h3><span>Automatisations</span> Garder du temps pour les choix</h3>
+      <p>Voix de synthèse vérifiée, légendes, crédits, suivi des publications et des demandes dans des tableaux : les étapes répétitives sont automatisées pour se concentrer sur ce qui demande du jugement. [[L'automatisation dont tu es le plus fier, avec un résultat concret (temps gagné, nombre de vidéos).]]</p></li>
+  </ul>
+  <p class="prochaine"><strong>Prochaine étape :</strong> [[ce que tu veux apprendre ensuite, par exemple connecter un agent à une API ou déployer une automatisation sur un serveur.]]</p>
+</section>
+
+<section class="bloc deux-col" aria-labelledby="h-methode">
+  <h2 id="h-methode">La méthode</h2>
+  <ol class="regles">
+    <li><h3>Cadrer avant de déléguer</h3><p>Chaque projet IA démarre par une charte écrite : objectif, ton, structure, règles à ne jamais enfreindre. Sans cadre, l'IA produit du générique.</p></li>
+    <li><h3>Vérifier tout ce qui sort</h3><p>Voix, faits, code : rien n'est publié ni rendu sans relecture. En cours, l'IA sert à relire le code et à chercher des failles, pas à l'écrire.</p></li>
+    <li><h3>Garder la décision</h3><p>L'IA propose et exécute ; le choix des sujets, la validation et la publication restent les miens.</p></li>
+    <li><h3>Rester transparent</h3><p>Chaque usage de l'IA est signalé, comme dans le README du projet PHP. Ce site a lui aussi été construit avec l'aide de Claude Code, puis relu et complété à la main.</p></li>
+  </ol>
+</section>
+
+<section class="bloc" aria-labelledby="h-proj-ia">
+  <h2 id="h-proj-ia">Projets réalisés avec l'IA</h2>
+  <ol class="liste-realisations">{''.join(ligne_realisation(r) for r in ia)}</ol>
+</section>
+
+<section class="bloc" aria-labelledby="h-encours">
+  <h2 id="h-encours">Autres projets en cours</h2>
+  <ol class="liste-realisations">{''.join(ligne_realisation(r) for r in encours)}</ol>
+</section>
+
+<section class="bloc deux-col" aria-labelledby="h-lien">
+  <h2 id="h-lien">Le lien avec IAMSI</h2>
+  <div class="texte-courant">
+    <p>Piloter une IA ressemble beaucoup au métier visé par le parcours IAMSI : exprimer un besoin clairement, découper le travail, contrôler la qualité des livrables et intégrer des briques qu'on n'a pas écrites soi-même. Ces projets permettent de pratiquer, à petite échelle, la coordination d'une production et la recette d'un résultat.</p>
+  </div>
+</section>
+"""
+    return page("ia.html", f"IA & projets · {ID['nom']}",
+                "Comment Valentin Boubil utilise l'intelligence artificielle : comptes vidéo bilingues, jeux et méthode de travail.",
+                corps, actif="ia.html", classe="p-ia")
+
+
+APPRENTISSAGE = [
+    ("C2", "Optimiser des applications", "Sélectionner les algorithmes adéquats pour répondre à un problème donné", [
+        ("Choisir des structures de données complexes adaptées au problème", "Ressource Développement efficace (S3)", None, "[[Trace à joindre au S4]]"),
+        ("Utiliser des techniques algorithmiques adaptées pour des problèmes complexes", "SAÉ 2.02 (attracteurs), à prolonger au S3", "sae-2-02-attracteurs", ""),
+        ("Comprendre les enjeux et moyens de sécurisation des données et du code", "Projet PHP (requêtes préparées, hachage), analyse SAÉ 3.01, ressource Cryptographie", "boutique-manga-php", ""),
+        ("Évaluer l'impact environnemental et sociétal des solutions proposées", "[[À documenter]]", None, ""),
+    ]),
+    ("C3", "Administrer des systèmes informatiques communicants complexes", "Déployer des services dans une architecture réseau", [
+        ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets)", None, "[[Trace à joindre au S4]]"),
+        ("Utiliser des serveurs et des services réseaux virtualisés", "Docker et CTFd sur VPS (SAÉ 3.01), serveur Cobblemon sur Oracle Cloud", "sae-3-01-break-the-code", ""),
+        ("Sécuriser les services et données d'un système", "Comptes nominatifs et root désactivé sur le VPS, accès SSH par clés", "serveur-cobblemon", ""),
+    ]),
+    ("C4", "Gérer des données de l'information", "Optimiser une base de données, interagir avec une application et mettre en œuvre la sécurité", [
+        ("Optimiser les modèles de données de l'entreprise", "Schéma du projet PHP : clés étrangères, contraintes UNIQUE et CHECK", "boutique-manga-php", ""),
+        ("Assurer la confidentialité des données (intégrité et sécurité)", "Transactions et requêtes préparées du projet PHP", "boutique-manga-php", ""),
+        ("Organiser la restitution de données à travers la programmation et la visualisation", "Historique des commandes en PHP, ressource SQL dans un langage de programmation (JDBC)", "boutique-manga-php", ""),
+        ("Manipuler des données hétérogènes", "Migration de fichiers CSV vers Oracle (SAÉ 2.04)", "sae-2-04-exploitation-bd", ""),
+    ]),
+]
+
+BILAN_BUT1 = {
+    "C1": "Le développement a demandé le plus d'efforts. La POO et les interfaces JavaFX ont marqué un tournant : voir le code s'afficher a aidé à structurer la logique. La propreté du code reste l'axe de progrès.",
+    "C2": "À l'aise avec la modélisation mathématique, moins avec sa traduction en code optimisé. Les bases sont acquises ; l'écriture autonome reste un objectif.",
+    "C3": "Un domaine concret et motivant. Les bases de l'IUT ont été consolidées par le job d'été à la mairie, au contact de vrais équipements.",
+    "C4": "Le vrai déclic de l'année : après de grosses difficultés, une méthode rigoureuse a permis de maîtriser la conception de schémas et le SQL.",
+    "C5": "Le domaine de prédilection : major de la SAÉ 1.05. Comprendre un client et structurer un projet confirme le choix d'IAMSI.",
+    "C6": "Le travail en équipe vient naturellement. Prochaine étape : collaborer avec des équipes plus larges et des interlocuteurs externes.",
+}
+
+
+def page_apprentissage():
+    blocs = []
+    for code, nom, niveau, acs in APPRENTISSAGE:
+        lignes = []
+        for ac, trace, slug, note in acs:
+            lien = f' <a href="realisations/{slug}.html">Voir la trace</a>' if slug else ""
+            lignes.append(f"<tr><th scope=\"row\">{ac}</th><td>{t(trace)}{lien} {t(note)}</td></tr>")
+        blocs.append(f"""<section class="competence-n2">
+  <h3><span class="comp-code">{code}</span> {nom}</h3>
+  <p class="niveau">Niveau 2 : {niveau}</p>
+  <div class="tableau-defile"><table><thead><tr><th scope="col">Apprentissage critique</th><th scope="col">Mise en pratique et traces</th></tr></thead><tbody>{''.join(lignes)}</tbody></table></div>
+</section>""")
+    notes = dict(C.NOTES_S1)
+    bilan = []
+    for code, (court, long) in C.COMPETENCES.items():
+        p = C.POSITIONNEMENT_BUT1[code]
+        bilan.append(f"""<li><div class="bilan-tete"><span class="comp-code">{code}</span><h3>{long}</h3></div>
+<div class="bilan-chiffres"><span><small>Moyenne S1</small>{notes[code]}</span><span><small>Auto-positionnement</small>{p} %</span></div>
+<div class="profil" aria-hidden="true"><span style="width:{p}%"></span></div>
+<p>{BILAN_BUT1[code]}</p></li>""")
+    corps = f"""
+<header class="page-tete">
+  <h1>Portfolio d'apprentissage</h1>
+  <p>Les compétences du BUT, comment elles sont travaillées et parfois validées, preuves à l'appui. En parcours IAMSI, les compétences C2, C3 et C4 s'arrêtent au niveau 2 : elles sont documentées ici au fil de la 2e année. Cette page sera complétée pour l'évaluation du semestre 4.</p>
+</header>
+<section class="bloc" aria-labelledby="h-n2">
+  <h2 id="h-n2">Compétences de niveau 2</h2>
+  {''.join(blocs)}
+</section>
+<section class="bloc" aria-labelledby="h-bilan">
+  <h2 id="h-bilan">Bilan de la 1re année</h2>
+  <p class="intro">Moyennes du semestre 1 et auto-positionnement de fin de BUT 1, par compétence.</p>
+  <ol class="bilan">{''.join(bilan)}</ol>
+</section>
+"""
+    return page("apprentissage.html", f"Portfolio d'apprentissage · {ID['nom']}",
+                "Portfolio d'apprentissage de Valentin Boubil : compétences du BUT Informatique, apprentissages critiques et traces.",
+                corps, actif="apprentissage.html", classe="p-apprentissage")
+
+
+def page_contact():
+    corps = f"""
+<header class="page-tete">
+  <h1>Contact</h1>
+  <p>Un projet, une question sur une réalisation ? Un e-mail suffit, la réponse arrive vite.</p>
+</header>
+<section class="bloc contact" aria-label="Coordonnées">
+  <div class="contact-principal">
+    <h2>Par e-mail</h2>
+    <p class="contact-mail"><a href="mailto:{ID['email']}">{ID['email']}</a></p>
+    <p class="actions">
+      <a class="bouton bouton-route" href="mailto:{ID['email']}?subject=Portfolio">{icone('mail')} Écrire un e-mail</a>
+      <button type="button" class="bouton" data-copier="{ID['email']}">{icone('copier')} <span>Copier l'adresse</span></button>
+    </p>
+    <p class="contact-statut" role="status" aria-live="polite"></p>
+  </div>
+  <dl class="contact-liste">
+    <div><dt>{icone('linkedin')} LinkedIn</dt><dd><a href="{ID['linkedin']}" target="_blank" rel="me noopener">{ID['linkedin_label']}</a></dd></div>
+    <div><dt>{icone('github')} GitHub</dt><dd><a href="{ID['github']}" target="_blank" rel="me noopener">{ID['github_label']}</a></dd></div>
+    <div><dt>{icone('tiktok')} TikTok</dt><dd><a href="{ID['tiktok_edits']}" target="_blank" rel="noopener">@pilmix_edit</a></dd></div>
+    <div><dt>{icone('lieu')} Localisation</dt><dd>{ID['ville']} · télétravail ou présentiel · permis B</dd></div>
+    <div><dt>{icone('pdf')} CV</dt><dd><a href="{ID['cv']}" download>Télécharger le CV (PDF)</a></dd></div>
+  </dl>
+</section>
+<section class="bloc deux-col" aria-labelledby="h-recherche">
+  <h2 id="h-recherche">Recherche actuelle</h2>
+  <div class="texte-courant"><p>[[Ce que tu recherches, à préciser.]] Habitué au travail collaboratif sur Git et GitLab, à la programmation orientée objet et au développement web avec bases de données.</p></div>
+</section>
+"""
+    return page("contact.html", f"Contact · {ID['nom']}",
+                "Contacter Valentin Boubil : e-mail, LinkedIn, GitHub et CV.",
+                corps, actif="contact.html", classe="p-contact")
+
+
+def page_passions():
+    pistes = []
+    for i, p in enumerate(C.PASSIONS, start=1):
+        albums = ""
+        if p.get("albums"):
+            albums = '<ul class="albums" aria-label="Albums qui tournent en boucle">' + "".join(
+                f"<li><b>{a}</b> <span>{art}</span></li>" for a, art in p["albums"]) + "</ul>"
+        liens = []
+        for lib, url in p["liens"]:
+            if url == "soundcloud":
+                url = ID.get("soundcloud")
+                if not url:
+                    liens.append('<span class="bouton bouton-attente">[[Lien SoundCloud à ajouter dans contenu.py]]</span>')
+                    continue
+            liens.append(f'<a class="bouton" href="{url}" target="_blank" rel="noopener">{lib} {icone("externe")}</a>')
+        if p.get("projet"):
+            r = PAR_SLUG[p["projet"]]
+            liens.append(f'<a class="lien-fleche" href="realisations/{r["slug"]}.html">Réalisation liée : {r["titre"]} {icone("fleche")}</a>')
+        liens_html = f'<p class="passion-liens">{"".join(liens)}</p>' if liens else ""
+        if p["photos"]:
+            photos = "".join(
+                f'<figure><a href="assets/img/{img}" class="zoom" aria-label="Agrandir l\'image : {plain(leg)}">'
+                f'<img src="assets/img/{img}" alt="{plain(leg)}" loading="lazy"></a><figcaption>{t(leg)}</figcaption></figure>'
+                for img, leg in p["photos"])
+        else:
+            photos = "".join(f'<figure class="photo-vide"><span>[[Photo : {c}]]</span></figure>' for c in p["cadres"])
+        pistes.append(f"""<li class="passion" id="{p['cle']}">
+  <div class="passion-texte">
+    <div class="passion-tete"><span class="passion-pastille">{icone(p['cle'], 26)}</span>
+      <h2><span class="piste-code">B{i}</span> {p['titre']}</h2></div>
+    <p>{p['texte']}</p>
+    {albums}{liens_html}
+  </div>
+  <div class="passion-photos">{photos}</div>
+</li>""")
+    sommaire = "".join(f'<li><a href="#{p["cle"]}"><span class="piste-code">B{i}</span>{icone(p["cle"], 20)}<span class="sommaire-titre">{p["titre"]}</span></a></li>'
+                       for i, p in enumerate(C.PASSIONS, start=1))
+    corps = f"""
+<header class="page-tete">
+  <h1>Passions</h1>
+  <p>La face B : ce qui occupe le temps hors des cours, et qui nourrit souvent les projets. Six pistes, à lire dans l'ordre ou à la volée.</p>
+  <nav aria-label="Les passions"><ol class="sommaire-b">{sommaire}</ol></nav>
+</header>
+<section class="bloc passions" aria-label="Les passions, piste par piste">
+  <ol class="face-b">{''.join(pistes)}</ol>
+</section>
+"""
+    return page("passions.html", f"Passions · {ID['nom']}",
+                "Les passions de Valentin Boubil : jeux vidéo, montage vidéo, musique, sport, manga et GeoGuessr.",
+                corps, actif="passions.html", classe="p-passions")
+
+
+def page_404():
+    corps = """
+<header class="page-tete">
+  <h1>Sillon rayé</h1>
+  <p>Le diamant a sauté : cette page n'existe pas, ou plus. Le mieux est de repartir de l'accueil ou de la liste des réalisations.</p>
+  <p class="actions"><a class="bouton bouton-route" href="/index.html">Retour à l'accueil</a> <a class="bouton" href="/realisations.html">Réalisations</a></p>
+</header>"""
+    return page("404.html", f"Page introuvable · {ID['nom']}", "Page introuvable.", corps, racine="/")
+
+
+def favicon():
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+            '<circle cx="16" cy="16" r="15.5" fill="#0c0c0d"/>'
+            '<circle cx="16" cy="16" r="11.5" fill="none" stroke="#3e3a3b" stroke-width="1"/>'
+            '<circle cx="16" cy="16" r="6.5" fill="#e3262b"/><circle cx="16" cy="16" r="1.6" fill="#0c0c0d"/></svg>')
+
+
+def main():
+    sorties = {
+        "index.html": page_accueil(),
+        "realisations.html": page_realisations(),
+        "parcours.html": page_parcours(),
+        "ia.html": page_ia(),
+        "apprentissage.html": page_apprentissage(),
+        "passions.html": page_passions(),
+        "contact.html": page_contact(),
+        "404.html": page_404(),
+    }
+    ordre = C.REALISATIONS
+    for i, r in enumerate(ordre):
+        prec = ordre[i - 1] if i > 0 else None
+        suiv = ordre[i + 1] if i + 1 < len(ordre) else None
+        sorties[f"realisations/{r['slug']}.html"] = page_realisation(r, prec, suiv)
+    (RACINE / "realisations").mkdir(exist_ok=True)
+    for chemin, contenu in sorties.items():
+        (RACINE / chemin).write_text(contenu, encoding="utf-8")
+    (RACINE / "assets/img/favicon.svg").write_text(favicon(), encoding="utf-8")
+    print(f"{len(sorties)} pages générées")
+
+
+if __name__ == "__main__":
+    main()
