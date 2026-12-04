@@ -631,6 +631,15 @@ figure.code pre {
 }
 .retiens p { margin: 0; }
 .liens-projet { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: 2.4rem; }
+.reseaux-projet { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1.2rem; }
+.liens-projet + .reseaux-projet { padding-top: .75rem; }
+.reseaux-projet:first-child { padding-top: 2.4rem; }
+.reseaux-projet a {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .8rem;
+  border: 1px solid var(--sillon-fort); border-radius: 2px; color: var(--texte-2);
+  font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-decoration: none;
+}
+.reseaux-projet a:hover { border-color: var(--blanc); color: var(--blanc); }
 
 .suite { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--sillon); margin-top: 1rem; }
 .suite a {
@@ -741,16 +750,25 @@ tbody th { font-weight: 650; width: 42%; }
 .bilan li { display: grid; gap: .7rem 2rem; padding: 1.4rem 0; border-bottom: 1px solid var(--sillon); }
 .bilan-tete { display: flex; align-items: center; gap: .8rem; }
 .bilan-tete h3 { font-size: 1.1rem; line-height: 1.2; font-stretch: 100%; letter-spacing: -.01em; }
-.bilan-chiffres { display: flex; gap: 1.8rem; font: 500 1.35rem/1 var(--mono); font-variant-numeric: tabular-nums; }
-.bilan-chiffres small { display: block; font: 400 .78rem var(--voix); color: var(--texte-3); margin-bottom: .35rem; }
-.profil { height: 6px; background: var(--noir-3); border-radius: 3px; overflow: hidden; }
-.profil span { display: block; height: 100%; background: var(--rouge); border-radius: 3px; }
-.bilan p { margin: 0; max-width: 70ch; color: var(--texte-2); }
+.bilan-jauges { display: grid; gap: .9rem; }
+.jauge p { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 .4rem; }
+.jauge p > small { font: 400 .78rem var(--voix); color: var(--texte-3); }
+.jauge p > span { font: 500 1.05rem/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--blanc); }
+.jauge p > span small { font-size: .72rem; color: var(--texte-3); }
+.jauge-barre { height: 5px; background: var(--noir-3); border-radius: 3px; overflow: hidden; }
+.jauge-barre span { display: block; height: 100%; border-radius: 3px; }
+.jauge-moyenne .jauge-barre span { background: #c4b0ec; }   /* violet pastel : moyenne /20 */
+.jauge-auto .jauge-barre span { background: #9fe3d2; }      /* menthe pastel : auto-positionnement */
+.bilan li > p { margin: 0; max-width: 70ch; color: var(--texte-2); }
 @media (min-width: 900px) {
   .bilan li { grid-template-columns: 1.2fr 15rem 1.6fr; align-items: start; }
-  .bilan .profil { grid-column: 2; grid-row: 2; align-self: start; }
-  .bilan p { grid-column: 3; grid-row: 1 / span 2; }
+  .bilan li > p { grid-column: 3; }
 }
+.lien-trace {
+  color: var(--blanc); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rouge);
+  text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.lien-trace:hover { text-decoration-thickness: 3px; color: #fff; }
 
 /* ---------- Contact ---------- */
 .contact { display: grid; gap: 3rem; }

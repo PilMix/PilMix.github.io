@@ -78,6 +78,9 @@ ICONES = {
     "linkedin": '<rect x="3" y="3" width="18" height="18" rx="2" fill="none"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" fill="none"/>',
     "github": '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none"/>',
     "pdf": '<path d="M6 3h8l4 4v14H6z" fill="none"/><path d="M14 3v4h4M9 13h6M9 17h6" fill="none"/>',
+    "instagram": '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none"/><circle cx="12" cy="12" r="4" fill="none"/><path d="M17 7h.01" fill="none"/>',
+    "youtube": '<rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/>',
+    "soundcloud": '<path d="M9 17V9M12 17V7.5M6 17v-6M3 17v-3M15 17V8a5 5 0 0 1 5 5 2.5 2.5 0 0 1-1 4z" fill="none"/>',
     "tiktok": '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 4.5" fill="none"/>',
     "fleche": '<path d="M5 12h14M13 6l6 6-6 6" fill="none"/>',
     "retour": '<path d="M19 12H5M11 6l-6 6 6 6" fill="none"/>',
@@ -541,13 +544,14 @@ def zone_vide():
 def ligne_realisation(r, n=None, racine=""):
     n = n or NUM[r["slug"]]
     vignette = ""
-    if r["preuves"]:
-        img = r.get("vignette") or r["preuves"][0][0]
-        vignette = f'<img src="{racine}assets/img/{img}" alt="" loading="lazy" width="160" height="100">'
+    img = r.get("vignette") or (r["preuves"][0][0] if r["preuves"] else "")
+    if img:
+        pos = f' style="object-position: {r["vignette_pos"]}"' if r.get("vignette_pos") else ""
+        vignette = f'<img src="{racine}assets/img/{img}" alt="" loading="lazy" width="160" height="100"{pos}>'
     else:
         vignette = '<span class="vignette-vide" aria-hidden="true"></span>'
     num = f'<span class="ligne-num">{n}</span>' if n else ""
-    comp = "".join(puce_comp(c) for c in r["comp"])
+    comp = "".join(puce_comp(c) for c in sorted(r["comp"]))
     statut = '<span class="statut">En cours</span>' if r["en_cours"] else ""
     return f"""<li class="ligne" data-cat="{r['cat']}" data-encours="{str(r['en_cours']).lower()}">
 <a href="{racine}realisations/{r['slug']}.html">
@@ -634,10 +638,10 @@ def page_realisation(r, prec, suiv):
     rr = "../"
     cat_lib = C.CATEGORIES[r["cat"]][0]
     outils = "".join(f"<li>{t(o)}</li>" for o in r["outils"])
-    comp = "".join(puce_comp(c) for c in r["comp"])
+    comp = "".join(puce_comp(c) for c in sorted(r["comp"]))
     tech = "".join(f"<li>{t(x)}</li>" for x in r["technique"])
     gest = "".join(f"<li>{t(x)}</li>" for x in r["gestion"])
-    ac = "".join(f"<li>{t(x)}</li>" for x in r["ac"])
+    ac = "".join(f"<li>{t(x)}</li>" for x in sorted(r["ac"]))
     preuves = ""
     if r["preuves"]:
         figs = "".join(
@@ -657,6 +661,10 @@ def page_realisation(r, prec, suiv):
     if r["liens"]:
         liens = '<p class="liens-projet">' + "".join(
             f'<a class="bouton" href="{u}" target="_blank" rel="noopener">{l} {icone("externe")}</a>' for l, u in r["liens"]) + "</p>"
+    if r.get("reseaux"):
+        liens += '<ul class="reseaux-projet" aria-label="Les comptes du projet">' + "".join(
+            f'<li><a href="{u}" target="_blank" rel="noopener" aria-label="{plat} ({lang})">{icone(ic)}<span>{lang}</span></a></li>'
+            for ic, plat, lang, u in r["reseaux"]) + "</ul>"
     statut = '<span class="statut">En cours</span>' if r["en_cours"] else ""
     nav_bas = '<nav class="suite" aria-label="Autres réalisations">'
     if prec:
@@ -692,7 +700,7 @@ def page_realisation(r, prec, suiv):
       </div>
     </section>
     <section aria-labelledby="h-contrib" class="contribution"><h2 id="h-contrib">Ma contribution</h2><p>{t(r['contribution'])}</p></section>
-    <section aria-labelledby="h-preuves"><h2 id="h-preuves">Preuves</h2>{preuves}{code}</section>
+    {f'<section aria-labelledby="h-preuves"><h2 id="h-preuves">Preuves</h2>{preuves}{code}</section>' if preuves or code else ""}
     <section aria-labelledby="h-ac"><h2 id="h-ac">Compétences travaillées</h2><ul class="ac">{ac}</ul></section>
     <section aria-labelledby="h-retiens"><h2 id="h-retiens">Ce que j'en retiens</h2>
       <div class="deux-volets retiens">
@@ -711,11 +719,11 @@ def page_realisation(r, prec, suiv):
 
 def page_realisations():
     groupes = [
-        ("BUT 2 · 2026–2027", "annee", lambda r: r["annee"] == "BUT 2"),
-        ("Projets IA et projets en cours", "ia", lambda r: r["cat"] == "ia"),
         ("Expérience professionnelle", "pro", lambda r: r["cat"] == "pro"),
-        ("Projets personnels", "perso", lambda r: r["cat"] == "perso"),
+        ("BUT 2 · 2026–2027", "annee", lambda r: r["annee"] == "BUT 2"),
         ("BUT 1 · 2024–2026", "annee", lambda r: r["annee"] == "BUT 1"),
+        ("Projets IA et projets en cours", "ia", lambda r: r["cat"] == "ia"),
+        ("Projets personnels", "perso", lambda r: r["cat"] == "perso"),
     ]
     sections = []
     for titre, cat, filtre in groupes:
@@ -778,19 +786,19 @@ def page_parcours():
 <section class="bloc deux-col" aria-labelledby="h-projet">
   <h2 id="h-projet">Projet professionnel</h2>
   <div class="texte-courant">
-    <p><strong>À court terme :</strong> [[ton objectif pour la 3e année de BUT.]]</p>
+    <p><strong>À court terme :</strong> effectuer la 3e année de BUT en alternance et obtenir le diplôme.</p>
     <p><strong>À moyen terme :</strong> le parcours IAMSI prépare aux métiers d'intégrateur d'applications, d'assistant chef de projet et de Product Owner. Une direction qui correspond au profil : rester proche de la technique tout en coordonnant les équipes, les utilisateurs et les prestataires. Les meilleurs résultats obtenus sont d'ailleurs en conduite de projet et en bases de données.</p>
-    <p><strong>Après le BUT :</strong> [[poursuite d'études envisagée (par exemple master MIAGE ou école d'ingénieur en alternance) ou insertion directe : à préciser.]]</p>
+    <p><strong>Après le BUT :</strong> poursuivre en master. La spécialité reste à choisir.</p>
   </div>
 </section>
 
 <section class="bloc" aria-labelledby="h-comp">
   <h2 id="h-comp">Compétences et outils</h2>
   <div class="grille-competences">
-    <div><h3>Langages</h3><p>Java (POO, JavaFX), PHP, SQL et PL/SQL, C, HTML, CSS, Luau</p></div>
-    <div><h3>Outils</h3><p>Git, GitLab, GitHub, VS Code, IntelliJ IDEA, Docker, Oracle, MariaDB, Unity, App Inventor</p></div>
+    <div><h3>Langages</h3><p>Java (POO, JavaFX), PHP, HTML, CSS, SQL et PL/SQL, C</p></div>
+    <div><h3>Outils</h3><p>Git, GitLab, GitHub, VS Code, IntelliJ IDEA, Docker, Oracle, MariaDB (phpMyAdmin), Unity, App Inventor</p></div>
     <div><h3>Gestion de projet</h3><p>Trello, MindView, GANTT, PERT, story mapping, Draw.io (SysML)</p></div>
-    <div><h3>Systèmes et réseaux</h3><p>Linux Ubuntu, SSH, SFTP, VLAN, Zabbix, Oracle Cloud</p></div>
+    <div><h3>Systèmes et réseaux</h3><p>Linux Ubuntu, SSH, VLAN, Zabbix, Oracle Cloud</p></div>
     <div><h3>Création</h3><p>FL Studio, CapCut, Alight Motion, SolidWorks, SketchUp</p></div>
     <div><h3>Langues</h3><p>Anglais B2, espagnol (niveau scolaire)</p></div>
   </div>
@@ -825,20 +833,20 @@ def page_ia():
   <p class="intro">Les outils changent tous les mois. Plutôt que de suivre de loin, l'apprentissage passe par la pratique, sur des projets personnels : chacun sert à tester une compétence encore nouvelle.</p>
   <ul class="atelier">
     <li><h3><span>Skills</span> Écrire des méthodes réutilisables</h3>
-      <p>Une skill est une fiche de méthode qu'un agent IA relit avant de travailler. Les deux comptes vidéo, Le Stagiaire SCP et How It Really Works, ont chacun les leurs : la charte, la liste des sujets, les étapes de production et de publication. Chaque épisode suit ainsi le même cadre, quel que soit le jour de son lancement.</p></li>
+      <p>Une skill est une fiche de méthode qu'un agent IA relit avant de travailler. Le Stagiaire SCP a les siennes : la charte, la liste des sujets, les étapes de production et de publication. Chaque épisode suit ainsi le même cadre, quel que soit le jour de son lancement.</p></li>
     <li><h3><span>Agents</span> Découper le travail comme pour une équipe</h3>
-      <p>Des tâches en plusieurs étapes confiées à des agents : chercher, écrire, produire, vérifier. Le vrai travail est en amont : découper, dire précisément ce qui est attendu, puis contrôler le résultat. [[Un exemple concret d'agent ou de tâche que tu as déléguée, et ce que tu as appris en le faisant.]]</p></li>
+      <p>Sur Le Stagiaire SCP, toute la chaîne est déléguée à Claude Code : écrire le script en français et en anglais, générer la voix, les sous-titres et la miniature, puis publier sur TikTok, Instagram et YouTube. Le vrai travail est en amont : découper, dire précisément ce qui est attendu, puis contrôler le résultat.</p></li>
     <li><h3><span>Automatisations</span> Garder du temps pour les choix</h3>
-      <p>Voix de synthèse vérifiée, légendes, crédits, suivi des publications et des demandes dans des tableaux : les étapes répétitives sont automatisées pour se concentrer sur ce qui demande du jugement. [[L'automatisation dont tu es le plus fier, avec un résultat concret (temps gagné, nombre de vidéos).]]</p></li>
+      <p>Au lieu de passer des journées à monter des vidéos, le PC reste allumé une heure le soir : des tâches planifiées publient les épisodes, répondent aux commentaires et notent les SCP les plus demandés par les abonnés. Le temps gagné sert à ce qui demande du jugement.</p></li>
   </ul>
-  <p class="prochaine"><strong>Prochaine étape :</strong> [[ce que tu veux apprendre ensuite, par exemple connecter un agent à une API ou déployer une automatisation sur un serveur.]]</p>
+  <p class="prochaine"><strong>Prochaine étape :</strong> créer mes propres sous-agents, apprendre à utiliser des API et automatiser d'autres tâches.</p>
 </section>
 
 <section class="bloc deux-col" aria-labelledby="h-methode">
   <h2 id="h-methode">La méthode</h2>
   <ol class="regles">
-    <li><h3>Cadrer avant de déléguer</h3><p>Chaque projet IA démarre par une charte écrite : objectif, ton, structure, règles à ne jamais enfreindre. Sans cadre, l'IA produit du générique.</p></li>
-    <li><h3>Vérifier tout ce qui sort</h3><p>Voix, faits, code : rien n'est publié ni rendu sans relecture. En cours, l'IA sert à relire le code et à chercher des failles, pas à l'écrire.</p></li>
+    <li><h3>Cadrer avant de déléguer</h3><p>Chaque projet IA démarre par un contexte complet et une charte écrite : objectif, ton, structure, règles à ne jamais enfreindre. On approfondit ensuite ensemble, puis je demande à l'IA de lister les points flous ou manquants pour m'assurer que le projet suit bien mes demandes. Sans cadre, l'IA produit du générique.</p></li>
+    <li><h3>Vérifier tout ce qui sort</h3><p>Voix, faits, code : rien n'est publié ni rendu sans relecture. En cours, l'IA sert surtout à relire le code et à chercher des failles ; quand elle écrit du code, comme le JavaScript de l'interface joueur de Break The Code (podium en temps réel, animations), il est relu, intégré et testé avant d'être rendu.</p></li>
     <li><h3>Garder la décision</h3><p>L'IA propose et exécute ; le choix des sujets, la validation et la publication restent les miens.</p></li>
     <li><h3>Rester transparent</h3><p>Chaque usage de l'IA est signalé, comme dans le README du projet PHP. Ce site a lui aussi été construit avec l'aide de Claude Code, puis relu et complété à la main.</p></li>
   </ol>
@@ -867,24 +875,32 @@ def page_ia():
 
 
 APPRENTISSAGE = [
+    # {{slug|texte}} : lien vers la page de la réalisation, dans le fil du texte.
     ("C2", "Optimiser des applications", "Sélectionner les algorithmes adéquats pour répondre à un problème donné", [
-        ("Choisir des structures de données complexes adaptées au problème", "Ressource Développement efficace (S3)", None, "[[Trace à joindre au S4]]"),
-        ("Utiliser des techniques algorithmiques adaptées pour des problèmes complexes", "SAÉ 2.02 (attracteurs), à prolonger au S3", "sae-2-02-attracteurs", ""),
-        ("Comprendre les enjeux et moyens de sécurisation des données et du code", "Projet PHP (requêtes préparées, hachage), analyse SAÉ 3.01, ressource Cryptographie", "boutique-manga-php", ""),
-        ("Évaluer l'impact environnemental et sociétal des solutions proposées", "[[À documenter]]", None, ""),
+        ("Choisir des structures de données complexes adaptées au problème", "Ressource Développement efficace (S3). Piste de trace : la hiérarchie de cartes et la gestion des effets sur plusieurs tours de {{sae-2-01-dominion|Dominion (SAÉ 2.01)}}.", "[[Trace à confirmer au S4]]"),
+        ("Utiliser des techniques algorithmiques adaptées pour des problèmes complexes", "{{sae-2-02-attracteurs|Attracteurs (SAÉ 2.02)}}, à prolonger au S3.", ""),
+        ("Comprendre les enjeux et moyens de sécurisation des données et du code", "Requêtes préparées et hachage de la {{boutique-manga-php|Boutique de manga (PHP)}}, analyse de sécurité de {{sae-3-01-break-the-code|CTFd (SAÉ 3.01)}}, ressource Cryptographie.", ""),
+        ("Évaluer l'impact environnemental et sociétal des solutions proposées", "Piste de trace : l'analyse PESTEL de la {{sae-1-06-controverse|controverse sur l'IA (SAÉ 1.06)}}, facteurs sociaux et écologiques compris.", "[[Trace à confirmer au S4]]"),
     ]),
     ("C3", "Administrer des systèmes informatiques communicants complexes", "Déployer des services dans une architecture réseau", [
-        ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets)", None, "[[Trace à joindre au S4]]"),
-        ("Utiliser des serveurs et des services réseaux virtualisés", "Docker et CTFd sur VPS (SAÉ 3.01), serveur Cobblemon sur Oracle Cloud", "sae-3-01-break-the-code", ""),
-        ("Sécuriser les services et données d'un système", "Comptes nominatifs et root désactivé sur le VPS, accès SSH par clés", "serveur-cobblemon", ""),
+        ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets), {{bots-discord|Bots Discord}} reliés aux API de Discord et de YouTube.", "[[Projet Rover lunaire (1re STI2D) à détailler.]]"),
+        ("Utiliser des serveurs et des services réseaux virtualisés", "Docker et {{sae-3-01-break-the-code|CTFd (SAÉ 3.01)}} sur un VPS, {{serveur-cobblemon|Serveur Cobblemon}} sur Oracle Cloud.", ""),
+        ("Sécuriser les services et données d'un système", "Comptes nominatifs, root désactivé et accès SSH par clés sur le {{serveur-cobblemon|Serveur Cobblemon}}.", ""),
     ]),
     ("C4", "Gérer des données de l'information", "Optimiser une base de données, interagir avec une application et mettre en œuvre la sécurité", [
-        ("Optimiser les modèles de données de l'entreprise", "Schéma du projet PHP : clés étrangères, contraintes UNIQUE et CHECK", "boutique-manga-php", ""),
-        ("Assurer la confidentialité des données (intégrité et sécurité)", "Transactions et requêtes préparées du projet PHP", "boutique-manga-php", ""),
-        ("Organiser la restitution de données à travers la programmation et la visualisation", "Historique des commandes en PHP, ressource SQL dans un langage de programmation (JDBC)", "boutique-manga-php", ""),
-        ("Manipuler des données hétérogènes", "Migration de fichiers CSV vers Oracle (SAÉ 2.04)", "sae-2-04-exploitation-bd", ""),
+        ("Optimiser les modèles de données de l'entreprise", "Schéma de la {{boutique-manga-php|Boutique de manga (PHP)}} : clés étrangères, contraintes UNIQUE et CHECK. Modèle de données de l'{{sae-2-04-exploitation-bd|exploitation d'une base (SAÉ 2.04)}}.", ""),
+        ("Assurer la confidentialité des données (intégrité et sécurité)", "Transactions et requêtes préparées de la {{boutique-manga-php|Boutique de manga (PHP)}}.", ""),
+        ("Organiser la restitution de données à travers la programmation et la visualisation", "Historique des commandes de la {{boutique-manga-php|Boutique de manga (PHP)}}, ressource SQL dans un langage de programmation (JDBC).", ""),
+        ("Manipuler des données hétérogènes", "Migration de fichiers CSV vers Oracle ({{sae-2-04-exploitation-bd|SAÉ 2.04}}).", ""),
     ]),
 ]
+
+
+def traces(s, racine=""):
+    """{{slug|texte}} devient un lien vers la réalisation."""
+    return re.sub(r"\{\{([a-z0-9-]+)\|(.+?)\}\}",
+                  lambda m: f'<a class="lien-trace" href="{racine}realisations/{m.group(1)}.html">{m.group(2)}</a>', t(s))
+
 
 BILAN_BUT1 = {
     "C1": "Le développement a demandé le plus d'efforts. La POO et les interfaces JavaFX ont marqué un tournant : voir le code s'afficher a aidé à structurer la logique. La propreté du code reste l'axe de progrès.",
@@ -900,21 +916,23 @@ def page_apprentissage():
     blocs = []
     for code, nom, niveau, acs in APPRENTISSAGE:
         lignes = []
-        for ac, trace, slug, note in acs:
-            lien = f' <a href="realisations/{slug}.html">Voir la trace</a>' if slug else ""
-            lignes.append(f"<tr><th scope=\"row\">{ac}</th><td>{t(trace)}{lien} {t(note)}</td></tr>")
+        for ac, trace, note in acs:
+            lignes.append(f"<tr><th scope=\"row\">{ac}</th><td>{traces(trace)} {t(note)}</td></tr>")
         blocs.append(f"""<section class="competence-n2">
   <h3><span class="comp-code">{code}</span> {nom}</h3>
   <p class="niveau">Niveau 2 : {niveau}</p>
   <div class="tableau-defile"><table><thead><tr><th scope="col">Apprentissage critique</th><th scope="col">Mise en pratique et traces</th></tr></thead><tbody>{''.join(lignes)}</tbody></table></div>
 </section>""")
-    notes = dict(C.NOTES_S1)
+    notes = dict(C.NOTES_BUT1)
     bilan = []
     for code, (court, long) in C.COMPETENCES.items():
         p = C.POSITIONNEMENT_BUT1[code]
+        moy = float(notes[code].replace(",", "."))
         bilan.append(f"""<li><div class="bilan-tete"><span class="comp-code">{code}</span><h3>{long}</h3></div>
-<div class="bilan-chiffres"><span><small>Moyenne S1</small>{notes[code]}</span><span><small>Auto-positionnement</small>{p} %</span></div>
-<div class="profil" aria-hidden="true"><span style="width:{p}%"></span></div>
+<div class="bilan-jauges">
+  <div class="jauge jauge-moyenne"><p><small>Moyenne de l'année</small><span>{notes[code]}<small> /20</small></span></p><div class="jauge-barre" aria-hidden="true"><span style="width:{moy / 20 * 100:.1f}%"></span></div></div>
+  <div class="jauge jauge-auto"><p><small>Auto-positionnement</small><span>{p}<small> %</small></span></p><div class="jauge-barre" aria-hidden="true"><span style="width:{p}%"></span></div></div>
+</div>
 <p>{BILAN_BUT1[code]}</p></li>""")
     corps = f"""
 <header class="page-tete">
@@ -927,7 +945,7 @@ def page_apprentissage():
 </section>
 <section class="bloc" aria-labelledby="h-bilan">
   <h2 id="h-bilan">Bilan de la 1re année</h2>
-  <p class="intro">Moyennes du semestre 1 et auto-positionnement de fin de BUT 1, par compétence.</p>
+  <p class="intro">Moyennes de l'année (semestres 1 et 2) et auto-positionnement de fin de BUT 1, par compétence.</p>
   <ol class="bilan">{''.join(bilan)}</ol>
 </section>
 """
