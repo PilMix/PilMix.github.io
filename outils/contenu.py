@@ -251,6 +251,7 @@ try {
         "comp": ["C1", "C5", "C6"],
         "vedette": True,
         "vignette": "cgj25-logo.webp",
+        "vignette_pos": "50% 70%",
         "en_cours": False,
         "resume": "<em>Vivaldi's Disorder</em>, un jeu créé de A à Z en un temps limité, récompensé deux fois : 2e meilleur jeu de Montpellier et 1er prix du design à l'international.",
         "contexte": "La Code Game Jam est une compétition de création de jeu vidéo : les équipes découvrent un thème imposé et doivent livrer un jeu jouable avant la fin du temps réglementaire. Notre jeu, <em>Vivaldi's Disorder</em>, a été conçu à cinq et publié sur itch.io (Windows, macOS, Linux). [[Thème de l'édition 2025.]]",
@@ -618,6 +619,7 @@ try {
     # ------------------------------------------------------------------ IA
     {
         "slug": "le-stagiaire-scp",
+        "vignette_pos": "50% 22%",
         "cat": "ia",
         "titre": "Le Stagiaire SCP",
         "sous_titre": "Comptes vidéo bilingues produits avec un agent IA · « The SCP Intern » en anglais",

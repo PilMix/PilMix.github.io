@@ -630,10 +630,10 @@ figure.code pre {
   border-left: 2px solid var(--c-ia); border-bottom: 2px solid var(--c-ia); transform: rotate(-45deg);
 }
 .retiens p { margin: 0; }
-.liens-projet { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: 2.4rem; }
+.liens-projet { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: 1.4rem; }
 .reseaux-projet { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1.2rem; }
 .liens-projet + .reseaux-projet { padding-top: .75rem; }
-.reseaux-projet:first-child { padding-top: 2.4rem; }
+.fiche-resume + .reseaux-projet { padding-top: 1.4rem; }
 .reseaux-projet a {
   display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .8rem;
   border: 1px solid var(--sillon-fort); border-radius: 2px; color: var(--texte-2);

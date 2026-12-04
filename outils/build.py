@@ -680,6 +680,7 @@ def page_realisation(r, prec, suiv):
     <h1>{t(r['titre'])}</h1>
     <p class="fiche-sous">{t(r['sous_titre'])}</p>
     <p class="fiche-resume">{t(r['resume'])}</p>
+    {liens}
   </header>
   <aside class="cartouche" aria-label="Fiche d'identité du projet">
     <dl>
@@ -708,7 +709,6 @@ def page_realisation(r, prec, suiv):
         <div><h3>Sur le plan humain</h3><p>{t(r['retiens_humain'])}</p></div>
       </div>
     </section>
-    {liens}
   </div>
   {nav_bas}
 </article>
