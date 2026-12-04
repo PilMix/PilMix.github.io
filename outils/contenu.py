@@ -801,6 +801,53 @@ try {
         "liens": [],
     },
     {
+        "slug": "daily-music-bot",
+        "cat": "perso",
+        "titre": "Daily Music Bot",
+        "sous_titre": "Un bot Discord qui fait tourner le partage de musique",
+        "annee": "Perso",
+        "periode": "Décembre 2026",
+        "duree": "[[Durée du projet]]",
+        "equipe": "Seul",
+        "role": "Développeur",
+        "outils": ["Python", "discord.py", "Commandes slash", "Oracle Cloud", "systemd"],
+        "comp": ["C1", "C3", "C5"],
+        "vedette": False,
+        "en_cours": False,
+        "resume": "Chaque matin à 8 h, le bot désigne la personne du serveur dont c'est le tour de partager un morceau, réagit à son lien puis passe la main à la suivante.",
+        "contexte": "Sur un serveur entre amis, le salon <code>#daily-music</code> sert à partager un morceau par jour, chacun son tour. Le bot automatise ce roulement pour que personne n'oublie et que l'ordre soit respecté.",
+        "technique": [
+            "<strong>Ping quotidien :</strong> tâche planifiée à 8 h (heure de Paris) qui mentionne la personne du jour ; si le bot était éteint à 8 h, il rattrape le ping dès son démarrage.",
+            "<strong>Détection des liens :</strong> expression régulière qui reconnaît YouTube, Spotify, SoundCloud, Deezer, Apple Music, Bandcamp et Tidal. Seul le lien de la personne du jour compte : le bot ajoute ✅ ❤️ ❌ dessous et passe au suivant.",
+            "<strong>Roulement fiable :</strong> l'ordre est stocké par identifiants Discord dans un fichier JSON, il survit donc aux redémarrages et aux changements de pseudo. Les membres qui n'ont plus le rôle Daily Music sont sautés automatiquement.",
+            "<strong>Commandes slash :</strong> <code>/tour</code>, <code>/ordre</code> et <code>/skip</code> pour tous ; <code>/setordre</code>, <code>/ajouter</code> et <code>/retirer</code> réservées aux administrateurs.",
+        ],
+        "gestion": [
+            "<strong>Hébergement 24 h/24 :</strong> déploiement sur une instance Oracle Cloud Free (Ubuntu), avec un script d'installation qui crée un service systemd : démarrage automatique et redémarrage en cas de plantage.",
+            "<strong>Documentation :</strong> README pas à pas, de la création du bot sur le portail Discord jusqu'à la mise en ligne sur le serveur.",
+            "<strong>Secrets protégés :</strong> le token du bot reste dans un fichier <code>.env</code> exclu du dépôt, avec un modèle <code>.env.example</code> à remplir.",
+        ],
+        "contribution": "Projet réalisé seul, de l'analyse du besoin du serveur à la mise en ligne. [[Précise si tu as utilisé l'IA (Claude Code) pour l'écrire, et comment.]]",
+        "preuves": [],
+        "preuve_manquante": "[[Ajoute une capture du salon #daily-music : le ping de 8 h et les réactions ✅ ❤️ ❌ (pseudos masqués).]]",
+        "code": {
+            "texte": """@client.event
+async def on_message(message: discord.Message) -> None:
+    if message.author.bot or message.channel.id != CHANNEL_ID:
+        return
+    if message.author.id != current_id() or not MUSIC_LINK.search(message.content):
+        return
+    for emoji in REACTIONS:
+        await message.add_reaction(emoji)
+    advance()""",
+            "legende": "Le cœur du bot : seul un lien de musique posté par la personne du jour déclenche les réactions et le passage au suivant.",
+        },
+        "ac": ["C1 · Développer des interfaces utilisateurs", "C1 · Faire évoluer une application informatique", "C3 · Déployer une nouvelle architecture technique", "C5 · Appréhender les besoins de l'utilisateur"],
+        "retiens_tech": "Un bot qui tourne en continu doit survivre à tout : redémarrage, coupure à l'heure du ping, membre qui quitte le rôle. L'état est donc sauvegardé à chaque changement.",
+        "retiens_humain": "Le besoin venait directement des membres du serveur : un petit outil simple qui sert tous les jours vaut mieux qu'une grosse fonctionnalité inutilisée.",
+        "liens": [],
+    },
+    {
         "slug": "montage-video",
         "cat": "perso",
         "titre": "Montage vidéo (edits)",
