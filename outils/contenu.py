@@ -1101,8 +1101,8 @@ PASSIONS = [
     },
     {
         "cle": "geo", "titre": "Géographie et GeoGuessr",
-        "texte": "Reconnaître un pays à un panneau, une borne kilométrique ou la couleur de la terre : GeoGuessr transforme la géographie en enquête, et l'analyse du moindre indice devient un réflexe. [[Ton niveau, ton mode de jeu préféré, ton meilleur score.]]",
+        "texte": "Reconnaître un pays à un panneau, une borne kilométrique ou la couleur de la terre : GeoGuessr transforme la géographie en enquête, et l'analyse du moindre indice devient un réflexe. Niveau 49, 340 parties en mode classique, un score moyen de 13 788 points et un record à 24 983 sur 25 000.",
         "liens": [], "projet": None,
-        "photos": [], "cadres": ["Une capture de partie GeoGuessr"],
+        "photos": [("geoguessr-profil.webp", "Le profil GeoGuessr : niveau 49, 340 parties classiques et un record à 24 983 points.")], "cadres": [],
     },
 ]
