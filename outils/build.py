@@ -722,6 +722,7 @@ def page_realisations():
         ("Expérience professionnelle", "pro", lambda r: r["cat"] == "pro"),
         ("BUT 2 · 2026–2027", "annee", lambda r: r["annee"] == "BUT 2"),
         ("BUT 1 · 2024–2026", "annee", lambda r: r["annee"] == "BUT 1"),
+        ("Lycée · STI2D", "annee", lambda r: r["annee"] == "Lycée"),
         ("Projets IA et projets en cours", "ia", lambda r: r["cat"] == "ia"),
         ("Projets personnels", "perso", lambda r: r["cat"] == "perso"),
     ]
@@ -883,7 +884,7 @@ APPRENTISSAGE = [
         ("Évaluer l'impact environnemental et sociétal des solutions proposées", "Piste de trace : l'analyse PESTEL de la {{sae-1-06-controverse|controverse sur l'IA (SAÉ 1.06)}}, facteurs sociaux et écologiques compris.", "[[Trace à confirmer au S4]]"),
     ]),
     ("C3", "Administrer des systèmes informatiques communicants complexes", "Déployer des services dans une architecture réseau", [
-        ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets), {{bots-discord|Bots Discord}} reliés aux API de Discord et de YouTube.", "[[Projet Rover lunaire (1re STI2D) à détailler.]]"),
+        ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets), {{bots-discord|Bots Discord}} reliés aux API de Discord et de YouTube, et en amont le {{rover-lunaire|Rover lunaire (1re STI2D)}}, piloté depuis un smartphone en Bluetooth.", ""),
         ("Utiliser des serveurs et des services réseaux virtualisés", "Docker et {{sae-3-01-break-the-code|CTFd (SAÉ 3.01)}} sur un VPS, {{serveur-cobblemon|Serveur Cobblemon}} sur Oracle Cloud.", ""),
         ("Sécuriser les services et données d'un système", "Comptes nominatifs, root désactivé et accès SSH par clés sur le {{serveur-cobblemon|Serveur Cobblemon}}.", ""),
     ]),

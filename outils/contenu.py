@@ -616,6 +616,60 @@ try {
         "retiens_humain": "Penser le problème avant de coder.",
         "liens": [],
     },
+    # ------------------------------------------------------------------ LYCÉE
+    {
+        "slug": "rover-lunaire",
+        "cat": "academique",
+        "titre": "Rover lunaire",
+        "sous_titre": "Projet de 1re STI2D · Robot de supervision mobile piloté au smartphone",
+        "annee": "Lycée",
+        "periode": "1re STI2D · 2022–2023",
+        "duree": "[[Durée du projet]]",
+        "equipe": "En équipe, cabinet d'ingénierie fictif EcoLunar Innovations",
+        "role": "[[Ton rôle dans l'équipe]]",
+        "outils": ["Arduino (C++)", "App Inventor", "Bluetooth", "SysML", "GANTT", "Trello"],
+        "comp": ["C1", "C3", "C5", "C6"],
+        "vedette": False,
+        "en_cours": False,
+        "vignette": "rover-robot.webp",
+        "vignette_pos": "50% 50%",
+        "resume": "Concevoir le prototype d'un robot d'exploration lunaire, du cahier des charges au pilotage à distance depuis un smartphone en Bluetooth.",
+        "contexte": "Une lettre de mission fictive de l'Agence spatiale européenne confie à l'équipe, organisée en cabinet d'ingénierie éco-responsable, la conception d'une base lunaire et d'un robot autonome. Le travail porte sur un prototype d'essai : un robot mobile capable de se déplacer, d'être piloté à distance et de suivre une ligne.",
+        "technique": [
+            "<strong>Chaîne d'information :</strong> un smartphone envoie les ordres en Bluetooth à une carte Arduino (ATmega328), qui commande deux moteurs à courant continu par un pont en H L298N.",
+            "<strong>Programme Arduino :</strong> réception des octets par liaison série, une valeur par commande (avancer, reculer, tourner à gauche ou à droite, s'arrêter), et vitesse réglée par modulation de largeur d'impulsion (PWM).",
+            "<strong>Application de pilotage :</strong> interface créée avec App Inventor : connexion Bluetooth, flèches de direction, curseur de vitesse et commande vocale (« avance », « recule », « gauche », « droite », « stop »).",
+            "<strong>Suivi de ligne :</strong> deux capteurs infrarouges ajustent la trajectoire du robot ; vitesse maximale mesurée des roues : 330 tr/min, soit 7,5 km/h.",
+        ],
+        "gestion": [
+            "<strong>Analyse fonctionnelle en SysML :</strong> diagrammes de contexte, de cas d'utilisation, d'exigences, de mission principale, et diagrammes de blocs internes des chaînes d'énergie et d'information.",
+            "<strong>Planification :</strong> diagramme de GANTT du cahier des charges à la soutenance, avec revues critiques à chaque étape, et suivi des tâches sur un tableau Trello.",
+            "<strong>Éco-conception :</strong> atouts du produit présentés au niveau individuel, de l'entreprise et de la planète, en lien avec les objectifs de développement durable.",
+        ],
+        "contribution": "[[Précise ta part du travail : programmation, application, câblage, diagrammes, présentation…]]",
+        "preuves": [
+            ("rover-robot.webp", "Le prototype en test, au sol."),
+            ("rover-ihm.webp", "L'application de pilotage sous App Inventor : les blocs de programme et l'écran du smartphone."),
+            ("rover-chaine.webp", "Diagramme de blocs internes : du smartphone aux roues, en passant par le récepteur Bluetooth, le microcontrôleur et le pilote moteur."),
+            ("rover-cablage.webp", "Le câblage du robot : carte Arduino, module Bluetooth et pilote moteur."),
+        ],
+        "code": {
+            "texte": """if (BT_Serial.available() > 0) {
+  dataIn = BT_Serial.read();        // octet reçu du smartphone
+  if (dataIn > 20 && dataIn < 255) wheelSpeed = dataIn;   // curseur de vitesse
+  if (dataIn == 1) moveForward();
+  if (dataIn == 2) moveBackward();
+  if (dataIn == 3) moveSidewaysLeft();
+  if (dataIn == 4) moveSidewaysRight();
+  if (dataIn == 5) stopMoving();
+}""",
+            "legende": "La boucle principale du programme Arduino : chaque octet reçu en Bluetooth devient une commande de déplacement ou une vitesse.",
+        },
+        "ac": ["C1 · Développer des interfaces utilisateurs", "C3 · Identifier les différents composants d'un système numérique", "C5 · Identifier les acteurs et les différentes phases d'un cycle de développement", "C6 · Identifier les rôles de chaque membre d'une équipe"],
+        "retiens_tech": "Un premier contact avec une application communicante complète : un protocole simple (un octet par commande) suffit à relier une interface mobile à du matériel.",
+        "retiens_humain": "Travailler en cabinet d'ingénierie fictif, avec des rôles et des revues à chaque étape, a été une première expérience de gestion de projet en équipe.",
+        "liens": [],
+    },
     # ------------------------------------------------------------------ IA
     {
         "slug": "le-stagiaire-scp",
