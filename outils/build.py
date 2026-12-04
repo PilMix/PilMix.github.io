@@ -20,10 +20,10 @@ NUM = {r["slug"]: i for i, r in enumerate(C.REALISATIONS, start=1)}  # numéro d
 
 NAV = [
     ("index.html", "Accueil"),
-    ("parcours.html", "Parcours & CV"),
     ("realisations.html", "Réalisations"),
     ("ia.html", "IA & projets"),
     ("apprentissage.html", "Apprentissage"),
+    ("parcours.html", "Parcours & CV"),
     ("passions.html", "Passions"),
     ("contact.html", "Contact"),
 ]
@@ -513,9 +513,10 @@ def mur():
         "contact": ("contact.html", "Contact", "E-mail · LinkedIn · GitHub",
                     "un e-mail, LinkedIn ou GitHub."),
     }
-    etageres = [("Travaux", ["realisations", "ia", "apprentissage"]), ("Profil", ["parcours", "passions", "contact"])]
+    etageres = [("Travaux", "Projets, IA et compétences", ["realisations", "ia", "apprentissage"]),
+                ("Profil", "Parcours, passions et contact", ["parcours", "passions", "contact"])]
     blocs = []
-    for nom, cles in etageres:
+    for nom, detail, cles in etageres:
         items = []
         for cle in cles:
             href, titre, info, desc = disques[cle]
@@ -531,7 +532,7 @@ def mur():
                 f'<span class="mur-pochette" style="--t:{coul};background:{fond}">'
                 f'<svg class="mur-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{art}</svg>'
                 f'<span class="mur-titre">{html.escape(titre)}</span></span></a></li>')
-        blocs.append(f'<div class="etagere"><h2 class="etagere-nom">{nom}</h2><ul class="etagere-disques">{"".join(items)}</ul></div>')
+        blocs.append(f'<div class="etagere"><h2 class="etagere-nom"><span class="etagere-etiquette">{nom}</span><span class="etagere-detail">{detail}</span></h2><ul class="etagere-disques">{"".join(items)}</ul></div>')
     return f"""<nav class="mur" aria-label="Le mur de disques : les pages du portfolio">{''.join(blocs)}</nav>
 <p class="mur-legende" aria-hidden="true" data-defaut="Survolez un disque pour le sortir de sa pochette, cliquez pour l'écouter.">Survolez un disque pour le sortir de sa pochette, cliquez pour l'écouter.</p>"""
 

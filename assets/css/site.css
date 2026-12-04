@@ -280,10 +280,18 @@ mark.a-completer {
 .etagere { display: flex; flex-direction: column-reverse; min-width: 0; }   /* le nom est imprimé sur la tablette, sous les pochettes */
 .etagere-disques { list-style: none; margin: 0; padding: 0 0 0 .6rem; display: flex; gap: 2.4rem; }
 .etagere-nom {
-  margin: -1px 0 0; padding: .32rem .7rem .28rem; border-radius: 2px;
+  margin: -1px 0 0; padding: .45rem .7rem; border-radius: 2px; display: flex; align-items: center; gap: .9rem; flex-wrap: wrap;
   background: linear-gradient(#3a3637, #222021); box-shadow: 0 12px 18px -10px rgba(0, 0, 0, .9);
-  font-weight: 750; font-size: .8rem; line-height: 1.2; font-stretch: 110%; letter-spacing: .06em; text-transform: uppercase; color: var(--blanc);
+  font-size: 1rem; line-height: 1.2;
 }
+/* l'étiquette collée sur le bord de la tablette, comme un intercalaire de bac à disques */
+.etagere-etiquette {
+  display: inline-block; padding: .3rem .75rem .26rem; border-radius: 2px; border-left: 4px solid var(--rouge);
+  background: var(--blanc); color: var(--encre); transform: rotate(-1.5deg);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .5);
+  font-weight: 850; font-size: 1.15rem; font-stretch: 120%; letter-spacing: .05em; text-transform: uppercase;
+}
+.etagere-detail { font-weight: 500; font-size: .9rem; color: var(--texte-2); }
 .mur-item { position: relative; flex: 0 0 auto; width: 184px; }
 .mur-item:hover, .mur-item:focus-within, .mur-item.choisi { z-index: 10; }
 .mur-lien { display: block; position: relative; color: inherit; text-decoration: none; outline: none; }
