@@ -736,7 +736,7 @@ def page_realisations():
     corps = f"""
 <header class="page-tete">
   <h1>Réalisations</h1>
-  <p>{len(C.REALISATIONS)} projets, du premier Blackjack en console à la plateforme CTF de cette année. Chaque page détaille le contexte, le travail réalisé, les preuves et les compétences travaillées.</p>
+  <p>{len(C.REALISATIONS)} projets, de la STI2D au lycée jusqu’à la plateforme CTF de cette année. Chaque page détaille le contexte, le travail réalisé, les preuves et les compétences travaillées.</p>
   <div class="filtres" role="group" aria-label="Filtrer par type">
     <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>{filtres}
     <button type="button" data-filtre="encours" aria-pressed="false"><span class="statut-point" aria-hidden="true"></span>En cours</button>
@@ -884,7 +884,7 @@ APPRENTISSAGE = [
         ("Évaluer l'impact environnemental et sociétal des solutions proposées", "Piste de trace : l'analyse PESTEL de la {{sae-1-06-controverse|controverse sur l'IA (SAÉ 1.06)}}, facteurs sociaux et écologiques compris.", "[[Trace à confirmer au S4]]"),
     ]),
     ("C3", "Administrer des systèmes informatiques communicants complexes", "Déployer des services dans une architecture réseau", [
-        ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets), {{bots-discord|Bots Discord}} reliés aux API de Discord et de YouTube, et en amont le {{rover-lunaire|Rover lunaire (1re STI2D)}}, piloté depuis un smartphone en Bluetooth.", ""),
+        ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets), {{bots-discord|Bots Discord}} reliés aux API de Discord et de YouTube, et en amont le {{rover-lunaire|Rover lunaire (1re STI2D)}}, piloté depuis un smartphone en Bluetooth, et la {{harpe-laser|Harpe laser (Terminale SIN)}} sur carte Arduino.", ""),
         ("Utiliser des serveurs et des services réseaux virtualisés", "Docker et {{sae-3-01-break-the-code|CTFd (SAÉ 3.01)}} sur un VPS, {{serveur-cobblemon|Serveur Cobblemon}} sur Oracle Cloud.", ""),
         ("Sécuriser les services et données d'un système", "Comptes nominatifs, root désactivé et accès SSH par clés sur le {{serveur-cobblemon|Serveur Cobblemon}}.", ""),
     ]),

@@ -618,6 +618,62 @@ try {
     },
     # ------------------------------------------------------------------ LYCÉE
     {
+        "slug": "harpe-laser",
+        "cat": "academique",
+        "titre": "Harpe laser",
+        "sous_titre": "Projet de Terminale STI2D SIN · Instrument de musique à cordes de lumière",
+        "annee": "Lycée",
+        "periode": "Terminale STI2D SIN · 2023–2024",
+        "duree": "Décembre 2023 à mai 2024",
+        "equipe": "Équipe de trois élèves",
+        "role": "Gestion des faisceaux lumineux",
+        "outils": ["Arduino (C++)", "Tinkercad", "SysML", "Écran LCD I2C", "GANTT"],
+        "comp": ["C1", "C3", "C5", "C6"],
+        "vedette": False,
+        "en_cours": False,
+        "vignette": "harpe-prototype.webp",
+        "vignette_pos": "50% 40%",
+        "resume": "Concevoir une harpe dont les cordes sont des faisceaux laser : la main qui coupe un faisceau joue une note.",
+        "contexte": "Projet de fin d'année de la spécialité Systèmes d'information et numérique (SIN). Le besoin : créer un spectacle musical et lumineux pour une pièce de 20 m². La harpe détecte la main du musicien qui interrompt un faisceau et envoie le son correspondant vers une enceinte. Le projet suit les étapes d'un cycle de conception, avec une revue à chaque phase.",
+        "technique": [
+            "<strong>Principe :</strong> un laser éclaire une photorésistance ; quand la main coupe le faisceau, la tension lue par la carte Arduino UNO change et la note correspondante est jouée.",
+            "<strong>Faisceaux :</strong> exigence de dupliquer un seul laser en sept faisceaux espacés de 15°, à l'aide d'un miroir et d'un moteur pas à pas, avec une intensité visible sans danger pour les yeux.",
+            "<strong>Prototype sous Tinkercad :</strong> les couples laser et photorésistance sont simulés par sept boutons ; chaque bouton joue une note de la gamme (do4 à si4) sur un haut-parleur.",
+            "<strong>Version finale du prototype :</strong> ajout d'un potentiomètre pour le volume et d'un écran LCD I2C qui affiche le volume et la note jouée.",
+            "<strong>Évolutions étudiées :</strong> MIDI sans fil en Bluetooth, capteurs optiques plus précis, passage à une Arduino Mega, encodeur rotatif et écran tactile.",
+        ],
+        "gestion": [
+            "<strong>Analyse fonctionnelle en SysML :</strong> diagrammes de cas d'utilisation, de contexte, d'exigences, de définition de blocs et de blocs internes, rédigés en français puis présentés en anglais.",
+            "<strong>Planification :</strong> diagramme de GANTT de décembre 2023 à mai 2024, de l'idée à la soutenance, avec deux revues de conception et une revue finale.",
+            "<strong>Répartition des tâches :</strong> un sous-système par élève (capteurs, faisceaux lumineux, signaux sonores).",
+            "<strong>Dossier technique :</strong> choix des solutions justifié, procédure de maintenance et notice de mise en fonctionnement.",
+        ],
+        "contribution": "Responsable du sous-système des faisceaux lumineux : production et répartition des faisceaux laser. [[Précise ce que tu as réalisé toi-même : prototype Tinkercad, code, diagrammes, présentation en anglais…]]",
+        "preuves": [
+            ("harpe-prototype.webp", "Le prototype final sous Tinkercad : sept boutons à la place des faisceaux, potentiomètre de volume, haut-parleur et écran LCD qui affiche la note."),
+            ("harpe-exigences.webp", "Diagramme d'exigences SysML : la mission « faire de la musique avec des lasers » et ses exigences de performance."),
+            ("harpe-blocs.webp", "Diagramme de définition de blocs : les trois sous-systèmes (créer les faisceaux, détecter la main, produire le son)."),
+            ("harpe-ibd.webp", "Diagramme de blocs internes : des photorésistances à l'enceinte, en passant par la carte Arduino et le module MP3."),
+        ],
+        "code": {
+            "texte": """void playNote(int buttonPin, int frequency, String note) {
+  if (digitalRead(buttonPin) == HIGH) {   // faisceau coupé
+    tone(speakerPin, frequency, 200);     // joue la note
+    lcd.clear();
+    lcd.setCursor(0, 1);
+    lcd.print("Note: ");
+    lcd.print(note);                      // affiche la note sur l'écran
+    delay(200);
+  }
+}""",
+            "legende": "Une seule fonction pour les sept cordes : chaque appel associe une entrée, une fréquence et le nom de la note (262 Hz pour do4, 440 Hz pour la4…).",
+        },
+        "ac": ["C1 · Développer des interfaces utilisateurs", "C3 · Identifier les différents composants d'un système numérique", "C5 · Identifier les acteurs et les différentes phases d'un cycle de développement", "C6 · Identifier les rôles de chaque membre d'une équipe"],
+        "retiens_tech": "Simuler d'abord (des boutons à la place des lasers) permet de valider le programme avant d'avoir le matériel, puis de remplacer un composant sans tout réécrire.",
+        "retiens_humain": "Découper le système en sous-systèmes, un par élève, rend chacun responsable d'une partie tout en obligeant à se mettre d'accord sur les interfaces entre elles.",
+        "liens": [("Voir le prototype sur Tinkercad", "https://www.tinkercad.com/things/43kAZDK468H-harpe-laser?sharecode=0BhAW3ja-VUtHkk5ZOA0uZk2UeprPOoU5nD2roIEmOM")],
+    },
+    {
         "slug": "rover-lunaire",
         "cat": "academique",
         "titre": "Rover lunaire",
@@ -668,6 +724,47 @@ try {
         "ac": ["C1 · Développer des interfaces utilisateurs", "C3 · Identifier les différents composants d'un système numérique", "C5 · Identifier les acteurs et les différentes phases d'un cycle de développement", "C6 · Identifier les rôles de chaque membre d'une équipe"],
         "retiens_tech": "Un premier contact avec une application communicante complète : un protocole simple (un octet par commande) suffit à relier une interface mobile à du matériel.",
         "retiens_humain": "Travailler en cabinet d'ingénierie fictif, avec des rôles et des revues à chaque étape, a été une première expérience de gestion de projet en équipe.",
+        "liens": [],
+    },
+    {
+        "slug": "four-solaire",
+        "cat": "academique",
+        "titre": "Affiche interactive : le four solaire",
+        "sous_titre": "Projet de 1re STI2D · Affiche, site web et commentaire audio sur une éco-innovation",
+        "annee": "Lycée",
+        "periode": "1re STI2D · 2022–2023",
+        "duree": "[[Durée du projet]]",
+        "equipe": "En équipe, agence de communication fictive",
+        "role": "[[Ton rôle dans l'équipe]]",
+        "outils": ["SysML", "Trello", "GANTT", "Site web", "QR code"],
+        "comp": ["C1", "C5", "C6"],
+        "vedette": False,
+        "en_cours": False,
+        "vignette": "four-affiche.webp",
+        "vignette_pos": "50% 12%",
+        "resume": "Concevoir une affiche interactive qui présente une éco-innovation, le four solaire pliable SUNplicity, et ses liens avec les objectifs de développement durable.",
+        "contexte": "Projet IT « Affiche interactive : éco-innovation et objectifs de développement durable ». Le lycée, maître d'ouvrage, veut sensibiliser les élèves aux innovations utiles à l'environnement. L'équipe, organisée en agence de communication éco-responsable, conçoit une affiche qui respecte une démarche d'éco-conception, reliée par QR code à un site web et à un commentaire audio de 40 à 60 secondes, et qui résiste aux intempéries et aux dégradations.",
+        "technique": [
+            "<strong>L'éco-innovation présentée :</strong> un four solaire pliable qui cuit les aliments sans bois ni charbon, donc sans fumée ni noir de carbone, comparé aux cuisinières traditionnelles.",
+            "<strong>L'affiche :</strong> le four, son lien avec six objectifs de développement durable (2, 3, 9, 12, 13 et 15) et un QR code vers le contenu en ligne.",
+            "<strong>Le site web :</strong> page de présentation du four solaire, accessible depuis un smartphone en scannant l'affiche.",
+            "<strong>Le produit expliqué :</strong> atouts pour la personne, pour l'entreprise et pour la planète, performances selon l'ensoleillement et principe de fonctionnement.",
+        ],
+        "gestion": [
+            "<strong>Analyse fonctionnelle en SysML :</strong> pour l'affiche et pour le four, diagrammes de mission principale, de contexte, de cas d'utilisation et d'exigences.",
+            "<strong>Pilotage du projet :</strong> liste des tâches sur Trello et diagramme de GANTT.",
+            "<strong>Organisation en agence :</strong> organigramme avec un chef de projet et des rôles répartis, et une lettre de mission qui fixe les contraintes.",
+        ],
+        "contribution": "[[Précise ta part du travail : affiche, site web, diagrammes SysML, présentation…]]",
+        "preuves": [
+            ("four-affiche.webp", "L'affiche finale : le four solaire, les objectifs de développement durable concernés et le QR code."),
+            ("four-contexte.webp", "Diagramme de contexte de l'affiche : ce qui agit sur elle (soleil, vent, pluie, vandales) et avec quoi elle interagit."),
+            ("four-cas.webp", "Diagramme de cas d'utilisation de l'affiche : sensibiliser les élèves et donner accès au site par QR code."),
+            ("four-site.webp", "La page d'accueil du site de présentation du four solaire."),
+        ],
+        "ac": ["C1 · Développer des interfaces utilisateurs", "C5 · Identifier les acteurs et les différentes phases d'un cycle de développement", "C6 · Identifier les rôles de chaque membre d'une équipe"],
+        "retiens_tech": "Un premier projet où un support physique renvoie vers du contenu numérique : le QR code fait le lien entre l'affiche et le site.",
+        "retiens_humain": "Travailler comme une agence, avec un organigramme, une lettre de mission et un client, apprend à répondre à une commande précise plutôt qu'à ses propres idées.",
         "liens": [],
     },
     # ------------------------------------------------------------------ IA
