@@ -778,7 +778,7 @@ try {
         "duree": "Plusieurs bots",
         "equipe": "Seul",
         "role": "Développeur",
-        "outils": ["Python", "discord.py", "API Discord", "API YouTube", "Programmation événementielle", "Oracle Cloud", "systemd"],
+        "outils": ["Python", "discord.py", "API Discord", "API YouTube", "Programmation événementielle", "bot-hosting.net"],
         "comp": ["C1", "C3", "C5"],
         "vedette": False,
         "en_cours": False,
@@ -793,10 +793,10 @@ try {
         "gestion": [
             "<strong>Système de tickets :</strong> création de salons privés, permissions et archivage des échanges.",
             "<strong>Modération :</strong> filtres anti-spam, censure de mots-clés, attribution automatique des rôles.",
-            "<strong>Hébergement 24 h/24 :</strong> Daily Music Bot tourne sur une instance Oracle Cloud Free (Ubuntu) comme service systemd, installé par un script : démarrage automatique et redémarrage en cas de plantage. Le token reste dans un fichier <code>.env</code> exclu du dépôt.",
+            "<strong>Hébergement 24 h/24 :</strong> Daily Music Bot est déployé sur bot-hosting.net, un hébergeur dédié aux bots Discord, pour rester en ligne sans laisser un PC allumé. Le token reste dans un fichier <code>.env</code>, en dehors du code.",
         ],
         "contribution": "Projets réalisés seul, à partir des besoins des administrateurs de serveurs.",
-        "preuves": [("discord-portail.webp", "Mes applications sur le portail développeur Discord, dont Nakama Bot.")],
+        "preuves": [("discord-portail.webp", "Mes applications sur le portail développeur Discord, dont Nakama Bot et Daily Music Bot.")],
         "code": {
             "texte": """@client.event
 async def on_message(message: discord.Message) -> None:
