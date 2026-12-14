@@ -193,7 +193,7 @@ PISTES = [
     ("A2", "BUT 1", "2024–2025", "IUT de Montpellier-Sète", 270, 238, "passe"),
     ("A3", "BUT 1, redoublement", "2025–2026", "Une deuxième 1re année", 232, 200, "passe"),
     ("A4", "BUT 2 · IAMSI", "2026–2027", "En lecture", 194, 162, "ici"),
-    ("A5", "BUT 3", "2027–2028", "[[À préciser]]", 156, 130, "avenir"),
+    ("A5", "BUT 3", "2027–2028", "En alternance, à trouver", 156, 130, "avenir"),
     ("A6", "Après le BUT", "", "Intégration et pilotage de SI", 124, 104, "avenir"),
 ]
 
@@ -586,7 +586,7 @@ def page_accueil():
   <div class="intro">
     <h1 id="titre-accueil"><span>Valentin</span> <span>Boubil</span></h1>
     <p class="intro-sous">Étudiant en 2e année de BUT Informatique, parcours <abbr title="{ID['parcours_long']}">IAMSI</abbr>, à l'{ID['iut']}.</p>
-    <p class="intro-pitch">Développeur qui aime piloter : du code en Java et en PHP, et une tendance naturelle à prendre la conduite des projets d'équipe. [[Ce que tu recherches ou vises aujourd'hui, en une phrase.]]</p>
+    <p class="intro-pitch">Développeur qui aime piloter : du code en Java et en PHP, et une tendance naturelle à prendre la conduite des projets d'équipe. À la recherche d'une alternance à Montpellier pour la 3e année de BUT, à partir de septembre 2027.</p>
   </div>
   <div class="accueil-deck"><div class="deck-cadre">{tourne_disque("accueil", joue=False)}{bouton_platine("deck") if pistes else ""}</div>{choix_pistes}
     <a class="bouton" href="{ID['cv']}" download>{icone('pdf')} CV en PDF</a>
@@ -624,7 +624,7 @@ def page_accueil():
 <section class="bloc bloc-ia" aria-labelledby="titre-iaa">
   <div class="bloc-ia-texte">
     <h2 id="titre-iaa">L'IA comme équipe de production</h2>
-    <p>L'IA comme un collaborateur à diriger : elle produit ; le cadrage, la vérification et la décision restent humains. De là sont nés deux comptes vidéo bilingues, le jeu Roblox LAST STOP et The Cursed Commerce.</p>
+    <p>L'IA comme un collaborateur à diriger : elle produit ; le cadrage, la vérification et la décision restent humains. De là sont nés deux comptes vidéo bilingues, le jeu Roblox LAST-STOP et The Cursed Commerce.</p>
     <a class="lien-fleche" href="ia.html">Les projets IA et la méthode {icone('fleche')}</a>
   </div>
   <img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d'un épisode" width="380" height="676" loading="lazy">
@@ -879,10 +879,10 @@ def page_ia():
 APPRENTISSAGE = [
     # {{slug|texte}} : lien vers la page de la réalisation, dans le fil du texte.
     ("C2", "Optimiser des applications", "Sélectionner les algorithmes adéquats pour répondre à un problème donné", [
-        ("Choisir des structures de données complexes adaptées au problème", "Ressource Développement efficace (S3). Piste de trace : la hiérarchie de cartes et la gestion des effets sur plusieurs tours de {{sae-2-01-dominion|Dominion (SAÉ 2.01)}}.", "[[Trace à confirmer au S4]]"),
+        ("Choisir des structures de données complexes adaptées au problème", "La hiérarchie de cartes et la gestion des effets sur plusieurs tours de {{sae-2-01-dominion|Dominion (SAÉ 2.01)}}, prolongées par la ressource Développement efficace (S3).", ""),
         ("Utiliser des techniques algorithmiques adaptées pour des problèmes complexes", "{{sae-2-02-attracteurs|Attracteurs (SAÉ 2.02)}}, à prolonger au S3.", ""),
         ("Comprendre les enjeux et moyens de sécurisation des données et du code", "Requêtes préparées et hachage de la {{boutique-manga-php|Boutique de manga (PHP)}}, analyse de sécurité de {{sae-3-01-break-the-code|CTFd (SAÉ 3.01)}}, ressource Cryptographie.", ""),
-        ("Évaluer l'impact environnemental et sociétal des solutions proposées", "Piste de trace : l'analyse PESTEL de la {{sae-1-06-controverse|controverse sur l'IA (SAÉ 1.06)}}, facteurs sociaux et écologiques compris.", "[[Trace à confirmer au S4]]"),
+        ("Évaluer l'impact environnemental et sociétal des solutions proposées", "L'analyse PESTEL de la {{sae-1-06-controverse|controverse sur l'IA (SAÉ 1.06)}}, facteurs sociaux et écologiques compris.", ""),
     ]),
     ("C3", "Administrer des systèmes informatiques communicants complexes", "Déployer des services dans une architecture réseau", [
         ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets), {{bots-discord|Bots Discord}} reliés aux API de Discord et de YouTube, et en amont le {{rover-lunaire|Rover lunaire (1re STI2D)}}, piloté depuis un smartphone en Bluetooth, et la {{harpe-laser|Harpe laser (Terminale SIN)}} sur carte Arduino.", ""),
@@ -982,7 +982,7 @@ def page_contact():
 </section>
 <section class="bloc deux-col" aria-labelledby="h-recherche">
   <h2 id="h-recherche">Recherche actuelle</h2>
-  <div class="texte-courant"><p>[[Ce que tu recherches, à préciser.]] Habitué au travail collaboratif sur Git et GitLab, à la programmation orientée objet et au développement web avec bases de données.</p></div>
+  <div class="texte-courant"><p>Une alternance pour la 3e année de BUT, sur toute l'année à partir de septembre 2027, à Montpellier ou dans ses environs, avec la possibilité de la prolonger pendant un master. Domaines visés : développement, bases de données, gestion de projet ou réseau. Habitué au travail collaboratif sur Git et GitLab, à la programmation orientée objet et au développement web avec bases de données.</p></div>
 </section>
 """
     return page("contact.html", f"Contact · {ID['nom']}",
