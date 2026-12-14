@@ -624,7 +624,7 @@ def page_accueil():
 <section class="bloc bloc-ia" aria-labelledby="titre-iaa">
   <div class="bloc-ia-texte">
     <h2 id="titre-iaa">L'IA comme équipe de production</h2>
-    <p>L'IA comme un collaborateur à diriger : elle produit ; le cadrage, la vérification et la décision restent humains. De là sont nés deux comptes vidéo bilingues, le jeu Roblox LAST-STOP et The Cursed Commerce.</p>
+    <p>L'IA comme un collaborateur à diriger : elle produit ; le cadrage, la vérification et la décision restent humains. De là sont nés deux comptes vidéo bilingues, le jeu Roblox LAST-STOP, The Cursed Commerce et, en premier essai, le site de mini-jeux ValGames.</p>
     <a class="lien-fleche" href="ia.html">Les projets IA et la méthode {icone('fleche')}</a>
   </div>
   <img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d'un épisode" width="380" height="676" loading="lazy">

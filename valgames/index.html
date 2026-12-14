@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ValGames</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animation simple */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Animations Wordle */
+        .tile-pop {
+            animation: pop 0.1s ease-in-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .tile-flip {
+            animation: flip 0.5s ease-in-out;
+        }
+        @keyframes flip {
+            0% { transform: rotateX(0); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0); }
+        }
+        /* Animation secousse pour erreur */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Animations Memory */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .preserve-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Animations RPS (Pierre-Feuille-Ciseaux) */
+        .hand-bounce {
+            animation: bounce-hand 1.5s infinite;
+        }
+        @keyframes bounce-hand {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(-10deg); }
+        }
+
+        /* Animations Morpion */
+        .scale-in {
+            animation: scaleIn 0.2s ease-out forwards;
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-800 p-4 border-b border-slate-700 sticky top-0 z-40 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-lg md:text-xl font-bold text-blue-400 cursor-pointer flex items-center gap-2" onclick="app.showScreen('home')">
+                <span>🎮</span> <span class="hidden xs:inline">ValGames</span><span class="xs:hidden">ValGames</span>
+            </h1>
+            <button onclick="app.showScreen('home')" class="text-sm font-medium text-slate-400 hover:text-white transition bg-slate-700/50 px-3 py-1 rounded-full">
+                Accueil
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto flex-grow p-4 flex flex-col items-center justify-center min-h-[80vh]">
+
+        <!-- SCREEN: HOME -->
+        <div id="screen-home" class="screen w-full max-w-6xl text-center fade-in">
+            <h2 class="text-3xl md:text-5xl font-extrabold mb-6 tracking-tight leading-tight">Bienvenue sur <span class="text-blue-500 block md:inline">ValGames</span></h2>
+            <p class="text-slate-400 mb-8 md:mb-12 text-base md:text-lg max-w-2xl mx-auto">Choisis une catégorie pour tester tes connaissances</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
+                <!-- Catégorie Géographie -->
+                <div onclick="app.showScreen('menu-geo')" class="bg-slate-800 p-6 md:p-8 rounded-2xl border border-slate-700 hover:border-blue-500 cursor-pointer transition-all transform hover:-translate-y-2 shadow-xl group relative overflow-hidden active:scale-95 duration-200">
+                    <div class="absolute inset-0 bg-blue-600/10 opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                    <div class="text-5xl md:text-6xl mb-4 md:mb-6 transform group-hover:scale-110 transition duration-300">🗺️</div>
+                    <h3 class="text-xl md:text-2xl font-bold mb-2 md:mb-3 text-white">Géographie</h3>
+                    <p class="text-sm md:text-base text-slate-400">Drapeaux et capitales</p>
+                </div>
+
+                <!-- Catégorie Jeux de Lettres -->
+                <div onclick="app.showScreen('menu-letters')" class="bg-slate-800 p-6 md:p-8 rounded-2xl border border-slate-700 hover:border-orange-500 cursor-pointer transition-all transform hover:-translate-y-2 shadow-xl group relative overflow-hidden active:scale-95 duration-200">
+                    <div class="absolute inset-0 bg-orange-600/10 opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                    <div class="text-5xl md:text-6xl mb-4 md:mb-6 transform group-hover:scale-110 transition duration-300">🔤</div>
+                    <h3 class="text-xl md:text-2xl font-bold mb-2 md:mb-3 text-white">Jeux de Lettres</h3>
+                    <p class="text-sm md:text-base text-slate-400">Wordle et vocabulaire</p>
+                </div>
+
+                <!-- Catégorie Mémoire -->
+                <div onclick="app.showScreen('menu-memory')" class="bg-slate-800 p-6 md:p-8 rounded-2xl border border-slate-700 hover:border-purple-500 cursor-pointer transition-all transform hover:-translate-y-2 shadow-xl group relative overflow-hidden active:scale-95 duration-200">
+                    <div class="absolute inset-0 bg-purple-600/10 opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                    <div class="text-5xl md:text-6xl mb-4 md:mb-6 transform group-hover:scale-110 transition duration-300">🃏</div>
+                    <h3 class="text-xl md:text-2xl font-bold mb-2 md:mb-3 text-white">Mémoire</h3>
+                    <p class="text-sm md:text-base text-slate-400">Exerce ton cerveau</p>
+                </div>
+
+                <!-- Catégorie Arcade -->
+                <div onclick="app.showScreen('menu-arcade')" class="bg-slate-800 p-6 md:p-8 rounded-2xl border border-slate-700 hover:border-pink-500 cursor-pointer transition-all transform hover:-translate-y-2 shadow-xl group relative overflow-hidden active:scale-95 duration-200">
+                    <div class="absolute inset-0 bg-pink-600/10 opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                    <div class="text-5xl md:text-6xl mb-4 md:mb-6 transform group-hover:scale-110 transition duration-300">🕹️</div>
+                    <h3 class="text-xl md:text-2xl font-bold mb-2 md:mb-3 text-white">Arcade</h3>
+                    <p class="text-sm md:text-base text-slate-400">Jeux rapides et fun</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: MENU GEO -->
+        <div id="screen-menu-geo" class="screen hidden w-full max-w-4xl text-center fade-in">
+            <button onclick="app.showScreen('home')" class="mb-6 md:mb-8 text-slate-400 hover:text-white flex items-center mx-auto transition text-sm md:text-base">
+                ← Retour à l'accueil
+            </button>
+            <h2 class="text-2xl md:text-3xl font-bold mb-2 text-white">Mode de Jeu</h2>
+            <p class="text-slate-400 mb-8 md:mb-10 text-sm md:text-base">Sur quoi veux-tu être testé aujourd'hui ?</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 max-w-2xl mx-auto">
+                <div onclick="app.selectGameType('flags')" class="bg-slate-800 border border-slate-700 p-6 md:p-8 rounded-xl hover:bg-slate-700 hover:border-blue-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl md:text-5xl mb-3 md:mb-4 group-hover:scale-110 transition">🏳️</div>
+                    <h3 class="font-bold text-lg md:text-xl mb-1 md:mb-2">Drapeaux</h3>
+                    <p class="text-xs md:text-sm text-slate-400">Associe le drapeau à son pays</p>
+                </div>
+
+                <div onclick="app.selectGameType('capitals')" class="bg-slate-800 border border-slate-700 p-6 md:p-8 rounded-xl hover:bg-slate-700 hover:border-blue-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl md:text-5xl mb-3 md:mb-4 group-hover:scale-110 transition">🏛️</div>
+                    <h3 class="font-bold text-lg md:text-xl mb-1 md:mb-2">Capitales</h3>
+                    <p class="text-xs md:text-sm text-slate-400">Trouve la capitale du pays</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: MENU LETTERS -->
+        <div id="screen-menu-letters" class="screen hidden w-full max-w-4xl text-center fade-in">
+            <button onclick="app.showScreen('home')" class="mb-6 md:mb-8 text-slate-400 hover:text-white flex items-center mx-auto transition text-sm md:text-base">
+                ← Retour à l'accueil
+            </button>
+            <h2 class="text-2xl md:text-3xl font-bold mb-2 text-white">Jeux de Lettres</h2>
+            <p class="text-slate-400 mb-8 md:mb-10 text-sm md:text-base">Fais chauffer tes neurones !</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-1 gap-4 md:gap-6 max-w-sm mx-auto">
+                <div onclick="app.startWordle()" class="bg-slate-800 border border-slate-700 p-6 md:p-8 rounded-xl hover:bg-slate-700 hover:border-orange-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl md:text-5xl mb-3 md:mb-4 group-hover:scale-110 transition">🧩</div>
+                    <h3 class="font-bold text-lg md:text-xl mb-1 md:mb-2">Wordle (5 Lettres)</h3>
+                    <p class="text-xs md:text-sm text-slate-400">Trouve le mot caché en 6 essais</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: MENU MEMORY -->
+        <div id="screen-menu-memory" class="screen hidden w-full max-w-4xl text-center fade-in">
+            <button onclick="app.showScreen('home')" class="mb-6 md:mb-8 text-slate-400 hover:text-white flex items-center mx-auto transition text-sm md:text-base">
+                ← Retour à l'accueil
+            </button>
+            <h2 class="text-2xl md:text-3xl font-bold mb-2 text-white">Jeu de Mémoire</h2>
+            <p class="text-slate-400 mb-8 md:mb-10 text-sm md:text-base">Choisis la difficulté</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 max-w-3xl mx-auto">
+                <div onclick="app.startMemory('easy')" class="bg-slate-800 border border-slate-700 p-6 rounded-xl hover:bg-slate-700 hover:border-green-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl mb-3 group-hover:scale-110 transition">🟢</div>
+                    <h3 class="font-bold text-lg mb-1">Facile</h3>
+                    <p class="text-xs text-slate-400">12 Cartes</p>
+                </div>
+                <div onclick="app.startMemory('medium')" class="bg-slate-800 border border-slate-700 p-6 rounded-xl hover:bg-slate-700 hover:border-yellow-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl mb-3 group-hover:scale-110 transition">🟠</div>
+                    <h3 class="font-bold text-lg mb-1">Moyen</h3>
+                    <p class="text-xs text-slate-400">16 Cartes</p>
+                </div>
+                <div onclick="app.startMemory('hard')" class="bg-slate-800 border border-slate-700 p-6 rounded-xl hover:bg-slate-700 hover:border-red-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl mb-3 group-hover:scale-110 transition">🔴</div>
+                    <h3 class="font-bold text-lg mb-1">Difficile</h3>
+                    <p class="text-xs text-slate-400">24 Cartes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: MENU ARCADE (Mis à jour) -->
+        <div id="screen-menu-arcade" class="screen hidden w-full max-w-4xl text-center fade-in">
+            <button onclick="app.showScreen('home')" class="mb-6 md:mb-8 text-slate-400 hover:text-white flex items-center mx-auto transition text-sm md:text-base">
+                ← Retour à l'accueil
+            </button>
+            <h2 class="text-2xl md:text-3xl font-bold mb-2 text-white">Arcade</h2>
+            <p class="text-slate-400 mb-8 md:mb-10 text-sm md:text-base">Défie l'ordinateur !</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 max-w-2xl mx-auto">
+                <!-- Pierre-Feuille-Ciseaux -->
+                <div onclick="app.startRPS()" class="bg-slate-800 border border-slate-700 p-6 md:p-8 rounded-xl hover:bg-slate-700 hover:border-pink-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl md:text-5xl mb-3 md:mb-4 group-hover:scale-110 transition">✊✋✌️</div>
+                    <h3 class="font-bold text-lg md:text-xl mb-1 md:mb-2">Pierre-Feuille-Ciseaux</h3>
+                    <p class="text-xs md:text-sm text-slate-400">Le classique indémodable</p>
+                </div>
+
+                <!-- Morpion (Nouveau) -->
+                <div onclick="app.startTicTacToe()" class="bg-slate-800 border border-slate-700 p-6 md:p-8 rounded-xl hover:bg-slate-700 hover:border-cyan-500 cursor-pointer transition group active:scale-95">
+                    <div class="text-4xl md:text-5xl mb-3 md:mb-4 group-hover:scale-110 transition">❌⭕</div>
+                    <h3 class="font-bold text-lg md:text-xl mb-1 md:mb-2">Morpion</h3>
+                    <p class="text-xs md:text-sm text-slate-400">Aligne les symboles</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: REGION SELECT -->
+        <div id="screen-region-select" class="screen hidden w-full max-w-4xl text-center fade-in">
+            <button onclick="app.showScreen('menu-geo')" class="mb-6 md:mb-8 text-slate-400 hover:text-white flex items-center mx-auto transition text-sm md:text-base">
+                ← Choisir un autre mode
+            </button>
+            <h2 class="text-2xl md:text-3xl font-bold mb-8 md:mb-10 text-white">Choisis ta zone</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-5 max-w-3xl mx-auto">
+                <button onclick="app.startGame('world')" class="col-span-2 md:col-span-6 bg-gradient-to-r from-blue-900 to-slate-800 border border-blue-700 hover:from-blue-800 hover:to-slate-700 p-4 md:p-6 rounded-xl transition font-bold text-lg md:text-xl shadow-lg hover:shadow-blue-900/20 group active:scale-95">
+                    🌍 Monde Entier
+                    <div class="text-xs md:text-sm font-normal text-blue-300 mt-1 group-hover:text-white">Le défi ultime</div>
+                </button>
+                <button onclick="app.startGame('Europe')" class="md:col-span-2 bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-500 p-4 md:p-6 rounded-xl transition font-semibold flex flex-col items-center gap-2 active:scale-95">
+                    <span class="text-2xl md:text-3xl">🇪🇺</span> <span class="text-sm md:text-base">Europe</span>
+                </button>
+                <button onclick="app.startGame('Americas')" class="md:col-span-2 bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-500 p-4 md:p-6 rounded-xl transition font-semibold flex flex-col items-center gap-2 active:scale-95">
+                    <span class="text-2xl md:text-3xl">🌎</span> <span class="text-sm md:text-base">Amériques</span>
+                </button>
+                <button onclick="app.startGame('Asia')" class="md:col-span-2 bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-500 p-4 md:p-6 rounded-xl transition font-semibold flex flex-col items-center gap-2 active:scale-95">
+                    <span class="text-2xl md:text-3xl">🌏</span> <span class="text-sm md:text-base">Asie</span>
+                </button>
+                <button onclick="app.startGame('Africa')" class="md:col-span-2 md:col-start-2 bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-500 p-4 md:p-6 rounded-xl transition font-semibold flex flex-col items-center gap-2 active:scale-95">
+                    <span class="text-2xl md:text-3xl">🌍</span> <span class="text-sm md:text-base">Afrique</span>
+                </button>
+                <div class="col-span-2 md:col-span-2 flex justify-center md:block">
+                    <button onclick="app.startGame('Oceania')" class="w-[calc(50%-0.375rem)] md:w-full bg-slate-800 border border-slate-700 hover:bg-slate-700 hover:border-slate-500 p-4 md:p-6 rounded-xl transition font-semibold flex flex-col items-center gap-2 active:scale-95">
+                        <span class="text-2xl md:text-3xl">🌏</span> <span class="text-sm md:text-base">Océanie</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: GAME INTERFACE (GEO) -->
+        <div id="screen-game" class="screen hidden w-full max-w-2xl text-center fade-in">
+            <div class="flex justify-between items-center mb-4 md:mb-8 bg-slate-800 p-3 md:p-4 rounded-lg border border-slate-700">
+                <button onclick="app.triggerQuit()" class="text-slate-400 hover:text-red-400 text-xs md:text-sm font-bold tracking-wide uppercase flex items-center gap-1 transition">
+                    ✕ <span class="hidden xs:inline">Abandonner</span>
+                </button>
+                <div class="flex flex-col items-end">
+                    <span class="text-[10px] md:text-xs text-slate-400 uppercase tracking-wider">Score</span>
+                    <div class="text-xl md:text-2xl font-mono font-bold text-white">
+                        <span id="current-score" class="text-green-400">0</span> / <span id="total-score" class="text-slate-500">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="question-container" class="bg-slate-800 p-6 md:p-8 rounded-2xl border border-slate-700 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-slate-700">
+                    <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold mb-6 mt-2 min-h-[50px] md:min-h-[64px] flex items-center justify-center leading-snug">Chargement...</h3>
+                <div id="game-content" class="w-full flex flex-col items-center min-h-[180px] md:min-h-[200px] justify-center relative"></div>
+                <div id="feedback" class="mt-4 md:mt-6 font-bold text-base md:text-lg h-6 md:h-8 transition-all"></div>
+                <button id="next-btn" onclick="app.nextRound()" class="mt-6 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 md:px-8 rounded-lg hidden font-bold shadow-lg shadow-blue-900/50 transition transform hover:scale-105 active:scale-95 z-20 relative text-sm md:text-base">
+                    Question Suivante →
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: WORDLE GAME -->
+        <div id="screen-game-wordle" class="screen hidden w-full max-w-lg text-center fade-in flex flex-col items-center">
+            <div class="flex justify-between items-center w-full mb-4 px-2">
+                <button onclick="app.showScreen('menu-letters')" class="text-slate-400 hover:text-white text-sm font-bold">✕ QUITTER</button>
+                <h2 class="text-xl font-bold text-orange-400">WORDLE</h2>
+                <div class="w-16"></div> <!-- Spacer -->
+            </div>
+
+            <div id="wordle-grid" class="grid grid-rows-6 gap-2 mb-6 select-none"></div>
+            <div id="wordle-feedback" class="h-6 text-sm font-bold text-slate-300 mb-2"></div>
+            <div id="virtual-keyboard" class="w-full max-w-md px-1 select-none touch-manipulation"></div>
+        </div>
+
+        <!-- SCREEN: MEMORY GAME -->
+        <div id="screen-game-memory" class="screen hidden w-full max-w-3xl text-center fade-in flex flex-col items-center">
+            <div class="flex justify-between items-center w-full mb-4 px-4 bg-slate-800 p-3 rounded-lg border border-slate-700">
+                <button onclick="app.showScreen('menu-memory')" class="text-slate-400 hover:text-white text-sm font-bold">✕ QUITTER</button>
+                <h2 class="text-xl font-bold text-purple-400">MÉMOIRE</h2>
+                <div class="font-mono text-white">Coups: <span id="memory-moves" class="text-blue-400">0</span></div>
+            </div>
+            <div id="memory-grid" class="grid gap-2 sm:gap-4 mb-6 select-none p-2"></div>
+        </div>
+
+        <!-- SCREEN: RPS GAME -->
+        <div id="screen-game-rps" class="screen hidden w-full max-w-lg text-center fade-in flex flex-col items-center">
+            <div class="flex justify-between items-center w-full mb-8 px-4 bg-slate-800 p-3 rounded-lg border border-slate-700">
+                <button onclick="app.showScreen('menu-arcade')" class="text-slate-400 hover:text-white text-sm font-bold">✕ QUITTER</button>
+                <div class="flex gap-4 font-mono text-sm md:text-base">
+                    <span class="text-green-400">MOI: <span id="rps-score-player">0</span></span>
+                    <span class="text-red-400">CPU: <span id="rps-score-cpu">0</span></span>
+                </div>
+            </div>
+
+            <div class="flex justify-center items-center gap-8 mb-12 w-full">
+                <div class="flex flex-col items-center">
+                    <div id="rps-player-hand" class="text-7xl md:text-8xl transition-transform duration-200">✊</div>
+                    <span class="text-slate-400 text-sm mt-2">Toi</span>
+                </div>
+                <div class="text-2xl font-bold text-slate-600">VS</div>
+                <div class="flex flex-col items-center">
+                    <div id="rps-cpu-hand" class="text-7xl md:text-8xl transition-transform duration-200 scale-x-[-1]">✊</div>
+                    <span class="text-slate-400 text-sm mt-2">Ordi</span>
+                </div>
+            </div>
+
+            <div id="rps-result" class="h-12 text-xl font-bold text-white mb-8 flex items-center justify-center">Choisis ton arme !</div>
+
+            <div id="rps-controls" class="grid grid-cols-3 gap-4 w-full">
+                <button onclick="app.playRPS('rock')" class="bg-slate-700 hover:bg-slate-600 p-4 rounded-xl text-3xl transition transform active:scale-95 border-b-4 border-slate-900 hover:border-slate-800">✊</button>
+                <button onclick="app.playRPS('paper')" class="bg-slate-700 hover:bg-slate-600 p-4 rounded-xl text-3xl transition transform active:scale-95 border-b-4 border-slate-900 hover:border-slate-800">✋</button>
+                <button onclick="app.playRPS('scissors')" class="bg-slate-700 hover:bg-slate-600 p-4 rounded-xl text-3xl transition transform active:scale-95 border-b-4 border-slate-900 hover:border-slate-800">✌️</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: TICTACTOE GAME (Nouveau) -->
+        <div id="screen-game-tictactoe" class="screen hidden w-full max-w-lg text-center fade-in flex flex-col items-center">
+            <div class="flex justify-between items-center w-full mb-8 px-4 bg-slate-800 p-3 rounded-lg border border-slate-700">
+                <button onclick="app.showScreen('menu-arcade')" class="text-slate-400 hover:text-white text-sm font-bold">✕ QUITTER</button>
+                <div class="flex gap-4 font-mono text-sm md:text-base">
+                    <span class="text-cyan-400">MOI: <span id="ttt-score-player">0</span></span>
+                    <span class="text-red-400">CPU: <span id="ttt-score-cpu">0</span></span>
+                </div>
+            </div>
+
+            <!-- Grille 3x3 -->
+            <div id="tictactoe-grid" class="grid grid-cols-3 gap-3 mb-8 w-full max-w-[300px]">
+                <!-- Généré par JS -->
+            </div>
+
+            <div id="tictactoe-status" class="h-10 text-xl font-bold text-white mb-4">À toi de jouer (X)</div>
+            
+            <button onclick="app.startTicTacToe()" id="ttt-restart-btn" class="bg-slate-700 hover:bg-slate-600 text-white px-6 py-2 rounded-lg font-bold transition hidden">
+                Rejouer
+            </button>
+        </div>
+        
+        <!-- CUSTOM MODAL -->
+        <div id="custom-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-[100] hidden fade-in backdrop-blur-sm px-4">
+            <div class="bg-slate-800 p-6 md:p-8 rounded-2xl border border-slate-700 max-w-md w-full text-center shadow-2xl relative transform transition-all scale-100">
+                <h3 id="modal-title" class="text-xl md:text-2xl font-bold mb-4 text-white">Titre</h3>
+                <div id="modal-message" class="text-slate-300 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">Message</div>
+                <div id="modal-actions" class="flex justify-center gap-4"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- 1. DATA (COMPLETE) ---
+        // Liste complète des pays
+        const countriesData = [
+            // ... (Je garde la structure exacte mais je masque les données pour la lisibilité comme demandé) ...
+            // Tu peux recoller ici ton bloc countriesData complet si besoin, sinon je le laisse tel quel.
+            // Pour l'instant, je remets le bloc complet pour que tu puisses copier-coller sans réfléchir.
+            { code: "AL", name: "Albanie", capital: "Tirana", region: "Europe" },
+            { code: "DE", name: "Allemagne", capital: "Berlin", region: "Europe" },
+            { code: "AD", name: "Andorre", capital: "Andorre-la-Vieille", region: "Europe" },
+            { code: "AT", name: "Autriche", capital: "Vienne", region: "Europe" },
+            { code: "BE", name: "Belgique", capital: "Bruxelles", region: "Europe" },
+            { code: "BY", name: "Biélorussie", capital: "Minsk", region: "Europe" },
+            { code: "BA", name: "Bosnie-Herzégovine", capital: "Sarajevo", region: "Europe" },
+            { code: "BG", name: "Bulgarie", capital: "Sofia", region: "Europe" },
+            { code: "HR", name: "Croatie", capital: "Zagreb", region: "Europe" },
+            { code: "DK", name: "Danemark", capital: "Copenhague", region: "Europe" },
+            { code: "ES", name: "Espagne", capital: "Madrid", region: "Europe" },
+            { code: "EE", name: "Estonie", capital: "Tallinn", region: "Europe" },
+            { code: "FI", name: "Finlande", capital: "Helsinki", region: "Europe" },
+            { code: "FR", name: "France", capital: "Paris", region: "Europe" },
+            { code: "GR", name: "Grèce", capital: "Athènes", region: "Europe" },
+            { code: "HU", name: "Hongrie", capital: "Budapest", region: "Europe" },
+            { code: "IE", name: "Irlande", capital: "Dublin", region: "Europe" },
+            { code: "IS", name: "Islande", capital: "Reykjavik", region: "Europe" },
+            { code: "IT", name: "Italie", capital: "Rome", region: "Europe" },
+            { code: "XK", name: "Kosovo", capital: "Pristina", region: "Europe" },
+            { code: "LV", name: "Lettonie", capital: "Riga", region: "Europe" },
+            { code: "LI", name: "Liechtenstein", capital: "Vaduz", region: "Europe" },
+            { code: "LT", name: "Lituanie", capital: "Vilnius", region: "Europe" },
+            { code: "LU", name: "Luxembourg", capital: "Luxembourg", region: "Europe" },
+            { code: "MK", name: "Macédoine du Nord", capital: "Skopje", region: "Europe" },
+            { code: "MT", name: "Malte", capital: "La Valette", region: "Europe" },
+            { code: "MD", name: "Moldavie", capital: "Chisinau", region: "Europe" },
+            { code: "MC", name: "Monaco", capital: "Monaco", region: "Europe" },
+            { code: "ME", name: "Monténégro", capital: "Podgorica", region: "Europe" },
+            { code: "NO", name: "Norvège", capital: "Oslo", region: "Europe" },
+            { code: "NL", name: "Pays-Bas", capital: "Amsterdam", region: "Europe" },
+            { code: "PL", name: "Pologne", capital: "Varsovie", region: "Europe" },
+            { code: "PT", name: "Portugal", capital: "Lisbonne", region: "Europe" },
+            { code: "RO", name: "Roumanie", capital: "Bucarest", region: "Europe" },
+            { code: "GB", name: "Royaume-Uni", capital: "Londres", region: "Europe" },
+            { code: "RU", name: "Russie", capital: "Moscou", region: "Europe" },
+            { code: "SM", name: "Saint-Marin", capital: "Saint-Marin", region: "Europe" },
+            { code: "RS", name: "Serbie", capital: "Belgrade", region: "Europe" },
+            { code: "SK", name: "Slovaquie", capital: "Bratislava", region: "Europe" },
+            { code: "SI", name: "Slovénie", capital: "Ljubljana", region: "Europe" },
+            { code: "SE", name: "Suède", capital: "Stockholm", region: "Europe" },
+            { code: "CH", name: "Suisse", capital: "Berne", region: "Europe" },
+            { code: "CZ", name: "Tchéquie", capital: "Prague", region: "Europe" },
+            { code: "UA", name: "Ukraine", capital: "Kiev", region: "Europe" },
+            { code: "VA", name: "Vatican", capital: "Cité du Vatican", region: "Europe" },
+            { code: "AG", name: "Antigua-et-Barbuda", capital: "Saint John's", region: "Americas" },
+            { code: "AR", name: "Argentine", capital: "Buenos Aires", region: "Americas" },
+            { code: "BS", name: "Bahamas", capital: "Nassau", region: "Americas" },
+            { code: "BB", name: "Barbade", capital: "Bridgetown", region: "Americas" },
+            { code: "BZ", name: "Belize", capital: "Belmopan", region: "Americas" },
+            { code: "BO", name: "Bolivie", capital: "Sucre", region: "Americas" },
+            { code: "BR", name: "Brésil", capital: "Brasília", region: "Americas" },
+            { code: "CA", name: "Canada", capital: "Ottawa", region: "Americas" },
+            { code: "CL", name: "Chili", capital: "Santiago", region: "Americas" },
+            { code: "CO", name: "Colombie", capital: "Bogota", region: "Americas" },
+            { code: "CR", name: "Costa Rica", capital: "San José", region: "Americas" },
+            { code: "CU", name: "Cuba", capital: "La Havane", region: "Americas" },
+            { code: "DM", name: "Dominique", capital: "Roseau", region: "Americas" },
+            { code: "EC", name: "Équateur", capital: "Quito", region: "Americas" },
+            { code: "US", name: "États-Unis", capital: "Washington D.C.", region: "Americas" },
+            { code: "GD", name: "Grenade", capital: "Saint-Georges", region: "Americas" },
+            { code: "GT", name: "Guatemala", capital: "Guatemala", region: "Americas" },
+            { code: "GY", name: "Guyana", capital: "Georgetown", region: "Americas" },
+            { code: "HT", name: "Haïti", capital: "Port-au-Prince", region: "Americas" },
+            { code: "HN", name: "Honduras", capital: "Tegucigalpa", region: "Americas" },
+            { code: "JM", name: "Jamaïque", capital: "Kingston", region: "Americas" },
+            { code: "MX", name: "Mexique", capital: "Mexico", region: "Americas" },
+            { code: "NI", name: "Nicaragua", capital: "Managua", region: "Americas" },
+            { code: "PA", name: "Panama", capital: "Panama", region: "Americas" },
+            { code: "PY", name: "Paraguay", capital: "Asuncion", region: "Americas" },
+            { code: "PE", name: "Pérou", capital: "Lima", region: "Americas" },
+            { code: "DO", name: "République Dominicaine", capital: "Saint-Domingue", region: "Americas" },
+            { code: "KN", name: "Saint-Christophe-et-Niévès", capital: "Basseterre", region: "Americas" },
+            { code: "LC", name: "Sainte-Lucie", capital: "Castries", region: "Americas" },
+            { code: "VC", name: "Saint-Vincent-et-les-Grenadines", capital: "Kingstown", region: "Americas" },
+            { code: "SV", name: "Salvador", capital: "San Salvador", region: "Americas" },
+            { code: "SR", name: "Suriname", capital: "Paramaribo", region: "Americas" },
+            { code: "TT", name: "Trinité-et-Tobago", capital: "Port-d'Espagne", region: "Americas" },
+            { code: "UY", name: "Uruguay", capital: "Montevideo", region: "Americas" },
+            { code: "VE", name: "Venezuela", capital: "Caracas", region: "Americas" },
+            { code: "AF", name: "Afghanistan", capital: "Kaboul", region: "Asia" },
+            { code: "SA", name: "Arabie Saoudite", capital: "Riyad", region: "Asia" },
+            { code: "AM", name: "Arménie", capital: "Erevan", region: "Asia" },
+            { code: "AZ", name: "Azerbaïdjan", capital: "Bakou", region: "Asia" },
+            { code: "BH", name: "Bahreïn", capital: "Manama", region: "Asia" },
+            { code: "BD", name: "Bangladesh", capital: "Dacca", region: "Asia" },
+            { code: "BT", name: "Bhoutan", capital: "Thimphou", region: "Asia" },
+            { code: "MM", name: "Birmanie (Myanmar)", capital: "Naypyidaw", region: "Asia" },
+            { code: "BN", name: "Brunei", capital: "Bandar Seri Begawan", region: "Asia" },
+            { code: "KH", name: "Cambodge", capital: "Phnom Penh", region: "Asia" },
+            { code: "CN", name: "Chine", capital: "Pékin", region: "Asia" },
+            { code: "CY", name: "Chypre", capital: "Nicosie", region: "Asia" },
+            { code: "KP", name: "Corée du Nord", capital: "Pyongyang", region: "Asia" },
+            { code: "KR", name: "Corée du Sud", capital: "Séoul", region: "Asia" },
+            { code: "AE", name: "Émirats Arabes Unis", capital: "Abou Dabi", region: "Asia" },
+            { code: "GE", name: "Géorgie", capital: "Tbilissi", region: "Asia" },
+            { code: "IN", name: "Inde", capital: "New Delhi", region: "Asia" },
+            { code: "ID", name: "Indonésie", capital: "Jakarta", region: "Asia" },
+            { code: "IR", name: "Iran", capital: "Téhéran", region: "Asia" },
+            { code: "IQ", name: "Irak", capital: "Bagdad", region: "Asia" },
+            { code: "IL", name: "Israël", capital: "Jérusalem", region: "Asia" },
+            { code: "JP", name: "Japon", capital: "Tokyo", region: "Asia" },
+            { code: "JO", name: "Jordanie", capital: "Amman", region: "Asia" },
+            { code: "KZ", name: "Kazakhstan", capital: "Noursoultan", region: "Asia" },
+            { code: "KG", name: "Kirghizistan", capital: "Bichkek", region: "Asia" },
+            { code: "KW", name: "Koweït", capital: "Koweït", region: "Asia" },
+            { code: "LA", name: "Laos", capital: "Vientiane", region: "Asia" },
+            { code: "LB", name: "Liban", capital: "Beyrouth", region: "Asia" },
+            { code: "MY", name: "Malaisie", capital: "Kuala Lumpur", region: "Asia" },
+            { code: "MV", name: "Maldives", capital: "Malé", region: "Asia" },
+            { code: "MN", name: "Mongolie", capital: "Oulan-Bator", region: "Asia" },
+            { code: "NP", name: "Népal", capital: "Katmandou", region: "Asia" },
+            { code: "OM", name: "Oman", capital: "Mascate", region: "Asia" },
+            { code: "UZ", name: "Ouzbékistan", capital: "Tachkent", region: "Asia" },
+            { code: "PK", name: "Pakistan", capital: "Islamabad", region: "Asia" },
+            { code: "PS", name: "Palestine", capital: "Ramallah", region: "Asia" },
+            { code: "PH", name: "Philippines", capital: "Manille", region: "Asia" },
+            { code: "QA", name: "Qatar", capital: "Doha", region: "Asia" },
+            { code: "SG", name: "Singapour", capital: "Singapour", region: "Asia" },
+            { code: "LK", name: "Sri Lanka", capital: "Sri Jayawardenapura", region: "Asia" },
+            { code: "SY", name: "Syrie", capital: "Damas", region: "Asia" },
+            { code: "TJ", name: "Tadjikistan", capital: "Douchanbé", region: "Asia" },
+            { code: "TW", name: "Taïwan", capital: "Taipei", region: "Asia" },
+            { code: "TH", name: "Thaïlande", capital: "Bangkok", region: "Asia" },
+            { code: "TL", name: "Timor oriental", capital: "Dili", region: "Asia" },
+            { code: "TM", name: "Turkménistan", capital: "Achgabat", region: "Asia" },
+            { code: "TR", name: "Turquie", capital: "Ankara", region: "Asia" },
+            { code: "VN", name: "Vietnam", capital: "Hanoï", region: "Asia" },
+            { code: "YE", name: "Yémen", capital: "Sanaa", region: "Asia" },
+            { code: "AU", name: "Australie", capital: "Canberra", region: "Oceania" },
+            { code: "FJ", name: "Fidji", capital: "Suva", region: "Oceania" },
+            { code: "KI", name: "Kiribati", capital: "Tarawa", region: "Oceania" },
+            { code: "MH", name: "Îles Marshall", capital: "Majuro", region: "Oceania" },
+            { code: "FM", name: "Micronésie", capital: "Palikir", region: "Oceania" },
+            { code: "NR", name: "Nauru", capital: "Yaren", region: "Oceania" },
+            { code: "NZ", name: "Nouvelle-Zélande", capital: "Wellington", region: "Oceania" },
+            { code: "PW", name: "Palaos", capital: "Ngerulmud", region: "Oceania" },
+            { code: "PG", name: "Papouasie-N.-Guinée", capital: "Port Moresby", region: "Oceania" },
+            { code: "SB", name: "Salomon", capital: "Honiara", region: "Oceania" },
+            { code: "WS", name: "Samoa", capital: "Apia", region: "Oceania" },
+            { code: "TO", name: "Tonga", capital: "Nuku'alofa", region: "Oceania" },
+            { code: "TV", name: "Tuvalu", capital: "Funafuti", region: "Oceania" },
+            { code: "VU", name: "Vanuatu", capital: "Port-Vila", region: "Oceania" },
+            { code: "ZA", name: "Afrique du Sud", capital: "Pretoria", region: "Africa" },
+            { code: "DZ", name: "Algérie", capital: "Alger", region: "Africa" },
+            { code: "AO", name: "Angola", capital: "Luanda", region: "Africa" },
+            { code: "BJ", name: "Bénin", capital: "Porto-Novo", region: "Africa" },
+            { code: "BW", name: "Botswana", capital: "Gaborone", region: "Africa" },
+            { code: "BF", name: "Burkina Faso", capital: "Ouagadougou", region: "Africa" },
+            { code: "BI", name: "Burundi", capital: "Gitega", region: "Africa" },
+            { code: "CM", name: "Cameroun", capital: "Yaoundé", region: "Africa" },
+            { code: "CV", name: "Cap Vert", capital: "Praia", region: "Africa" },
+            { code: "CF", name: "Centrafrique", capital: "Bangui", region: "Africa" },
+            { code: "KM", name: "Comores", capital: "Moroni", region: "Africa" },
+            { code: "CG", name: "République du Congo", capital: "Brazzaville", region: "Africa" },
+            { code: "CD", name: "Rép. Dém. du Congo", capital: "Kinshasa", region: "Africa" },
+            { code: "CI", name: "Côte d'Ivoire", capital: "Yamoussoukro", region: "Africa" },
+            { code: "DJ", name: "Djibouti", capital: "Djibouti", region: "Africa" },
+            { code: "EG", name: "Égypte", capital: "Le Caire", region: "Africa" },
+            { code: "ER", name: "Érythrée", capital: "Asmara", region: "Africa" },
+            { code: "ET", name: "Éthiopie", capital: "Addis-Abeba", region: "Africa" },
+            { code: "SZ", name: "Eswatini", capital: "Mbabane", region: "Africa" },
+            { code: "GA", name: "Gabon", capital: "Libreville", region: "Africa" },
+            { code: "GM", name: "Gambie", capital: "Banjul", region: "Africa" },
+            { code: "GH", name: "Ghana", capital: "Accra", region: "Africa" },
+            { code: "GN", name: "Guinée", capital: "Conakry", region: "Africa" },
+            { code: "GQ", name: "Guinée équatoriale", capital: "Malabo", region: "Africa" },
+            { code: "GW", name: "Guinée-Bissau", capital: "Bissau", region: "Africa" },
+            { code: "KE", name: "Kenya", capital: "Nairobi", region: "Africa" },
+            { code: "LS", name: "Lesotho", capital: "Maseru", region: "Africa" },
+            { code: "LR", name: "Liberia", capital: "Monrovia", region: "Africa" },
+            { code: "LY", name: "Libye", capital: "Tripoli", region: "Africa" },
+            { code: "MG", name: "Madagascar", capital: "Antananarivo", region: "Africa" },
+            { code: "MW", name: "Malawi", capital: "Lilongwe", region: "Africa" },
+            { code: "ML", name: "Mali", capital: "Bamako", region: "Africa" },
+            { code: "MA", name: "Maroc", capital: "Rabat", region: "Africa" },
+            { code: "MU", name: "Maurice", capital: "Port-Louis", region: "Africa" },
+            { code: "MR", name: "Mauritanie", capital: "Nouakchott", region: "Africa" },
+            { code: "MZ", name: "Mozambique", capital: "Maputo", region: "Africa" },
+            { code: "NA", name: "Namibie", capital: "Windhoek", region: "Africa" },
+            { code: "NE", name: "Niger", capital: "Niamey", region: "Africa" },
+            { code: "NG", name: "Nigeria", capital: "Abuja", region: "Africa" },
+            { code: "UG", name: "Ouganda", capital: "Kampala", region: "Africa" },
+            { code: "RW", name: "Rwanda", capital: "Kigali", region: "Africa" },
+            { code: "ST", name: "Sao Tomé-et-Principe", capital: "São Tomé", region: "Africa" },
+            { code: "SN", name: "Sénégal", capital: "Dakar", region: "Africa" },
+            { code: "SC", name: "Seychelles", capital: "Victoria", region: "Africa" },
+            { code: "SL", name: "Sierra Leone", capital: "Freetown", region: "Africa" },
+            { code: "SO", name: "Somalie", capital: "Mogadiscio", region: "Africa" },
+            { code: "SD", name: "Soudan", capital: "Khartoum", region: "Africa" },
+            { code: "SS", name: "Soudan du Sud", capital: "Djouba", region: "Africa" },
+            { code: "TZ", name: "Tanzanie", capital: "Dodoma", region: "Africa" },
+            { code: "TD", name: "Tchad", capital: "N'Djaména", region: "Africa" },
+            { code: "TG", name: "Togo", capital: "Lomé", region: "Africa" },
+            { code: "TN", name: "Tunisie", capital: "Tunis", region: "Africa" },
+            { code: "ZM", name: "Zambie", capital: "Lusaka", region: "Africa" },
+            { code: "ZW", name: "Zimbabwe", capital: "Harare", region: "Africa" }
+        ];
+
+        countriesData.forEach(c => {
+            c.flag = `https://flagcdn.com/w320/${c.code.toLowerCase()}.png`;
+        });
+
+        // --- DATA WORDLE (5 LETTRES) ---
+        const rawWordleWords = [
+            "AIGLE", "AIMER", "ALIEN", "ALLEE", "ALPES", "AMANT", "AMBRE", "AMOUR", "AMUSE", "ANCHE", "ANGES", "ANGLE", "ANNEE", "APPEL", "APRES", "ARBRE", "ARENE", "ARMES", "ARRET", "ASSEZ", "ASTRE", "ATLAS", "ATOME", "ATOUT", "AUTEL", "AUTRE", "AVANT", "AVARE", "AVION", "AVOIR", "AVRIL", "BADGE", "BAGNE", "BAGUE", "BAINS", "BALAI", "BALLE", "BANCS", "BANDE", "BARBE", "BARRE", "BASES", "BASSE", "BATON", "BATTU", "BEAUX", "BANJO", "BELGE", "BETON", "BIBLE", "BIDON", "BIERE", "BIJOU", "BILAN", "BILLE", "BISOU", "BLANC", "BLEUE", "BLOND", "BOEUF", "BOIRE", "BOITE", "BOMBE", "BONNE", "BORDS", "BOSSE", "BOTTE", "BOULE", "BOURG", "BRAVO", "BREVE", "BRISE", "BROIT", "BRUIT", "BRUME", "BRUNE", "BRUTE", "BULLE", "CABLE", "CACAO", "CADET", "CADRE", "CAGES", "CALIN", "CALME", "CAMPS", "CANAL", "CANOE", "CARTE", "CASER", "CASSE", "CAUSE", "CAVES", "CEDER", "CELLE", "CELUI", "CENTS", "CESSE", "CHAIR", "CHAMP", "CHANT", "CHAOS", "CHARS", "CHATS", "CHAUD", "CHEF", "CHERE", "CHIEN", "CHINE", "CHOIX", "CHOSE", "CHUTE", "CIBLE", "CIGAR", "CIMES", "CLAIR", "CLAMS", "CLANS", "CLASH", "CLEFS", "CLERC", "CLOUS", "CLOWN", "COEUR", "COLLE", "COMME", "COMTE", "CONTE", "COPIE", "CORDE", "CORNE", "CORPS", "COUPE", "COURS", "COURT", "COUTS", "CRANE", "CREER", "CREME", "CREPE", "CREUX", "CRIEE", "CRISE", "CROIX", "CUIRE", "CYGNE", "DAMES", "DANSE", "DATES", "DEBUT", "DECOR", "DELAI", "DELTA", "DENTS", "DEPOT", "DETTE", "DEUIL", "DEVOT", "DIEUX", "DIGNE", "DINER", "DIRES", "DIVAN", "DIVIN", "DOGME", "DOIGT", "DOLAR", "DORER", "DOSER", "DOUCE", "DOUTE", "DRAME", "DRAPS", "DROIT", "DROLE", "DRONE", "DUPES", "DUREE", "DURER", "ECHEC", "ECHOS", "ECOLE", "ECRAN", "ECRIT", "ELIRE", "ELITE", "ELOGE", "EMAIL", "ENCRE", "ENFER", "ENTRE", "ENVIE", "EPAIS", "EPATE", "EPEES", "EPINE", "ETAGE", "ETAIN", "ETANG", "ETAPE", "ETATS", "ETUDE", "EXIGU", "EXIL", "EXTRA", "FABLE", "FACES", "FAGOT", "FAIM", "FAIRE", "FAITS", "FANER", "FARCE", "FATAL", "FAUTE", "FEMME", "FENTE", "FERME", "FETES", "FIBRE", "FICHE", "FIER", "FILLE", "FILMS", "FINIR", "FIXER", "FLEUR", "FLOTS", "FLUTE", "FOIRE", "FOLIE", "FONDS", "FONTE", "FORCE", "FORET", "FORGE", "FORME", "FORTS", "FOULE", "FOYER", "FRAIS", "FRANC", "FREIN", "FRERE", "FROID", "FRONT", "FRUIT", "FUITE", "FUMEE", "FURIE", "FUSEE", "FUSIL", "FUTUR", "GAINE", "GAITE", "GALOP", "GANTS", "GARER", "GARDE", "GEANT", "GELEE", "GEMME", "GENOU", "GENRE", "GESTE", "GIVRE", "GLACE", "GLOBE", "GLOIRE", "GONDS", "GORGE", "GOSSE", "GRACE", "GRADE", "GRAIN", "GRAND", "GRAVE", "GRECS", "GRELE", "GRILL", "GROUP", "GUIDE", "HAINE", "HALTE", "HAMPE", "HAUTE", "HAUTS", "HERBE", "HEURE", "HIVER", "HOMME", "HONTE", "HOTEL", "HUILE", "HUMUS", "HUTTE", "HYMNE", "ICONE", "IDEAL", "IDEES", "IDOLE", "IMAGE", "IMPRO", "IMPUR", "INDEX", "INFOS", "INNEE", "INTER", "JADIS", "JAUNE", "JETER", "JEUDI", "JEUNE", "JOLIE", "JOUER", "JOUET", "JOURS", "JOYAU", "JUIVE", "JULES", "JUMEL", "JUSTE", "KAYAK", "KILOS", "KRACH", "LAINE", "LAMPE", "LANCE", "LAPIN", "LARGE", "LARME", "LASER", "LAVER", "LECON", "LEGER", "LENT", "LEURS", "LEVER", "LEVRE", "LIANE", "LIBRE", "LIENS", "LIEUX", "LIGNE", "LILAS", "LION", "LIRE", "LISSE", "LISTE", "LITRE", "LIVRE", "LOCAL", "LOGIS", "LOIS", "LOIN", "LONG", "LOUP", "LOUPE", "LOURD", "LOYER", "LUEUR", "LUNDI", "LUNE", "LUTIN", "LUTTE", "LUXE", "LYCEE", "LYS", "MACHO", "MAGIE", "MAINS", "MAIRE", "MAIS", "MAJOR", "MALIN", "MALLE", "MAMAN", "MANGE", "MANIE", "MARDI", "MARIN", "MARRE", "MASSE", "MATIN", "MAUVE", "MELON", "MENER", "MERCI", "MERDE", "MERES", "MESSE", "METAL", "METEO", "METRE", "METRO", "MEURT", "MICRO", "MIDI", "MIEL", "MIENS", "MIEUX", "MILLE", "MINE", "MINCE", "MINET", "MISES", "MITRE", "MIXTE", "MODE", "MOINS", "MOIS", "MOMIE", "MONDE", "MONTS", "MORAL", "MORSE", "MORTS", "MOTO", "MOTS", "MOULE", "MOYEN", "MUET", "MURS", "MUSEE", "MYTHE", "NAGE", "NAIN", "NAIVE", "NAPPE", "NATAL", "NATIF", "NAVAL", "NEANT", "NEIGE", "NERFS", "NEUFS", "NEVEU", "NIAIS", "NIER", "NOCE", "NOEL", "NOEUD", "NOIRE", "NOMS", "NORD", "NOTE", "NOTRE", "NOUS", "NOYAU", "NUAGE", "NUIT", "NUQUE", "OASIS", "OBJET", "OCEAN", "ODEUR", "OEUF", "OFFRE", "OLIVE", "OMBRE", "ONCLE", "ONDES", "ONGLE", "ONZE", "OPERA", "ORAGE", "ORALE", "ORBE", "ORDRE", "ORGE", "ORGUE", "ORNER", "OSER", "OUEST", "OURS", "OUTIL", "OUVRE", "OVNI", "OXYDE", "PAGES", "PAIN", "PAIRE", "PAIX", "PALE", "PALME", "PANNE", "PARC", "PARIS", "PARMI", "PAROI", "PARTI", "PATE", "PATIN", "PATTE", "PAUSE", "PAYER", "PEAU", "PECHE", "PEINE", "PELLE", "PENTE", "PERLE", "PERTE", "PESER", "PESTE", "PETIT", "PEUR", "PHARE", "PHASE", "PHOTO", "PIANO", "PIEDS", "PIEUX", "PILE", "PILON", "PINCE", "PINT", "PISTE", "PITIE", "PIXEL", "PIZZA", "PLACE", "PLAGE", "PLAIE", "PLAN", "PLATS", "PLEIN", "PLOMB", "PLUIE", "PLUME", "PNEU", "POCHE", "POEME", "POIDS", "POILS", "POING", "POINT", "POIRE", "POIS", "POLE", "POLIS", "POMME", "POMPE", "PONT", "PORC", "PORTS", "PORTE", "POSER", "POSTE", "POULE", "POULS", "POUR", "PRETS", "PREVU", "PRIER", "PRISE", "PRIVE", "PRIX", "PROIE", "PROMO", "PROSE", "PROUE", "PRUNE", "PUITS", "PULPE", "PULLS", "PURE", "PUREE", "QUAI", "QUAND", "QUANT", "QUART", "QUASI", "QUEL", "QUETE", "QUEUE", "RACE", "RADAR", "RADIO", "RADIS", "RAGE", "RAIDE", "RAILS", "RANGS", "RARE", "RATS", "RAYON", "RECIT", "REEL", "REGLE", "REINE", "REJET", "RELIE", "RENTE", "REPAS", "REPOS", "RESTE", "REVE", "REVER", "REVUE", "RHUME", "RICHE", "RIDE", "RIEN", "RIRE", "RIVAL", "RIVES", "ROBE", "ROBOT", "ROCHE", "ROD", "ROIS", "ROND", "RONDE", "ROSE", "ROUE", "ROUGE", "ROULE", "ROUTE", "ROYAL", "RUBAN", "RUE", "RUINE", "RURAL", "RUSE", "RUSSE", "SABLE", "SABRE", "SACS", "SAGES", "SAIN", "SAINT", "SALLE", "SALON", "SALSA", "SALUT", "SANG", "SANTE", "SAPIN", "SAUCE", "SAUT", "SAUVE", "SAVON", "SCENE", "SCIENCE", "SCIE", "SEAU", "SECS", "SEIN", "SEL", "SELLE", "SELON", "SEMER", "SENS", "SENT", "SEPT", "SERIE", "SERRE", "SEUIL", "SEUL", "SEVE", "SEXE", "SIEGE", "SIGNE", "SINGE", "SIRENE", "SIROP", "SITE", "SKI", "SOBRE", "SOCLE", "SOEUR", "SOIE", "SOIF", "SOIN", "SOIR", "SOL", "SOLDAT", "SOLDE", "SOLEIL", "SOMME", "SON", "SONDE", "SONGE", "SORTIE", "SORTE", "SOSIE", "SOUCI", "SOUDE", "SOUPE", "SOURD", "SOURIS", "SOUTE", "SOYA", "SPORT", "STADE", "STAGE", "STAND", "STATION", "STAR", "STOP", "STYLE", "STYLO", "SUCRE", "SUD", "SUEUR", "SUFFI", "SUIE", "SUITE", "SUJET", "SUPER", "SUR", "SYMPA", "TABLE", "TABOU", "TACHE", "TAILLE", "TALON", "TAMBOUR", "TANGO", "TANTE", "TAPIS", "TARD", "TARIF", "TARTE", "TASSE", "TAUPE", "TAXI", "TEINT", "TELE", "TELLE", "TEMPS", "TENUE", "TERME", "TERRE", "TEST", "TETE", "THE", "THEME", "TIGRE", "TIRER", "TISSU", "TITRE", "TOILE", "TOIT", "TOLE", "TOMATE", "TOMBE", "TONIC", "TONNE", "TOQUE", "TORDU", "TORTUE", "TOTAL", "TOT", "TOUCH", "TOUR", "TRACE", "TRAIN", "TRAIT", "TRAME", "TRAPU", "TRESOR", "TREVE", "TRICOT", "TRONE", "TRONC", "TROP", "TROU", "TUBE", "TUILE", "TURBO", "TUYAU", "TYPE", "TYRAN", "UNION", "UNITE", "URNE", "USAGE", "USER", "USINE", "UTILE", "VACHE", "VAGUE", "VAIN", "VALET", "VALISE", "VALSE", "VALVE", "VANNE", "VAPE", "VARI", "VASE", "VASTE", "VEAU", "VEINE", "VELO", "VELU", "VEND", "VENIN", "VENIR", "VENT", "VENTRE", "VERBE", "VERRE", "VERS", "VERT", "VERTE", "VESTE", "VEUVE", "VIANDE", "VICE", "VICIE", "VIDE", "VIE", "VIEUX", "VIF", "VIGNE", "VIL", "VILLE", "VIN", "VINGT", "VIOLON", "VIRAL", "VIRER", "VIRUS", "VIS", "VISAGE", "VISEE", "VISER", "VISITE", "VITAL", "VITE", "VITRE", "VIVRE", "VODKA", "VOEUX", "VOIE", "VOILE", "VOIR", "VOIX", "VOL", "VOLEE", "VOLER", "VOLEUR", "VOLUME", "VOTE", "VOTRE", "VOUS", "VOUTE", "VOYAGE", "VRAI", "VUE", "WAGON", "YACHT", "YEUX", "ZEBRE", "ZELE", "ZERO", "ZINC", "ZONE", "ZOO"
+        ];
+
+        const wordleWords = rawWordleWords.filter(w => w.length === 5);
+
+        // --- DATA MEMORY (ICONES) ---
+        const memoryIcons = [
+            "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", 
+            "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🐤", "🦆", "🦅", "🦉", "🦇", "🐺", 
+            "🐗", "🐴", "🦄", "🐝", "🐛", "🦋", "🐌", "🐞", "🐜", "🦗", "🕷", "🕸"
+        ];
+
+        const app = {
+            currentScreen: 'home',
+            currentGameType: null,
+            currentRegion: 'world',
+            score: 0,
+            totalQuestions: 0,
+            remainingCountries: [],
+            currentRoundData: null,
+            fullRegionList: [],
+
+            // États Wordle
+            wordleState: {
+                target: "",
+                grid: [], // 6 rows, 5 cols
+                currentRow: 0,
+                currentCol: 0,
+                status: "playing"
+            },
+
+            // États Memory
+            memoryState: {
+                cards: [],
+                flippedCards: [],
+                matchedCount: 0,
+                totalPairs: 0,
+                moves: 0,
+                lockBoard: false,
+                difficulty: 'medium'
+            },
+
+            // États RPS
+            rpsState: {
+                playerScore: 0,
+                cpuScore: 0
+            },
+
+            // États Morpion
+            tictactoeState: {
+                board: Array(9).fill(null),
+                currentPlayer: 'X', // 'X' (Joueur), 'O' (CPU)
+                status: 'playing', // playing, won, draw
+                scores: { player: 0, cpu: 0 }
+            },
+
+            showScreen: (screenId) => {
+                document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+                app.currentScreen = screenId;
+            },
+
+            toggleModal: (show, title, message, buttons = []) => {
+                const modal = document.getElementById('custom-modal');
+                if (!show) {
+                    modal.classList.add('hidden');
+                    return;
+                }
+                
+                document.getElementById('modal-title').innerText = title || 'Info';
+                document.getElementById('modal-message').innerHTML = message || '';
+                
+                const actions = document.getElementById('modal-actions');
+                actions.innerHTML = ''; 
+
+                if (buttons.length === 0) {
+                    const btnOk = document.createElement('button');
+                    btnOk.className = "bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded-lg text-white font-bold transition";
+                    btnOk.innerText = "Compris";
+                    btnOk.onclick = () => app.toggleModal(false);
+                    actions.appendChild(btnOk);
+                } else {
+                    buttons.forEach(btnConfig => {
+                        const btn = document.createElement('button');
+                        btn.innerText = btnConfig.label;
+                        btn.className = btnConfig.class;
+                        btn.onclick = () => {
+                            app.toggleModal(false);
+                            if (btnConfig.onClick) btnConfig.onClick();
+                        };
+                        actions.appendChild(btn);
+                    });
+                }
+                
+                modal.classList.remove('hidden');
+            },
+
+            triggerQuit: () => {
+                let targetMenu = 'region-select';
+                if (app.currentScreen === 'game-wordle') targetMenu = 'menu-letters';
+                if (app.currentScreen === 'game-memory') targetMenu = 'menu-memory';
+                if (app.currentScreen === 'game-rps' || app.currentScreen === 'game-tictactoe') targetMenu = 'menu-arcade';
+
+                app.toggleModal(true, "Abandonner ?", "Es-tu sûr de vouloir quitter cette partie ?", [
+                    { 
+                        label: "Non", 
+                        class: "bg-slate-700 hover:bg-slate-600 px-6 py-2 rounded-lg text-white font-semibold transition" 
+                    },
+                    { 
+                        label: "Oui, quitter", 
+                        class: "bg-red-600 hover:bg-red-500 px-6 py-2 rounded-lg text-white font-bold transition shadow-lg shadow-red-900/40",
+                        onClick: () => app.showScreen(targetMenu)
+                    }
+                ]);
+            },
+
+            selectGameType: (type) => {
+                app.currentGameType = type;
+                app.showScreen('region-select');
+            },
+
+            // --- LOGIQUE GEO ---
+            startGame: async (region) => {
+                app.currentRegion = region;
+                app.score = 0;
+                
+                if (region === 'world') {
+                    app.fullRegionList = [...countriesData];
+                } else {
+                    app.fullRegionList = countriesData.filter(c => c.region === region);
+                }
+
+                if(app.fullRegionList.length === 0) {
+                    app.toggleModal(true, "Erreur", "Liste de pays vide. Vérifie la variable countriesData.");
+                    return;
+                }
+
+                app.remainingCountries = [...app.fullRegionList];
+                app.showScreen('game');
+
+                app.totalQuestions = app.remainingCountries.length;
+                document.getElementById('current-score').innerText = '0';
+                document.getElementById('total-score').innerText = app.totalQuestions;
+
+                app.nextRound();
+            },
+
+            nextRound: () => {
+                const progress = app.totalQuestions > 0 ? ((app.totalQuestions - app.remainingCountries.length) / app.totalQuestions) * 100 : 0;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+
+                if (app.remainingCountries.length === 0) {
+                    app.endGame();
+                    return;
+                }
+
+                const contentDiv = document.getElementById('game-content');
+                const feedbackDiv = document.getElementById('feedback');
+                const nextBtn = document.getElementById('next-btn');
+                
+                contentDiv.innerHTML = '';
+                feedbackDiv.innerText = '';
+                feedbackDiv.className = "mt-6 font-bold text-lg h-8 transition-all";
+                nextBtn.classList.add('hidden');
+
+                const randomIndex = Math.floor(Math.random() * app.remainingCountries.length);
+                const correctCountry = app.remainingCountries.splice(randomIndex, 1)[0];
+                app.currentRoundData = correctCountry;
+
+                if (app.currentGameType === 'flags') {
+                    app.setupFlagGame(correctCountry, contentDiv);
+                } else if (app.currentGameType === 'capitals') {
+                    app.setupCapitalGame(correctCountry, contentDiv);
+                }
+            },
+
+            setupFlagGame: (correct, container) => {
+                document.getElementById('question-text').innerText = `Quel pays a ce drapeau ?`;
+                container.innerHTML = `<img src="${correct.flag}" alt="Drapeau" class="h-32 md:h-52 shadow-xl rounded-md mb-6 md:mb-8 border border-slate-600 object-cover">`;
+                app.renderChoices(correct, container);
+            },
+
+            setupCapitalGame: (correct, container) => {
+                document.getElementById('question-text').innerHTML = `<span>Quelle est la capitale de <span class="text-blue-400 font-bold text-2xl md:text-3xl">${correct.name}</span> ?</span>`;
+                app.renderChoices(correct, container, 'capital');
+            },
+
+            renderChoices: (correct, container, type = 'name') => {
+                const choices = app.generateChoices(correct);
+                const btnGrid = document.createElement('div');
+                btnGrid.className = "grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 w-full max-w-xl";
+                
+                choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = "bg-slate-700 hover:bg-slate-600 py-3 md:py-4 px-4 md:px-6 rounded-lg text-white font-semibold transition border border-transparent hover:border-slate-500 shadow-md text-sm md:text-base active:scale-95";
+                    btn.innerText = (type === 'capital') ? choice.capital : choice.name;
+                    btn.onclick = () => app.handleAnswer(choice.code === correct.code, btn);
+                    btnGrid.appendChild(btn);
+                });
+                container.appendChild(btnGrid);
+            },
+
+            generateChoices: (correct) => {
+                let pool = app.fullRegionList.filter(c => c.code !== correct.code);
+                if (pool.length === 0) return [correct, correct, correct, correct];
+                const shuffled = pool.sort(() => 0.5 - Math.random());
+                const wrongChoices = shuffled.slice(0, 3);
+                return [...wrongChoices, correct].sort(() => 0.5 - Math.random());
+            },
+
+            handleAnswer: (isCorrect, btnElement) => {
+                const buttons = document.querySelectorAll('#question-container button:not(#next-btn)');
+                buttons.forEach(b => {
+                    b.disabled = true;
+                    if(b.innerText !== btnElement.innerText) b.classList.add('opacity-50');
+                });
+
+                const feedback = document.getElementById('feedback');
+                
+                if (isCorrect) {
+                    btnElement.classList.remove('bg-slate-700', 'hover:bg-slate-600');
+                    btnElement.classList.add('bg-green-600', 'border-green-400');
+                    feedback.innerHTML = `<span class="text-green-400">Correct ! 🎉</span>`;
+                    app.score++;
+                    document.getElementById('current-score').innerText = app.score;
+                } else {
+                    btnElement.classList.remove('bg-slate-700', 'hover:bg-slate-600');
+                    btnElement.classList.add('bg-red-600', 'border-red-400');
+                    
+                    buttons.forEach(b => {
+                        let correctText = (app.currentGameType === 'capitals') ? app.currentRoundData.capital : app.currentRoundData.name;
+                        if (b.innerText === correctText) {
+                            b.classList.remove('bg-slate-700', 'opacity-50');
+                            b.classList.add('bg-green-600', 'border-green-400', 'animate-pulse');
+                        }
+                    });
+                    feedback.innerHTML = `<span class="text-red-400">Dommage ! La réponse était <span class="text-white">${app.currentGameType === 'capitals' ? app.currentRoundData.capital : app.currentRoundData.name}</span></span>`;
+                }
+                document.getElementById('next-btn').classList.remove('hidden');
+            },
+
+            endGame: () => {
+                const percent = Math.round((app.score / app.totalQuestions) * 100);
+                const scoreHTML = `
+                    <div class="bg-slate-900 rounded-xl p-4 mb-4 border border-slate-700">
+                        <div class="text-xs text-slate-500 uppercase tracking-widest mb-2">Score Final</div>
+                        <div class="text-4xl font-mono font-bold text-white mb-2">
+                            ${app.score} / ${app.totalQuestions}
+                        </div>
+                        <div class="text-blue-400 font-bold text-lg">${percent}% de réussite</div>
+                    </div>
+                `;
+
+                app.toggleModal(true, "Terminé ! 🏆", scoreHTML, [
+                    {
+                        label: "Menu",
+                        class: "bg-slate-700 hover:bg-slate-600 px-6 py-2 rounded-lg text-white font-semibold transition",
+                        onClick: () => app.showScreen('region-select')
+                    },
+                    {
+                        label: "Rejouer",
+                        class: "bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded-lg text-white font-bold transition shadow-lg shadow-blue-900/40",
+                        onClick: () => app.startGame(app.currentRegion)
+                    }
+                ]);
+            },
+
+            // --- LOGIQUE WORDLE ---
+            startWordle: () => {
+                app.wordleState.target = wordleWords[Math.floor(Math.random() * wordleWords.length)];
+                app.wordleState.grid = Array(6).fill("").map(() => Array(5).fill(""));
+                app.wordleState.currentRow = 0;
+                app.wordleState.currentCol = 0;
+                app.wordleState.status = "playing";
+                
+                document.getElementById('wordle-feedback').innerText = "";
+                document.getElementById('wordle-feedback').className = "h-6 text-sm font-bold text-slate-300 mb-2";
+                
+                app.renderWordleGrid();
+                app.renderKeyboard();
+                app.showScreen('game-wordle');
+            },
+
+            renderWordleGrid: () => {
+                const container = document.getElementById('wordle-grid');
+                container.innerHTML = '';
+                
+                app.wordleState.grid.forEach((row, rIndex) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = "grid grid-cols-5 gap-2";
+                    
+                    const isRowValidated = rIndex < app.wordleState.currentRow || (app.wordleState.status !== 'playing' && rIndex === app.wordleState.currentRow);
+                    let rowColors = [];
+                    
+                    if (isRowValidated) {
+                         const targetArr = app.wordleState.target.split('');
+                         const resultColors = new Array(5).fill('bg-slate-500 border-slate-500'); 
+
+                         row.forEach((l, i) => {
+                             if (l === targetArr[i]) {
+                                 resultColors[i] = 'bg-green-500 border-green-500';
+                                 targetArr[i] = null;
+                             }
+                         });
+                         row.forEach((l, i) => {
+                             if (resultColors[i] !== 'bg-green-500 border-green-500') {
+                                 const idx = targetArr.indexOf(l);
+                                 if (idx > -1) {
+                                     resultColors[i] = 'bg-orange-500 border-orange-500';
+                                     targetArr[idx] = null;
+                                 }
+                             }
+                         });
+                         rowColors = resultColors;
+                    }
+
+                    row.forEach((letter, cIndex) => {
+                        const tile = document.createElement('div');
+                        let classes = "w-12 h-12 md:w-14 md:h-14 border-2 flex items-center justify-center text-2xl font-bold uppercase rounded select-none";
+                        
+                        if (isRowValidated) {
+                            classes += ` ${rowColors[cIndex]} text-white`;
+                        } else {
+                            classes += " border-slate-600"; 
+                            if (rIndex === app.wordleState.currentRow && cIndex === app.wordleState.currentCol) {
+                                classes += " border-slate-400 bg-slate-800 text-white";
+                            } 
+                            else if (letter && rIndex === app.wordleState.currentRow) {
+                                classes += " border-slate-400 tile-pop text-white";
+                            } else {
+                                classes += " text-white";
+                            }
+                        }
+                        
+                        tile.id = `cell-${rIndex}-${cIndex}`;
+                        tile.className = classes;
+                        tile.innerText = letter;
+                        rowDiv.appendChild(tile);
+                    });
+                    container.appendChild(rowDiv);
+                });
+            },
+
+            renderKeyboard: () => {
+                const keys = ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN"];
+                const keyboardDiv = document.getElementById('virtual-keyboard');
+                keyboardDiv.innerHTML = '';
+
+                keys.forEach((row, i) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = "flex justify-center gap-1 mb-2";
+                    
+                    if (i === 2) {
+                        const enterKey = document.createElement('button');
+                        enterKey.className = "bg-slate-600 text-white p-2 rounded font-bold text-xs md:text-sm w-12";
+                        enterKey.innerText = "⌫";
+                        enterKey.onclick = () => app.handleKey('Backspace');
+                        rowDiv.appendChild(enterKey);
+                    }
+
+                    for (let char of row) {
+                        const btn = document.createElement('button');
+                        btn.id = `key-${char}`;
+                        btn.className = "bg-slate-700 hover:bg-slate-600 text-white w-8 h-10 md:w-10 md:h-12 rounded font-bold transition text-sm md:text-base";
+                        btn.innerText = char;
+                        btn.onclick = () => app.handleKey(char);
+                        rowDiv.appendChild(btn);
+                    }
+
+                    if (i === 2) {
+                        const validKey = document.createElement('button');
+                        validKey.className = "bg-blue-600 hover:bg-blue-500 text-white p-2 rounded font-bold text-xs md:text-sm w-12";
+                        validKey.innerText = "OK";
+                        validKey.onclick = () => app.handleKey('Enter');
+                        rowDiv.appendChild(validKey);
+                    }
+                    keyboardDiv.appendChild(rowDiv);
+                });
+            },
+
+            handleKey: (key) => {
+                if (app.wordleState.status !== "playing") return;
+
+                const { currentRow, currentCol, grid } = app.wordleState;
+
+                if (key === 'Backspace') {
+                    if (currentCol > 0) {
+                        app.wordleState.grid[currentRow][currentCol - 1] = "";
+                        app.wordleState.currentCol--;
+                        app.renderWordleGrid();
+                    }
+                } else if (key === 'Enter') {
+                    if (currentCol === 5) {
+                        const currentGuess = grid[currentRow].join("");
+                        if (!wordleWords.includes(currentGuess)) {
+                            const fb = document.getElementById('wordle-feedback');
+                            fb.innerText = "Mot inconnu !";
+                            fb.className = "h-6 text-sm font-bold text-red-400 mb-2 transition-all";
+                            
+                            const rowElements = document.querySelectorAll(`#wordle-grid > div:nth-child(${currentRow + 1}) > div`);
+                            rowElements.forEach(el => {
+                                el.classList.add('shake');
+                                setTimeout(() => el.classList.remove('shake'), 500);
+                            });
+
+                            setTimeout(() => {
+                                fb.innerText = "";
+                                fb.className = "h-6 text-sm font-bold text-slate-300 mb-2";
+                            }, 1500);
+                            return;
+                        }
+                        app.checkWordleGuess();
+                    } else {
+                        const fb = document.getElementById('wordle-feedback');
+                        fb.innerText = "Il manque des lettres !";
+                        setTimeout(() => fb.innerText = "", 1000);
+                    }
+                } else if (/^[A-Z]$/.test(key)) {
+                    if (currentCol < 5) {
+                        app.wordleState.grid[currentRow][currentCol] = key;
+                        app.wordleState.currentCol++;
+                        app.renderWordleGrid();
+                    }
+                }
+            },
+
+            checkWordleGuess: () => {
+                const { currentRow, grid, target } = app.wordleState;
+                const guessArr = grid[currentRow];
+                const guessWord = guessArr.join("");
+                const targetArr = target.split("");
+                
+                guessArr.forEach((letter, i) => {
+                    const cell = document.getElementById(`cell-${currentRow}-${i}`);
+                    const keyBtn = document.getElementById(`key-${letter}`);
+                    
+                    setTimeout(() => {
+                        cell.classList.add('tile-flip');
+                        
+                        let colorClass = "bg-slate-500 border-slate-500"; 
+                        if (letter === targetArr[i]) {
+                            colorClass = "bg-green-500 border-green-500";
+                            targetArr[i] = null;
+                        } else if (targetArr.includes(letter)) {
+                            colorClass = "bg-orange-500 border-orange-500";
+                        }
+
+                        cell.className = `w-12 h-12 md:w-14 md:h-14 border-2 flex items-center justify-center text-2xl font-bold uppercase rounded text-white ${colorClass} transition-colors duration-500`;
+                        
+                        if (keyBtn) {
+                            if (!keyBtn.classList.contains('bg-green-500')) {
+                                if (colorClass.includes('green')) {
+                                    keyBtn.className = "bg-green-500 text-white w-8 h-10 md:w-10 md:h-12 rounded font-bold transition text-sm md:text-base";
+                                } else if (colorClass.includes('orange') && !keyBtn.classList.contains('bg-orange-500')) {
+                                    keyBtn.className = "bg-orange-500 text-white w-8 h-10 md:w-10 md:h-12 rounded font-bold transition text-sm md:text-base";
+                                } else if (colorClass.includes('slate')) {
+                                    keyBtn.className = "bg-slate-800 text-slate-500 w-8 h-10 md:w-10 md:h-12 rounded font-bold transition text-sm md:text-base";
+                                }
+                            }
+                        }
+
+                    }, i * 250);
+                });
+
+                setTimeout(() => {
+                    if (guessWord === target) {
+                        app.wordleState.status = "won";
+                        document.getElementById('wordle-feedback').innerHTML = "<span class='text-green-400 text-lg'>GAGNÉ ! 🎉</span>";
+                        app.toggleModal(true, "Bravo !", `Tu as trouvé le mot <b>${target}</b> !`, [
+                            { label: "Menu", class: "bg-slate-700 hover:bg-slate-600 px-6 py-2 rounded-lg text-white font-semibold transition", onClick: () => app.showScreen('menu-letters') },
+                            { label: "Rejouer", class: "bg-green-600 hover:bg-green-500 px-6 py-2 rounded-lg text-white font-bold transition shadow-lg shadow-green-900/40", onClick: () => app.startWordle() }
+                        ]);
+                    } else if (currentRow === 5) {
+                        app.wordleState.status = "lost";
+                        document.getElementById('wordle-feedback').innerText = `Perdu ! Le mot était ${target}`;
+                        app.toggleModal(true, "Perdu...", `Le mot était <b>${target}</b>.`, [
+                            { label: "Menu", class: "bg-slate-700 hover:bg-slate-600 px-6 py-2 rounded-lg text-white font-semibold transition", onClick: () => app.showScreen('menu-letters') },
+                            { label: "Rejouer", class: "bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded-lg text-white font-bold transition shadow-lg shadow-blue-900/40", onClick: () => app.startWordle() }
+                        ]);
+                    } else {
+                        app.wordleState.currentRow++;
+                        app.wordleState.currentCol = 0;
+                    }
+                }, 1500);
+            },
+
+            // --- LOGIQUE MEMORY ---
+            startMemory: (difficulty) => {
+                app.memoryState.difficulty = difficulty;
+                app.memoryState.moves = 0;
+                app.memoryState.matchedCount = 0;
+                app.memoryState.lockBoard = false;
+                app.memoryState.flippedCards = [];
+                document.getElementById('memory-moves').innerText = 0;
+
+                let pairCount = 6;
+                if (difficulty === 'medium') pairCount = 8;
+                if (difficulty === 'hard') pairCount = 12;
+                
+                app.memoryState.totalPairs = pairCount;
+
+                const gameIcons = memoryIcons.sort(() => 0.5 - Math.random()).slice(0, pairCount);
+                const cards = [...gameIcons, ...gameIcons].sort(() => 0.5 - Math.random());
+                
+                app.memoryState.cards = cards.map((icon, index) => ({
+                    id: index,
+                    icon: icon,
+                    isFlipped: false,
+                    isMatched: false
+                }));
+
+                app.renderMemoryGrid();
+                app.showScreen('game-memory');
+            },
+
+            renderMemoryGrid: () => {
+                const grid = document.getElementById('memory-grid');
+                grid.innerHTML = '';
+                
+                let cols = 'grid-cols-3 sm:grid-cols-4';
+                if (app.memoryState.difficulty === 'medium') cols = 'grid-cols-4 sm:grid-cols-4';
+                if (app.memoryState.difficulty === 'hard') cols = 'grid-cols-4 sm:grid-cols-6';
+                
+                grid.className = `grid ${cols} gap-2 sm:gap-4 mb-6 select-none p-2 w-full max-w-4xl mx-auto`;
+
+                app.memoryState.cards.forEach(card => {
+                    const cardElement = document.createElement('div');
+                    cardElement.className = "group relative h-20 sm:h-24 md:h-32 cursor-pointer perspective-1000";
+                    
+                    const inner = document.createElement('div');
+                    inner.className = `w-full h-full duration-500 preserve-3d transition-transform relative rounded-xl shadow-lg ${card.isFlipped || card.isMatched ? 'rotate-y-180' : ''}`;
+                    
+                    const back = document.createElement('div');
+                    back.className = "absolute w-full h-full backface-hidden bg-slate-700 rounded-xl flex items-center justify-center border-2 border-slate-600 group-hover:border-blue-400 transition";
+                    back.innerHTML = '<span class="text-2xl text-slate-500">?</span>';
+
+                    const front = document.createElement('div');
+                    front.className = `absolute w-full h-full backface-hidden rounded-xl flex items-center justify-center rotate-y-180 border-2 ${card.isMatched ? 'bg-green-900/50 border-green-500' : 'bg-slate-800 border-blue-500'}`;
+                    front.innerHTML = `<span class="text-3xl sm:text-4xl md:text-5xl">${card.icon}</span>`;
+
+                    inner.appendChild(back);
+                    inner.appendChild(front);
+                    cardElement.appendChild(inner);
+
+                    cardElement.onclick = () => app.handleMemoryClick(card);
+                    grid.appendChild(cardElement);
+                });
+            },
+
+            handleMemoryClick: (card) => {
+                if (app.memoryState.lockBoard) return;
+                if (card.isFlipped || card.isMatched) return;
+
+                card.isFlipped = true;
+                app.memoryState.flippedCards.push(card);
+                app.renderMemoryGrid();
+
+                if (app.memoryState.flippedCards.length === 2) {
+                    app.memoryState.moves++;
+                    document.getElementById('memory-moves').innerText = app.memoryState.moves;
+                    app.checkMemoryMatch();
+                }
+            },
+
+            checkMemoryMatch: () => {
+                app.memoryState.lockBoard = true;
+                const [card1, card2] = app.memoryState.flippedCards;
+
+                if (card1.icon === card2.icon) {
+                    card1.isMatched = true;
+                    card2.isMatched = true;
+                    app.memoryState.matchedCount++;
+                    app.memoryState.flippedCards = [];
+                    app.memoryState.lockBoard = false;
+                    app.renderMemoryGrid(); 
+
+                    if (app.memoryState.matchedCount === app.memoryState.totalPairs) {
+                        setTimeout(() => {
+                            app.toggleModal(true, "Victoire ! 🎉", `Tu as gagné en <b>${app.memoryState.moves}</b> coups !`, [
+                                { label: "Menu", class: "bg-slate-700 hover:bg-slate-600 px-6 py-2 rounded-lg text-white font-semibold transition", onClick: () => app.showScreen('menu-memory') },
+                                { label: "Rejouer", class: "bg-purple-600 hover:bg-purple-500 px-6 py-2 rounded-lg text-white font-bold transition shadow-lg shadow-purple-900/40", onClick: () => app.startMemory(app.memoryState.difficulty) }
+                            ]);
+                        }, 500);
+                    }
+                } else {
+                    setTimeout(() => {
+                        card1.isFlipped = false;
+                        card2.isFlipped = false;
+                        app.memoryState.flippedCards = [];
+                        app.memoryState.lockBoard = false;
+                        app.renderMemoryGrid();
+                    }, 1000);
+                }
+            },
+
+            // --- LOGIQUE RPS (SHIFUMI) ---
+            startRPS: () => {
+                app.rpsState.playerScore = 0;
+                app.rpsState.cpuScore = 0;
+                document.getElementById('rps-score-player').innerText = 0;
+                document.getElementById('rps-score-cpu').innerText = 0;
+                
+                // Reset UI
+                document.getElementById('rps-player-hand').innerText = "✊";
+                document.getElementById('rps-cpu-hand').innerText = "✊";
+                document.getElementById('rps-result').innerText = "Choisis ton arme !";
+                document.getElementById('rps-result').className = "h-12 text-xl font-bold text-white mb-8 flex items-center justify-center";
+                
+                app.showScreen('game-rps');
+            },
+
+            playRPS: (playerChoice) => {
+                const choices = ['rock', 'paper', 'scissors'];
+                const icons = { 'rock': '✊', 'paper': '✋', 'scissors': '✌️' };
+                
+                // Bloquer les boutons
+                const btns = document.querySelectorAll('#rps-controls button');
+                btns.forEach(b => b.disabled = true);
+                
+                // Animation
+                const playerHand = document.getElementById('rps-player-hand');
+                const cpuHand = document.getElementById('rps-cpu-hand');
+                const resultText = document.getElementById('rps-result');
+                
+                playerHand.classList.add('hand-bounce');
+                cpuHand.classList.add('hand-bounce');
+                resultText.innerText = "Pierre... Feuille... Ciseaux...";
+                resultText.className = "h-12 text-xl font-bold text-slate-300 mb-8 flex items-center justify-center";
+
+                setTimeout(() => {
+                    playerHand.classList.remove('hand-bounce');
+                    cpuHand.classList.remove('hand-bounce');
+                    
+                    const cpuChoice = choices[Math.floor(Math.random() * 3)];
+                    
+                    playerHand.innerText = icons[playerChoice];
+                    cpuHand.innerText = icons[cpuChoice];
+                    
+                    // Logique
+                    if (playerChoice === cpuChoice) {
+                        resultText.innerText = "Égalité ! 🤝";
+                        resultText.className = "h-12 text-2xl font-bold text-slate-400 mb-8 flex items-center justify-center";
+                    } else if (
+                        (playerChoice === 'rock' && cpuChoice === 'scissors') ||
+                        (playerChoice === 'paper' && cpuChoice === 'rock') ||
+                        (playerChoice === 'scissors' && cpuChoice === 'paper')
+                    ) {
+                        resultText.innerText = "Gagné ! 🎉";
+                        resultText.className = "h-12 text-3xl font-bold text-green-400 mb-8 flex items-center justify-center";
+                        app.rpsState.playerScore++;
+                        document.getElementById('rps-score-player').innerText = app.rpsState.playerScore;
+                    } else {
+                        resultText.innerText = "Perdu... 💩";
+                        resultText.className = "h-12 text-3xl font-bold text-red-400 mb-8 flex items-center justify-center";
+                        app.rpsState.cpuScore++;
+                        document.getElementById('rps-score-cpu').innerText = app.rpsState.cpuScore;
+                    }
+                    
+                    btns.forEach(b => b.disabled = false);
+                }, 1500);
+            },
+
+            // --- LOGIQUE MORPION (TICTACTOE) ---
+            startTicTacToe: () => {
+                app.tictactoeState.board = Array(9).fill(null);
+                app.tictactoeState.currentPlayer = 'X';
+                app.tictactoeState.status = 'playing';
+                app.tictactoeState.scores = { player: 0, cpu: 0 };
+                
+                document.getElementById('ttt-score-player').innerText = 0;
+                document.getElementById('ttt-score-cpu').innerText = 0;
+                document.getElementById('tictactoe-status').innerText = "À toi de jouer (X)";
+                document.getElementById('tictactoe-status').className = "h-10 text-xl font-bold text-white mb-4";
+                document.getElementById('ttt-restart-btn').classList.add('hidden');
+                
+                app.renderTicTacToeBoard();
+                app.showScreen('game-tictactoe');
+            },
+
+            renderTicTacToeBoard: () => {
+                const grid = document.getElementById('tictactoe-grid');
+                grid.innerHTML = '';
+                
+                app.tictactoeState.board.forEach((cell, index) => {
+                    const btn = document.createElement('div');
+                    btn.className = "w-24 h-24 bg-slate-700 rounded-xl flex items-center justify-center text-5xl font-bold cursor-pointer hover:bg-slate-600 transition shadow-inner";
+                    
+                    if(cell === 'X') {
+                        btn.innerHTML = '<span class="text-cyan-400 scale-in">❌</span>';
+                        btn.classList.add('cursor-default');
+                    } else if (cell === 'O') {
+                        btn.innerHTML = '<span class="text-red-400 scale-in">⭕</span>';
+                        btn.classList.add('cursor-default');
+                    }
+                    
+                    if (app.tictactoeState.status === 'playing' && !cell) {
+                        btn.onclick = () => app.handleTicTacToeClick(index);
+                    }
+                    
+                    grid.appendChild(btn);
+                });
+            },
+
+            handleTicTacToeClick: (index) => {
+                if (app.tictactoeState.status !== 'playing' || app.tictactoeState.board[index]) return;
+
+                // Coup du joueur
+                app.tictactoeState.board[index] = 'X';
+                app.renderTicTacToeBoard();
+                
+                if (app.checkTicTacToeWin('X')) {
+                    app.endTicTacToe('win');
+                } else if (!app.tictactoeState.board.includes(null)) {
+                    app.endTicTacToe('draw');
+                } else {
+                    app.tictactoeState.currentPlayer = 'O';
+                    document.getElementById('tictactoe-status').innerText = "L'ordi réfléchit...";
+                    setTimeout(app.cpuTicTacToeMove, 500);
+                }
+            },
+
+            cpuTicTacToeMove: () => {
+                if (app.tictactoeState.status !== 'playing') return;
+
+                // IA Simple : Cherche une case vide au hasard
+                const emptyIndices = app.tictactoeState.board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+                
+                if (emptyIndices.length > 0) {
+                    const move = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+                    app.tictactoeState.board[move] = 'O';
+                    app.renderTicTacToeBoard();
+
+                    if (app.checkTicTacToeWin('O')) {
+                        app.endTicTacToe('lose');
+                    } else if (!app.tictactoeState.board.includes(null)) {
+                        app.endTicTacToe('draw');
+                    } else {
+                        app.tictactoeState.currentPlayer = 'X';
+                        document.getElementById('tictactoe-status').innerText = "À toi de jouer (X)";
+                    }
+                }
+            },
+
+            checkTicTacToeWin: (player) => {
+                const wins = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8], // Lignes
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8], // Colonnes
+                    [0, 4, 8], [2, 4, 6]             // Diagonales
+                ];
+                return wins.some(combo => combo.every(i => app.tictactoeState.board[i] === player));
+            },
+
+            endTicTacToe: (result) => {
+                app.tictactoeState.status = 'finished';
+                const statusEl = document.getElementById('tictactoe-status');
+                const restartBtn = document.getElementById('ttt-restart-btn');
+                
+                if (result === 'win') {
+                    statusEl.innerText = "Tu as gagné ! 🎉";
+                    statusEl.className = "h-10 text-xl font-bold text-green-400 mb-4 scale-in";
+                    app.tictactoeState.scores.player++;
+                } else if (result === 'lose') {
+                    statusEl.innerText = "L'ordi a gagné... 🤖";
+                    statusEl.className = "h-10 text-xl font-bold text-red-400 mb-4 scale-in";
+                    app.tictactoeState.scores.cpu++;
+                } else {
+                    statusEl.innerText = "Match nul ! 🤝";
+                    statusEl.className = "h-10 text-xl font-bold text-slate-400 mb-4";
+                }
+                
+                document.getElementById('ttt-score-player').innerText = app.tictactoeState.scores.player;
+                document.getElementById('ttt-score-cpu').innerText = app.tictactoeState.scores.cpu;
+                
+                restartBtn.classList.remove('hidden');
+                restartBtn.onclick = () => {
+                    app.tictactoeState.board = Array(9).fill(null);
+                    app.tictactoeState.status = 'playing';
+                    app.tictactoeState.currentPlayer = 'X';
+                    statusEl.innerText = "À toi de jouer (X)";
+                    statusEl.className = "h-10 text-xl font-bold text-white mb-4";
+                    restartBtn.classList.add('hidden');
+                    app.renderTicTacToeBoard();
+                };
+            }
+        };
+
+        // Gestionnaire clavier physique
+        document.addEventListener('keydown', (e) => {
+            if (app.currentScreen === 'game-wordle') {
+                const key = e.key.toUpperCase();
+                if (/^[A-Z]$/.test(key) || key === 'ENTER' || key === 'BACKSPACE') {
+                    app.handleKey(key === 'ENTER' ? 'Enter' : key === 'BACKSPACE' ? 'Backspace' : key);
+                }
+            }
+        });
+
+        app.showScreen('home');
+    </script>
+</body>
+</html>
