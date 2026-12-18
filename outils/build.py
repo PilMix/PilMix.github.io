@@ -649,7 +649,7 @@ def page_realisation(r, prec, suiv):
         figs = "".join(
             f'<figure><a href="{rr}assets/img/{img}" class="zoom" aria-label="Agrandir l\'image : {plain(leg)}">'
             f'<img src="{rr}assets/img/{img}" alt="{plain(leg)}" loading="lazy"></a>'
-            f'<figcaption><span class="fig-num">Fig. {i}</span> {t(leg)}</figcaption></figure>'
+            f'<figcaption><span class="fig-num">Piste {i:02d}</span> {t(leg)}</figcaption></figure>'
             for i, (img, leg) in enumerate(r["preuves"], start=1))
         preuves = f'<div class="preuves preuves-{min(len(r["preuves"]), 3)}">{figs}</div>'
     if r.get("preuve_manquante"):
@@ -686,12 +686,12 @@ def page_realisation(r, prec, suiv):
   </header>
   <aside class="cartouche" aria-label="Fiche d'identité du projet">
     <dl>
-      <div><dt>Période</dt><dd>{t(r['periode'])}</dd></div>
-      <div><dt>Durée</dt><dd>{t(r['duree'])}</dd></div>
-      <div><dt>Équipe</dt><dd>{t(r['equipe'])}</dd></div>
-      <div><dt>Mon rôle</dt><dd>{t(r['role'])}</dd></div>
-      <div><dt>Outils</dt><dd><ul class="outils">{outils}</ul></dd></div>
-      <div><dt>Compétences</dt><dd class="comp-liste">{comp}</dd></div>
+      <div><dt>Sortie</dt><dd>{t(r['periode'])}</dd></div>
+      <div><dt>Minutage</dt><dd>{t(r['duree'])}</dd></div>
+      <div><dt>Line-up</dt><dd>{t(r['equipe'])}</dd></div>
+      <div><dt>Ma partie</dt><dd>{t(r['role'])}</dd></div>
+      <div><dt>Instruments</dt><dd><ul class="outils">{outils}</ul></dd></div>
+      <div><dt>Compétences jouées</dt><dd class="comp-liste">{comp}</dd></div>
     </dl>
   </aside>
   <div class="fiche-corps">

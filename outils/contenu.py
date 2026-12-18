@@ -108,6 +108,8 @@ REALISATIONS = [
             "<strong>Environnement de travail :</strong> installation de Docker sur le VPS fourni, déploiement d'un conteneur CTFd, création des comptes nominatifs et désactivation du compte root.",
             "<strong>Analyse des plateformes :</strong> comparaison de CTFd, rCTF, RootTheBox, kCTF et FBCTF (déploiement, isolation des épreuves, maintenance, communauté).",
             "<strong>Sécurité dès la conception :</strong> séparation entre la plateforme et les machines vulnérables, moindre privilège, limitation de trafic et centralisation des logs.",
+            "<strong>Livré au Sprint 4 :</strong> 42 défis couvrant 21 techniques dans 8 catégories, dont des défis spéciaux chronométrés, un webhook Discord, un onglet Statistiques et une page Récompenses.",
+            "<strong>Direction artistique :</strong> un univers sur mesure, « Jouets Barnabé & Cie », avec quatre animatroniques qui servent de fil rouge à la plateforme et aux défis.",
             "<strong>Interface joueur :</strong> code JavaScript généré avec l'IA, puis intégré et testé sur la plateforme : podium mis à jour en temps réel, animations, habillage aux couleurs du CTF.",
         ],
         "gestion": [
@@ -118,6 +120,9 @@ REALISATIONS = [
         "contribution": "Product Owner de l'équipe : contact avec le client pour recueillir les besoins, rédaction des user stories et tenue du backlog sur Trello, dans une démarche agile. Côté technique : mise en place du VPS, de Docker et du dépôt GitLab, analyse de l'existant, et interface utilisateur du site.",
         "preuves": [
             ("s301-accueil.webp", "La page d'accueil de la plateforme Break The Code, déployée sur le VPS."),
+            ("s301-sprint4-livre.webp", "Revue du Sprint 4 : ce que demandait le client et ce que l'équipe a livré (42 défis, 8 catégories, 4 animatroniques, un univers)."),
+            ("s301-sprint4-univers.webp", "Revue du Sprint 4 : l'univers « Jouets Barnabé & Cie » et ses quatre animatroniques, fil rouge de la direction artistique."),
+            ("s301-sprint4-defis.webp", "Revue du Sprint 4 : les défis spéciaux, chacun avec son chrono (C, SSH, base de données, vidéo, buffer overflow, WordPress)."),
             ("s301-story-mapping.webp", "Story mapping du Sprint 0 : les actions de l'administrateur, du joueur et du chef d'équipe, classées par thème."),
             ("s301-plateformes.webp", "Soutenance du Sprint 0 : synthèse de la comparaison des plateformes existantes."),
             ("s301-analyse.webp", "Extrait du dossier d'analyse de l'existant (formats Jeopardy et Attack-Defense)."),
