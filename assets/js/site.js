@@ -94,6 +94,7 @@
   /* Changer de page : le disque quitte la platine et le contenu s'efface, puis la page suivante
      arrive avec son propre disque. Seulement pour les pages qui ont un disque. */
   var sortie = false;
+  var jouerPochette = null;                          /* défini plus bas si la page a un mur */
   var feuille = document.querySelector(".feuille");
   var PAGES_DISQUE = /(^|\/)(index|parcours|realisations|ia|apprentissage|passions|contact)\.html$/;
   var quitter = function (href, garderDisque) {
@@ -117,6 +118,11 @@
     if (url.pathname === location.pathname) return;
     if (calme.matches) return;
     e.preventDefault();
+    /* Accueil : un lien du menu vers une page du mur joue la même animation que sa pochette */
+    var pochette = jouerPochette && Array.prototype.find.call(document.querySelectorAll(".mur-lien"), function (l) {
+      return new URL(l.href, location.href).pathname === url.pathname;
+    });
+    if (pochette) { jouerPochette(pochette); return; }
     quitter(url.href);
   });
   window.addEventListener("pageshow", function (ev) {
@@ -156,11 +162,7 @@
       deck.classList.add("joue");
     };
 
-    mur.addEventListener("click", function (e) {
-      var lien = e.target.closest(".mur-lien");
-      if (!lien || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (calme.matches || !deck) return;               // pas d'animation : on suit le lien tout de suite
-      e.preventDefault();
+    jouerPochette = function (lien) {
       sortie = true;
       var item = lien.closest(".mur-item");
       var disque = lien.querySelector(".mur-disque");
@@ -188,6 +190,14 @@
         setTimeout(function () { poserSurPlatine(item); volant.remove(); }, 700);  // 3. le bras se pose
       }, 380);
       setTimeout(function () { quitter(lien.href, true); }, 1900);
+    };
+    if (!deck) jouerPochette = null;
+    mur.addEventListener("click", function (e) {
+      var lien = e.target.closest(".mur-lien");
+      if (!lien || sortie || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (calme.matches || !deck) return;               // pas d'animation : on suit le lien tout de suite
+      e.preventDefault();
+      jouerPochette(lien);
     });
     window.addEventListener("pageshow", function (ev) {
       if (!ev.persisted) return;
