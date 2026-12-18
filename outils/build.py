@@ -814,7 +814,7 @@ def page_parcours():
     <p class="actions"><a class="bouton bouton-route" href="{ID['cv']}" download>{icone('pdf')} Télécharger le CV</a>
     <a class="bouton" href="{ID['cv']}" target="_blank" rel="noopener">Ouvrir dans le navigateur {icone('externe')}</a></p>
   </div>
-  <a href="{ID['cv']}" target="_blank" rel="noopener" class="cv-apercu"><img src="assets/img/cv-apercu.webp" alt="Aperçu de la première page du CV de Valentin Boubil" width="600" height="849" loading="lazy"></a>
+  <a href="{ID['cv']}" target="_blank" rel="noopener" class="cv-apercu"><img src="assets/img/cv-apercu.webp" alt="Aperçu de la première page du CV de Valentin Boubil" width="600" height="850" loading="lazy"></a>
 </section>
 """
     return page("parcours.html", f"Parcours & CV · {ID['nom']}",
