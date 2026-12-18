@@ -701,12 +701,15 @@ def page_realisation(r, prec, suiv):
   <aside class="cartouche" aria-label="Fiche d'identité du projet">
     <p class="dos-tete"><span>Face A</span><span>{cat_ref}</span></p>
     <dl>
-      <div><dt><span class="piste">A1</span>Sortie</dt><dd>{t(r['periode'])}</dd></div>
-      <div><dt><span class="piste">A2</span>Minutage</dt><dd>{t(r['duree'])}</dd></div>
-      <div><dt><span class="piste">A3</span>Line-up</dt><dd>{t(r['equipe'])}</dd></div>
-      <div><dt><span class="piste">A4</span>Ma partie</dt><dd>{t(r['role'])}</dd></div>
-      <div class="dos-face-b"><dt><span class="piste">B1</span>Instruments</dt><dd><ul class="outils">{outils}</ul></dd></div>
-      <div><dt><span class="piste">B2</span>Compétences jouées</dt><dd class="comp-liste">{comp}</dd></div>
+      <div><dt><span class="piste">A1</span>Période</dt><dd>{t(r['periode'])}</dd></div>
+      <div><dt><span class="piste">A2</span>Durée</dt><dd>{t(r['duree'])}</dd></div>
+      <div><dt><span class="piste">A3</span>Équipe</dt><dd>{t(r['equipe'])}</dd></div>
+      <div><dt><span class="piste">A4</span>Mon rôle</dt><dd>{t(r['role'])}</dd></div>
+    </dl>
+    <p class="dos-tete dos-tete-b"><span>Face B</span><span>{cat_ref}</span></p>
+    <dl>
+      <div><dt><span class="piste">B1</span>Outils</dt><dd><ul class="outils">{outils}</ul></dd></div>
+      <div><dt><span class="piste">B2</span>Compétences</dt><dd class="comp-liste">{comp}</dd></div>
     </dl>
     <p class="dos-pied">{code_barres(r['slug'])}<span>{cat_ref}<br>33⅓ tours · stéréo</span></p>
   </aside>

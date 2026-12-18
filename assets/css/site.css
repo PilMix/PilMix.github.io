@@ -597,11 +597,9 @@ mark.a-completer {
 .cartouche dd { padding-left: 2.1em; }
 .dos-tete, .dos-pied { margin: 0; padding: .7rem 1.15rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; font: 500 .74rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .dos-tete { border-bottom: 2px solid var(--encre); }
-.cartouche dl > div:has(+ .dos-face-b) { border-bottom: 0; }
-.cartouche .dos-face-b { position: relative; border-top: 1px dashed rgba(12, 12, 13, .45); padding-top: 1.35rem; }
-.cartouche .dos-face-b::before { content: "Face B"; position: absolute; top: -.62rem; left: 1.15rem; background: var(--blanc); padding: 0 .4rem; font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--encre-2); }
+.dos-tete-b { border-top: 1px solid rgba(12, 12, 13, .14); }
 .dos-pied { border-top: 2px solid var(--encre); align-items: flex-end; }
-.dos-pied span { text-align: right; font-size: .66rem; line-height: 1.5; color: var(--encre-2); }
+.dos-pied span { white-space: nowrap; text-align: right; font-size: .66rem; line-height: 1.5; color: var(--encre-2); }
 .code-barres { width: 7.5rem; height: 2rem; fill: var(--encre); flex: none; }
 .cartouche dd { margin: 0; font-size: .96rem; line-height: 1.45; font-weight: 550; }
 .cartouche mark.a-completer { background: rgba(242, 179, 61, .35); color: var(--encre); }
