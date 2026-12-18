@@ -597,7 +597,7 @@ def page_accueil():
 <section class="bloc presentation" aria-labelledby="titre-pres">
   <h2 id="titre-pres">En quelques mots</h2>
   <div class="presentation-texte">
-    <p>Valentin, 20 ans. Issu d'un bac STI2D option SIN, entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, toujours aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret. C'est cette envie de mêler technique et management qui a guidé le choix du parcours IAMSI.</p>
+    <p>Valentin, 20 ans. Issu d'un bac STI2D option SIN, entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, toujours aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret. Délégué de classe pendant 9 ans, du collège au BUT. C'est cette envie de mêler technique et management qui a guidé le choix du parcours IAMSI.</p>
     <p>Ponctuel, rigoureux et adaptable, avec une expérience de terrain : chaque été, la gestion du parc informatique des écoles d'une mairie, et la conception d'une interface de supervision du réseau de la ville. En dehors des cours : composition sur FL Studio, montage vidéo, 14 ans de handball et de longues parties de GeoGuessr.</p>
     <p class="liens-suite"><a class="lien-fleche" href="parcours.html">Parcours, compétences et projet {icone('fleche')}</a>
     <a class="lien-fleche" href="passions.html">Toutes les passions {icone('fleche')}</a></p>
@@ -803,6 +803,7 @@ def page_parcours():
     <div><h3>Systèmes et réseaux</h3><p>Linux Ubuntu, SSH, VLAN, Zabbix, Oracle Cloud</p></div>
     <div><h3>Création</h3><p>FL Studio, CapCut, Alight Motion, SolidWorks, SketchUp</p></div>
     <div><h3>Langues</h3><p>Anglais B2, espagnol (niveau scolaire)</p></div>
+    <div><h3>Représentation</h3><p>Délégué de classe pendant 9 ans : 4 ans au collège, en 1re et en terminale, et 3 ans en BUT. Porter la voix de la classe en conseil et faire le lien avec l'équipe pédagogique.</p></div>
   </div>
 </section>
 
