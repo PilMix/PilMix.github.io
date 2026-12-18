@@ -153,6 +153,25 @@
     });
     mur.addEventListener("mouseleave", function () { montrer(null); });
 
+    /* état de départ de la platine, pour le retrouver si on revient sur l'accueil (bouton Précédent) */
+    var titreDepart = deck && deck.querySelector(".deck-titre");
+    var sousDepart = deck && deck.querySelector(".deck-sous");
+    var depart = deck && {
+      couleurs: ["v1", "v2", "v3", "v4"].map(function (k) { return deck.style.getPropertyValue("--" + k); }),
+      titre: titreDepart ? titreDepart.textContent : "",
+      sous: sousDepart ? sousDepart.textContent : "",
+      joue: deck.classList.contains("joue") || (deck.dataset.joue === "oui" && !document.querySelector(".deck-lecture"))
+    };
+    var remettrePlatine = function () {
+      if (!deck) return;
+      ["v1", "v2", "v3", "v4"].forEach(function (k, i) {
+        if (depart.couleurs[i]) deck.style.setProperty("--" + k, depart.couleurs[i]); else deck.style.removeProperty("--" + k);
+      });
+      if (titreDepart) titreDepart.textContent = depart.titre;
+      if (sousDepart) sousDepart.textContent = depart.sous;
+      deck.classList.toggle("joue", depart.joue);
+    };
+
     var poserSurPlatine = function (item) {
       ["v1", "v2", "v3", "v4"].forEach(function (k) { deck.style.setProperty("--" + k, item.dataset[k]); });
       var titre = deck.querySelector(".deck-titre");
@@ -202,6 +221,8 @@
     window.addEventListener("pageshow", function (ev) {
       if (!ev.persisted) return;
       mur.querySelectorAll(".sort, .choisi").forEach(function (i) { i.classList.remove("sort", "choisi"); });
+      document.querySelectorAll(".disque-volant").forEach(function (v) { v.remove(); });
+      remettrePlatine();
     });
   }
 

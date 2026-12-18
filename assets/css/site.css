@@ -293,7 +293,7 @@ mark.a-completer {
 }
 .etagere-detail { font-weight: 500; font-size: .9rem; color: var(--texte-2); }
 .mur-item { position: relative; flex: 0 0 auto; width: 184px; }
-.mur-item:hover, .mur-item:focus-within, .mur-item.choisi { z-index: 10; }
+.mur-item:hover, .mur-item:focus-within, .mur-item.sort, .mur-item.choisi { z-index: 10; }
 .mur-lien { display: block; position: relative; color: inherit; text-decoration: none; outline: none; }
 .mur-pochette {
   position: relative; z-index: 2; display: block; aspect-ratio: 1; padding: .7rem; border-radius: 2px; overflow: hidden;
