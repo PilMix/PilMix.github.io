@@ -1085,7 +1085,7 @@ ACCUEIL_MUSIQUES = [
 PASSIONS = [
     {
         "cle": "jeux", "titre": "Jeux vidéo",
-        "texte": "Joueur avant d'être développeur, et c'est souvent par le jeu que les projets commencent : un serveur Minecraft Cobblemon hébergé dans le cloud, le jeu Roblox LAST-STOP, un <strong>prix de design à la Code Game Jam 2025</strong>, puis Click O'Clock en 2026. Côté joueur : Valorant (rang <strong>Ascendant 1</strong>), Rocket League, Fortnite, Roblox et Minecraft.",
+        "texte": "Joueur avant d'être développeur, et c'est souvent par le jeu que les projets commencent : un serveur Minecraft Cobblemon hébergé dans le cloud, le jeu Roblox LAST-STOP, un <strong>prix de design à la Code Game Jam 2025</strong>, puis Click O'Clock en 2026. Côté joueur : Valorant, Rocket League, Fortnite, Roblox et Minecraft.",
         "liens": [("Click O'Clock (itch.io)", "https://misheru504.itch.io/click-o-clock"),
                   ("Vivaldi's Disorder (itch.io)", "https://batpit-21.itch.io/vivaldis-disorder"),
                   ("GitHub", "https://github.com/PilMix")],
