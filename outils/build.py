@@ -1012,9 +1012,9 @@ def page_passions():
         liens_html = f'<p class="passion-liens">{"".join(liens)}</p>' if liens else ""
         if p["photos"]:
             photos = "".join(
-                f'<figure><a href="assets/img/{img}" class="zoom" aria-label="Agrandir l\'image : {plain(leg)}">'
+                f'<figure{" class=\""+opt[0]+"\"" if opt else ""}><a href="assets/img/{img}" class="zoom" aria-label="Agrandir l\'image : {plain(leg)}">'
                 f'<img src="assets/img/{img}" alt="{plain(leg)}" loading="lazy"></a><figcaption>{t(leg)}</figcaption></figure>'
-                for img, leg in p["photos"])
+                for img, leg, *opt in p["photos"])
         else:
             photos = "".join(f'<figure class="photo-vide"><span>[[Photo : {c}]]</span></figure>' for c in p["cadres"])
         pistes.append(f"""<li class="passion" id="{p['cle']}">

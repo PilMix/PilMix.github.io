@@ -207,8 +207,8 @@ try {
         "periode": "2026",
         "duree": "30 heures de compétition, du 22 au 24 janvier 2026",
         "equipe": "Équipe de 8, avec un chef d'équipe",
-        "role": "World building et recherche de modèles 3D",
-        "outils": ["Unity", "Blender", "FL Studio"],
+        "role": "World building, recherche de modèles 3D et trailer",
+        "outils": ["Unity", "Blender", "FL Studio", "CapCut"],
         "comp": ["C1", "C5", "C6"],
         "vedette": False,
         "en_cours": False,
@@ -223,7 +223,7 @@ try {
             "<strong>Équipe de huit :</strong> un chef d'équipe et des rôles répartis pour livrer avant la clôture.",
             "<strong>Contrainte de temps :</strong> un jeu court (quelques minutes par partie) mais complet et publié.",
         ],
-        "contribution": "Le world building : construire le monde dans lequel évolue le joueur, chercher les modèles 3D, les mettre à l'échelle et les placer, et modéliser quelques éléments sous Blender.",
+        "contribution": "Le world building : construire le monde dans lequel évolue le joueur, chercher les modèles 3D, les mettre à l'échelle et les placer, et modéliser quelques éléments sous Blender. Puis le trailer du jeu, monté de A à Z sur CapCut à partir des vidéos de jeu filmées par l'équipe et d'une musique composée par un coéquipier.",
         "preuves": [
             ("cgj26-jeu.webp", "Le joueur (le dé) devant l'entrée de la fête foraine."),
             ("cgj26-horloge.webp", "L'Horloge, maîtresse du temps, sur la couverture du jeu."),
@@ -1090,11 +1090,11 @@ PASSIONS = [
                   ("Vivaldi's Disorder (itch.io)", "https://batpit-21.itch.io/vivaldis-disorder"),
                   ("GitHub", "https://github.com/PilMix")],
         "projet": "serveur-cobblemon",
-        "photos": [("valorant-ascendant.webp", "Valorant : passage au rang Ascendant 1 en partie classée.")], "cadres": [],
+        "photos": [("cobblemon-jeu.webp", "Sur le serveur Cobblemon, au milieu de son équipe de Pokémon.")], "cadres": [],
     },
     {
         "cle": "montage", "titre": "Montage vidéo",
-        "texte": "Des edits montés de A à Z sur Alight Motion, Blurrr et CapCut : découpage sur le rythme, étalonnage, effets. La même envie a lancé Le Stagiaire SCP, un compte vidéo bilingue produit avec l'IA.",
+        "texte": "Des edits montés de A à Z sur Alight Motion, Blurrr et CapCut : découpage sur le rythme, étalonnage, effets. C'est aussi sur CapCut qu'a été monté le trailer de Click O'Clock, à partir des vidéos de jeu de l'équipe et d'une musique composée par un coéquipier. La même envie a lancé Le Stagiaire SCP, un compte vidéo bilingue produit avec l'IA.",
         "liens": [("TikTok @pilmix_edit", "https://www.tiktok.com/@pilmix_edit"), ("L'edit le plus vu", "https://www.tiktok.com/@pilmix_edit/video/7489387649598328066")], "projet": "montage-video",
         "photos": [("edit-tiktok.webp", "L'edit le plus vu du compte @pilmix_edit : plus de 438 000 vues.")], "cadres": [],
     },
@@ -1109,7 +1109,7 @@ PASSIONS = [
         "cle": "sport", "titre": "Sport",
         "texte": "Quatorze ans de handball, et du volley à l'université. Le sport collectif a forgé l'esprit d'équipe et la persévérance qui servent ensuite dans chaque projet de groupe. Ailier gauche au HBCG (Handball Club de Grabels) : un match, c'est prendre l'information et s'adapter sans arrêt, savoir où se placer et quoi faire, en une fraction de seconde.",
         "liens": [], "projet": None,
-        "photos": [("handball-match.webp", "En match avec le HBCG, maillot n° 28.")], "cadres": [],
+        "photos": [("handball-match.webp", "En match avec le HBCG.", "portrait")], "cadres": [],
     },
     {
         "cle": "mangas", "titre": "Manga",
@@ -1119,8 +1119,8 @@ PASSIONS = [
     },
     {
         "cle": "geo", "titre": "Géographie et GeoGuessr",
-        "texte": "Reconnaître un pays à un panneau, une borne kilométrique ou la couleur de la terre : GeoGuessr transforme la géographie en enquête, et l'analyse du moindre indice devient un réflexe. Niveau 49, 340 parties en mode classique, un score moyen de 13 788 points et un record à 24 983 sur 25 000.",
+        "texte": "Reconnaître un pays à un panneau, une borne kilométrique ou la couleur de la terre : GeoGuessr transforme la géographie en enquête, et l'analyse du moindre indice devient un réflexe. Pendant les grandes vacances de 2024, montée jusqu'au rang Master I, l'avant-dernier rang du jeu.",
         "liens": [], "projet": None,
-        "photos": [("geoguessr-profil.webp", "Le profil GeoGuessr : niveau 49, 340 parties classiques et un record à 24 983 points.")], "cadres": [],
+        "photos": [("geoguessr-profil.webp", "Le profil GeoGuessr.")], "cadres": [],
     },
 ]
