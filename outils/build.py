@@ -146,6 +146,7 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
 <link rel="preload" href="{r}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/css/site.css">
 <script src="{r}assets/js/site.js" defer></script>
+<script>try{{if(sessionStorage.getItem("platine")){{var h=document.documentElement;h.classList.add("platine-arrive","venue-platine");setTimeout(function(){{h.classList.remove("platine-arrive")}},1500)}}}}catch(e){{}}</script>
 </head>
 <body class="{classe}">
 <a class="evitement" href="#contenu">Aller au contenu</a>

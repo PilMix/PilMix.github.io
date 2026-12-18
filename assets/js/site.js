@@ -60,6 +60,28 @@
 
   /* Tourne-disque des pages (et de l'accueil) */
   var deck = document.querySelector(".deck");
+
+  /* Venue de l'accueil : la platine glisse de sa place sur l'accueil jusqu'à sa place ici,
+     avec le même disque déjà posé (pas de changement de disque). */
+  var arrivee = null;
+  try { arrivee = JSON.parse(sessionStorage.getItem("platine")); sessionStorage.removeItem("platine"); } catch (err) {}
+  var racine = document.documentElement;
+  var cadreIci = deck && deck.closest(".deck-cadre");
+  if (arrivee && cadreIci && cadreIci.offsetParent !== null && !calme.matches) {
+    var ici = cadreIci.getBoundingClientRect();
+    deck.classList.add("sans-arrivee");
+    cadreIci.style.transformOrigin = "0 0";
+    cadreIci.style.transform = "translate(" + (arrivee.l - ici.left) + "px," + (arrivee.t - ici.top) + "px) scale(" + (arrivee.w / ici.width) + ")";
+    racine.classList.remove("platine-arrive");
+    cadreIci.getBoundingClientRect();
+    requestAnimationFrame(function () {
+      cadreIci.style.transition = "transform .75s cubic-bezier(.16, 1, .3, 1)";
+      cadreIci.style.transform = "";
+      setTimeout(function () { cadreIci.style.transition = ""; cadreIci.style.transformOrigin = ""; }, 800);
+    });
+  }
+  racine.classList.remove("platine-arrive");
+
   if (deck && deck.offsetParent !== null) {
     /* avec une touche START/STOP, le disque ne tourne que pendant la musique */
     if (deck.dataset.joue === "oui" && !document.querySelector(".deck-lecture")) {
@@ -74,9 +96,15 @@
   var sortie = false;
   var feuille = document.querySelector(".feuille");
   var PAGES_DISQUE = /(^|\/)(index|parcours|realisations|ia|apprentissage|passions|contact)\.html$/;
-  var quitter = function (href) {
+  var quitter = function (href, garderDisque) {
     if (calme.matches) { window.location.href = href; return; }
-    if (deck && deck.offsetParent !== null) { deck.classList.remove("joue"); deck.classList.add("part"); }
+    if (deck && deck.offsetParent !== null) {
+      if (garderDisque) {                                // le disque reste posé : la platine voyagera avec lui
+        var r = deck.closest(".deck-cadre").getBoundingClientRect();
+        try { sessionStorage.setItem("platine", JSON.stringify({ l: r.left, t: r.top, w: r.width })); } catch (err) {}
+        if (feuille) feuille.classList.add("garde-platine");
+      } else { deck.classList.remove("joue"); deck.classList.add("part"); }
+    }
     if (feuille) feuille.classList.add("part");
     setTimeout(function () { window.location.href = href; }, 380);
   };
@@ -94,7 +122,7 @@
   window.addEventListener("pageshow", function (ev) {
     if (!ev.persisted) return;
     sortie = false;
-    if (feuille) feuille.classList.remove("part");
+    if (feuille) feuille.classList.remove("part", "garde-platine");
     if (deck) deck.classList.remove("part");
   });
 
@@ -159,7 +187,7 @@
         });
         setTimeout(function () { poserSurPlatine(item); volant.remove(); }, 700);  // 3. le bras se pose
       }, 380);
-      setTimeout(function () { quitter(lien.href); }, 1900);
+      setTimeout(function () { quitter(lien.href, true); }, 1900);
     });
     window.addEventListener("pageshow", function (ev) {
       if (!ev.persisted) return;

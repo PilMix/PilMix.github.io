@@ -397,8 +397,14 @@ mark.a-completer {
 @media (prefers-reduced-motion: no-preference) {
   .deck[data-joue] .deck-vinyle { animation: vinyle-arrive .8s var(--ease) both; }
   .deck.part .deck-vinyle { animation: vinyle-part .42s cubic-bezier(.5, 0, .75, 0) forwards; }
+  .deck.sans-arrivee .deck-vinyle { animation: none; }
+  .platine-arrive .tete-deck .deck-cadre { visibility: hidden; }
+  .venue-platine main { animation: none; }
+  .venue-platine main > :not(.page-tete), .venue-platine .page-tete > :not(.tete-deck) { animation: contenu-arrive .45s ease-out both; }
   main { animation: contenu-arrive .45s ease-out both; }
   .feuille.part main { opacity: 0; transition: opacity .35s ease-in; }
+  .feuille.part.garde-platine main { opacity: 1; }
+  .feuille.part.garde-platine main > :not(.accueil), .feuille.part.garde-platine .accueil > :not(.accueil-deck) { opacity: 0; transition: opacity .35s ease-in; }
 }
 @keyframes vinyle-arrive {
   from { opacity: 0; transform: translateX(-70px) rotate(-60deg); }
