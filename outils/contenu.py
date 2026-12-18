@@ -1085,7 +1085,7 @@ ACCUEIL_MUSIQUES = [
 PASSIONS = [
     {
         "cle": "jeux", "titre": "Jeux vidéo",
-        "texte": "Joueur avant d'être développeur, et c'est souvent par le jeu que les projets commencent : un serveur Minecraft Cobblemon hébergé dans le cloud, le jeu Roblox LAST-STOP, un prix de design à la Code Game Jam 2025, puis Click O'Clock en 2026. Côté joueur : Valorant (rang Ascendant 1), Rocket League, Fortnite, Roblox et Minecraft.",
+        "texte": "Joueur avant d'être développeur, et c'est souvent par le jeu que les projets commencent : un serveur Minecraft Cobblemon hébergé dans le cloud, le jeu Roblox LAST-STOP, un <strong>prix de design à la Code Game Jam 2025</strong>, puis Click O'Clock en 2026. Côté joueur : Valorant (rang <strong>Ascendant 1</strong>), Rocket League, Fortnite, Roblox et Minecraft.",
         "liens": [("Click O'Clock (itch.io)", "https://misheru504.itch.io/click-o-clock"),
                   ("Vivaldi's Disorder (itch.io)", "https://batpit-21.itch.io/vivaldis-disorder"),
                   ("GitHub", "https://github.com/PilMix")],
@@ -1094,32 +1094,32 @@ PASSIONS = [
     },
     {
         "cle": "montage", "titre": "Montage vidéo",
-        "texte": "Des edits montés de A à Z sur Alight Motion, Blurrr et CapCut : découpage sur le rythme, étalonnage, effets. C'est aussi sur CapCut qu'a été monté le trailer de Click O'Clock, à partir des vidéos de jeu de l'équipe et d'une musique composée par un coéquipier. La même envie a lancé Le Stagiaire SCP, un compte vidéo bilingue produit avec l'IA.",
+        "texte": "Des edits montés de A à Z sur Alight Motion, Blurrr et CapCut : découpage sur le rythme, étalonnage, effets. C'est aussi sur CapCut qu'a été monté le <strong>trailer de Click O'Clock</strong>, à partir des vidéos de jeu de l'équipe et d'une musique composée par un coéquipier. La même envie a lancé Le Stagiaire SCP, un compte vidéo bilingue produit avec l'IA.",
         "liens": [("TikTok @pilmix_edit", "https://www.tiktok.com/@pilmix_edit"), ("L'edit le plus vu", "https://www.tiktok.com/@pilmix_edit/video/7489387649598328066")], "projet": "montage-video",
         "photos": [("edit-tiktok.webp", "L'edit le plus vu du compte @pilmix_edit : plus de 438 000 vues.")], "cadres": [],
     },
     {
         "cle": "musique", "titre": "Musique",
-        "texte": "Composition sur FL Studio depuis plusieurs années : arrangement, mixage, synthétiseurs virtuels, jusqu'à la musique du trailer de la SAÉ 2.05. Côté écoute, du rap et du R&B en boucle : les albums préférés ont donné leurs couleurs aux vinyles de ce site.",
+        "texte": "<strong>Composition sur FL Studio</strong> depuis plusieurs années : arrangement, mixage, synthétiseurs virtuels, jusqu'à la musique du trailer de la SAÉ 2.05. Côté écoute, du rap et du R&B en boucle : les albums préférés ont donné leurs couleurs aux vinyles de ce site.",
         "liens": [("SoundCloud", "soundcloud")],
         "projet": "composition-musicale",
         "photos": [("fl-studio.webp", "Un projet en cours dans FL Studio.")], "cadres": [],
     },
     {
         "cle": "sport", "titre": "Sport",
-        "texte": "Quatorze ans de handball, et du volley à l'université. Le sport collectif a forgé l'esprit d'équipe et la persévérance qui servent ensuite dans chaque projet de groupe. Ailier gauche au HBCG (Handball Club de Grabels) : un match, c'est prendre l'information et s'adapter sans arrêt, savoir où se placer et quoi faire, en une fraction de seconde.",
+        "texte": "<strong>Quatorze ans de handball</strong>, et du volley à l'université. Le sport collectif a forgé l'esprit d'équipe et la persévérance qui servent ensuite dans chaque projet de groupe. <strong>Ailier gauche</strong> au HBCG (Handball Club de Grabels) : un match, c'est prendre l'information et s'adapter sans arrêt, savoir où se placer et quoi faire, en une fraction de seconde.",
         "liens": [], "projet": None,
         "photos": [("handball-match.webp", "En match avec le HBCG.", "portrait")], "cadres": [],
     },
     {
         "cle": "mangas", "titre": "Manga",
-        "texte": "Un univers qui se retrouve jusque dans les cours : le projet PHP de 2e année est une boutique de mangas en ligne. Les séries préférées : <em>Dragon Ball</em> pour la nostalgie, ses valeurs et l'évolution des personnages, <em>Naruto</em> pour sa philosophie, <em>Hunter x Hunter</em>, et <em>Vinland Saga</em> pour ses questions de morale. La collection compte aujourd'hui 291 tomes, répartis sur 38 séries et éditions.",
+        "texte": "Un univers qui se retrouve jusque dans les cours : le projet PHP de 2e année est une boutique de mangas en ligne. Les séries préférées : <em>Dragon Ball</em> pour la nostalgie, ses valeurs et l'évolution des personnages, <em>Naruto</em> pour sa philosophie, <em>Hunter x Hunter</em>, et <em>Vinland Saga</em> pour ses questions de morale. La collection compte aujourd'hui <strong>291 tomes</strong>, répartis sur <strong>38 séries et éditions</strong>.",
         "liens": [], "projet": "boutique-manga-php",
         "photos": [("manga-collection.webp", "La collection suivie dans une application : 291 tomes et 38 éditions.")], "cadres": [],
     },
     {
         "cle": "geo", "titre": "Géographie et GeoGuessr",
-        "texte": "Reconnaître un pays à un panneau, une borne kilométrique ou la couleur de la terre : GeoGuessr transforme la géographie en enquête, et l'analyse du moindre indice devient un réflexe. Pendant les grandes vacances de 2024, montée jusqu'au rang Master I, l'avant-dernier rang du jeu.",
+        "texte": "Reconnaître un pays à un panneau, une borne kilométrique ou la couleur de la terre : GeoGuessr transforme la géographie en enquête, et l'analyse du moindre indice devient un réflexe. Pendant les grandes vacances de 2024, montée jusqu'au rang <strong>Master I</strong>, l'avant-dernier rang du jeu.",
         "liens": [], "projet": None,
         "photos": [("geoguessr-profil.webp", "Le profil GeoGuessr.")], "cadres": [],
     },
