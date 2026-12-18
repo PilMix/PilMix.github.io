@@ -194,7 +194,7 @@ try {
         ],
         "retiens_tech": "Une transaction bien écrite protège la cohérence des données mieux que dix vérifications dans l'interface.",
         "retiens_humain": "Écrire noir sur blanc qui fait quoi évite les tensions au moment du rendu.",
-        "liens": [("Code sur GitHub", "https://github.com/PilMix/boutique-manga-php"), ("Voir le site déployé (serveur de l'IUT)", "https://webinfo.iutmontp.univ-montp2.fr/~chaaa/projetphp/web/controleurFrontal.php")],
+        "liens": [("Code sur GitHub", "https://github.com/PilMix/boutique-manga-php"), ("Voir la démo en ligne", "https://pilmix.github.io/boutique-manga-php/")],
     },
     # ------------------------------------------------------------------ BUT 1
     {
