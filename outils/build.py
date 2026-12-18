@@ -636,11 +636,25 @@ def page_accueil():
                 corps, actif="index.html", classe="p-accueil")
 
 
+def code_barres(graine):
+    """Code-barres décoratif, toujours le même pour un projet donné."""
+    import hashlib
+    octets = hashlib.sha1(graine.encode()).digest() * 2
+    x, barres = 0, []
+    for i, o in enumerate(octets[:28]):
+        large = 1 + o % 3
+        if i % 2 == 0:
+            barres.append(f'<rect x="{x}" width="{large}" height="30"/>')
+        x += large
+    return f'<svg class="code-barres" viewBox="0 0 {x} 30" preserveAspectRatio="none" aria-hidden="true">{"".join(barres)}</svg>'
+
+
 def page_realisation(r, prec, suiv):
     rr = "../"
     cat_lib = C.CATEGORIES[r["cat"]][0]
     outils = "".join(f"<li>{t(o)}</li>" for o in r["outils"])
     comp = "".join(puce_comp(c) for c in sorted(r["comp"]))
+    cat_ref = f"VB-{C.REALISATIONS.index(r) + 1:02d}"
     tech = "".join(f"<li>{t(x)}</li>" for x in r["technique"])
     gest = "".join(f"<li>{t(x)}</li>" for x in r["gestion"])
     ac = "".join(f"<li>{t(x)}</li>" for x in sorted(r["ac"]))
@@ -685,14 +699,16 @@ def page_realisation(r, prec, suiv):
     {liens}
   </header>
   <aside class="cartouche" aria-label="Fiche d'identité du projet">
+    <p class="dos-tete"><span>Face A</span><span>{cat_ref}</span></p>
     <dl>
-      <div><dt>Sortie</dt><dd>{t(r['periode'])}</dd></div>
-      <div><dt>Minutage</dt><dd>{t(r['duree'])}</dd></div>
-      <div><dt>Line-up</dt><dd>{t(r['equipe'])}</dd></div>
-      <div><dt>Ma partie</dt><dd>{t(r['role'])}</dd></div>
-      <div><dt>Instruments</dt><dd><ul class="outils">{outils}</ul></dd></div>
-      <div><dt>Compétences jouées</dt><dd class="comp-liste">{comp}</dd></div>
+      <div><dt><span class="piste">A1</span>Sortie</dt><dd>{t(r['periode'])}</dd></div>
+      <div><dt><span class="piste">A2</span>Minutage</dt><dd>{t(r['duree'])}</dd></div>
+      <div><dt><span class="piste">A3</span>Line-up</dt><dd>{t(r['equipe'])}</dd></div>
+      <div><dt><span class="piste">A4</span>Ma partie</dt><dd>{t(r['role'])}</dd></div>
+      <div class="dos-face-b"><dt><span class="piste">B1</span>Instruments</dt><dd><ul class="outils">{outils}</ul></dd></div>
+      <div><dt><span class="piste">B2</span>Compétences jouées</dt><dd class="comp-liste">{comp}</dd></div>
     </dl>
+    <p class="dos-pied">{code_barres(r['slug'])}<span>{cat_ref}<br>33⅓ tours · stéréo</span></p>
   </aside>
   <div class="fiche-corps">
     <section aria-labelledby="h-contexte"><h2 id="h-contexte">Contexte</h2><p>{t(r['contexte'])}</p></section>
