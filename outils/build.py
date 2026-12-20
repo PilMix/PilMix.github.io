@@ -98,6 +98,23 @@ ICONES = {
 }
 
 
+_BALISES = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<pre\b.*?</pre>|<code\b.*?</code>|<[^>]+>)", re.S)
+
+
+def typographie(doc):
+    """Espaces insécables à la française dans le texte (jamais dans les balises, le code ou les scripts) :
+    fine avant ? ! ; et dans les guillemets, insécable avant les deux-points."""
+    morceaux = _BALISES.split(doc)
+    for i, m in enumerate(morceaux):
+        if not m or m.startswith("<"):
+            continue
+        m = re.sub(r"[ \u00a0]([?!;])", "\u202f\\1", m)
+        m = re.sub(r" :(?=[\s<]|$)", "\u00a0:", m)
+        m = m.replace("« ", "«\u202f").replace(" »", "\u202f»")
+        morceaux[i] = m
+    return "".join(morceaux)
+
+
 def icone(nom, taille=18):
     return (f'<svg class="ico" width="{taille}" height="{taille}" viewBox="0 0 24 24" aria-hidden="true" '
             f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICONES[nom]}</svg>')
@@ -109,27 +126,26 @@ def puce_comp(code):
 
 
 # --------------------------------------------------------------------------- gabarit
-def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="", deck=None):
+def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="", deck=None, etiquette=None):
+    """Une page complète. La platine (div.lecteur) est hors du contenu : avec JavaScript, le site change
+    seulement <main> d'une page à l'autre et la platine reste en place, musique comprise."""
     r = racine
     liens = []
     for href, lib in NAV:
         courant = ' aria-current="page"' if href == actif else ""
         liens.append(f'<li><a href="{r}{href}"{courant}>{lib}</a></li>')
     nav = "".join(liens)
-    cle = deck or PAGE_CLE.get(actif)
-    marque = mini_disque(etiquette=PALETTES[cle]["v1"] if cle else "#e3262b")
+    cle = deck or PAGE_CLE.get(actif) or "accueil"
+    marque = mini_disque(etiquette=PALETTES[cle]["v1"] if cle != "accueil" else "#e3262b")
     entete_page = '<header class="page-tete">'
-    if cle and entete_page in corps:
+    if entete_page in corps:
         debut = corps.index(entete_page)
-        fin = corps.index("</header>", debut)
-        platine_html = platine()[0] if cle == "parcours" else tourne_disque(cle)
-        if cle in MUSIQUES:  # le lecteur se place juste après le texte d'introduction
-            intro = corps.index("</p>", debut) + 4
-            corps = corps[:intro] + "\n  " + ecoute(cle) + corps[intro:]
-            fin = corps.index("</header>", debut)
-        corps = (corps[:debut] + '<header class="page-tete avec-deck">' + corps[debut + len(entete_page):fin]
-                 + f'<div class="tete-deck{" platine" if cle == "parcours" else ""}"><div class="deck-cadre">{platine_html}'
-                 + (bouton_platine("parcours" if cle == "parcours" else "deck") if cle in MUSIQUES else "") + '</div></div>' + corps[fin:])
+        # le bouton Écouter puis la place de la platine se mettent juste après le texte d'introduction
+        # (sur grand écran la platine part dans la colonne de droite, sur téléphone elle reste sous l'intro)
+        intro = corps.index("</p>", debut) + 4
+        ajout = ("\n  " + ecoute(cle) if cle in MUSIQUES else "") + PLACE_PLATINE
+        corps = corps[:intro] + ajout + corps[intro:]
+        corps = corps[:debut] + '<header class="page-tete avec-deck">' + corps[debut + len(entete_page):]
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -147,8 +163,8 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
 <link rel="icon" href="{r}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{r}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 <script src="{r}assets/js/site.js" defer></script>
-<script>try{{if(sessionStorage.getItem("platine")&&!("PageRevealEvent" in window)){{var h=document.documentElement;h.classList.add("platine-arrive","venue-platine");setTimeout(function(){{h.classList.remove("platine-arrive")}},1500)}}}}catch(e){{}}</script>
 </head>
 <body class="{classe}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -165,7 +181,7 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
   </details>
   <nav class="nav-large" aria-label="Navigation principale"><ul>{nav}</ul></nav>
 </header>
-<main id="contenu">
+<main id="contenu" {attrs_disque(cle, etiquette)}>
 {t(corps)}
 </main>
 <footer class="pied">
@@ -178,124 +194,88 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
   <p class="pied-mention">Pressage test · décembre 2026 · {ID['iut']}</p>
 </footer>
 </div>
+{lecteur(cle, etiquette)}
 </body>
 </html>
 """
 
 
-# --------------------------------------------------------------------------- platine d'accueil
-# Le disque du parcours : une piste (un sillon) par étape, de l'extérieur vers le centre,
-# comme sur un vrai vinyle. Le bras de lecture est posé sur l'année en cours.
-CX, CY, R_DISQUE = 340, 340, 320          # centre et rayon du disque (viewBox 760 x 680)
-PIVOT, BRAS = (700, 70), 345               # pivot du bras et longueur du bras (pointe en (-14, BRAS-1))
-R_ETIQUETTE = 96
+# L'emplacement réservé à la platine dans l'en-tête des pages : la platine (hors du contenu) vient s'y poser.
+PLACE_PLATINE = '<div class="place-platine" aria-hidden="true"></div>'
 
+
+def lecteur(cle, etiquette=None):
+    """La platine du site, la même sur toutes les pages, et le panneau vidéo qui apparaît pendant la musique."""
+    # le petit script place la platine sur son emplacement avant le premier affichage (pas de saut)
+    return f"""<aside class="lecteur" aria-label="Platine et musique">
+  <div class="lecteur-platine"><div class="deck-cadre">{tourne_disque(cle, titre=etiquette)}{bouton_platine()}</div></div>
+  <div class="lecteur-video" hidden>
+    <div class="lecteur-ecran"></div>
+    <div class="lecteur-bas"><p class="lecteur-titre"></p>
+    <button type="button" class="lecteur-arret">{icone("pause", 14)}<span>Arrêter</span></button></div>
+  </div>
+</aside>
+<script>(function(){{var L=document.querySelector(".lecteur"),e=document.querySelector(".entete");if(matchMedia("(min-width: 1100px)").matches){{L.style.setProperty("--haut",e.offsetHeight+"px");L.classList.add("rail","place");return}}var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")}})()</script>"""
+
+
+def attrs_disque(cle, etiquette=None):
+    """Ce que la platine doit savoir de la page : le disque (couleurs, étiquette, bras) et sa musique."""
+    p = PALETTES[cle]
+    a = dict(cle=cle, titre=p["titre"], etiquette=(etiquette or p["titre"]).upper(),
+             sous="Valentin Boubil" if cle == "accueil" else "Face A · 33⅓",
+             v1=p["v1"], v2=p["v2"], v3=p["v3"], v4=p["v4"],
+             bras=BRAS_ICI if cle == "parcours" else angle_deck(118))
+    if cle in MUSIQUES:
+        yt, morceau, artiste, chaine = MUSIQUES[cle]
+        a.update(yt=yt, morceau=morceau, artiste=artiste, chaine=chaine)
+    return " ".join(f'data-{k}="{html.escape(str(v))}"' for k, v in a.items())
+
+
+# --------------------------------------------------------------------------- le disque du parcours
+# Sur la page Parcours, le disque de la platine est pressé en pistes : une bande de sillons par étape,
+# de l'extérieur (bac STI2D) vers le centre (après le BUT), comme sur un vrai vinyle.
 PISTES = [
-    # (code, titre, années, note, rayon extérieur, rayon intérieur, état)
-    ("A1", "Bac STI2D", "2022–2024", "Lycée Jean Mermoz, Montpellier", 312, 276, "passe"),
-    ("A2", "BUT 1", "2024–2025", "IUT de Montpellier-Sète", 270, 238, "passe"),
-    ("A3", "BUT 1, redoublement", "2025–2026", "Une deuxième 1re année", 232, 200, "passe"),
-    ("A4", "BUT 2 · IAMSI", "2026–2027", "En lecture", 194, 162, "ici"),
-    ("A5", "BUT 3", "2027–2028", "En alternance, à trouver", 156, 130, "avenir"),
-    ("A6", "Après le BUT", "", "Intégration et pilotage de SI", 124, 104, "avenir"),
+    # (code, titre, années, note, rayon extérieur, rayon intérieur, état), rayons sur le disque de la platine (R 170)
+    ("A1", "Bac STI2D", "2022–2024", "Lycée Jean Mermoz, Montpellier", 166, 148, "passe"),
+    ("A2", "BUT 1", "2024–2025", "IUT de Montpellier-Sète", 145, 129, "passe"),
+    ("A3", "BUT 1, redoublement", "2025–2026", "Une deuxième 1re année", 126, 110, "passe"),
+    ("A4", "BUT 2 · IAMSI", "2026–2027", "En lecture", 107, 91, "ici"),
+    ("A5", "BUT 3", "2027–2028", "En alternance, à trouver", 88, 75, "avenir"),
+    ("A6", "Après le BUT", "", "Intégration et pilotage de SI", 72, 61, "avenir"),
 ]
 
 
-def angle_bras(r):
-    """Rotation (en degrés) du bras, dessiné vers le bas au repos, pour que sa pointe tombe sur le rayon r."""
-    px, py = PIVOT
-    d = math.hypot(px - CX, py - CY)
-    L = math.hypot(14, BRAS - 1)
-    # intersection du cercle (centre, r) et du cercle (pivot, BRAS)
-    a = (L ** 2 - r ** 2 + d ** 2) / (2 * d)
-    h = math.sqrt(max(L ** 2 - a ** 2, 0))
-    ux, uy = (CX - px) / d, (CY - py) / d
-    mx, my = px + a * ux, py + a * uy
-    meilleurs = []
-    for s in (1, -1):
-        sx, sy = mx + s * h * -uy, my + s * h * ux
-        rot = math.degrees(math.atan2(sy - py, sx - px)) - math.degrees(math.atan2(BRAS - 1, -14))
-        meilleurs.append(rot)
-    return round(min(r for r in meilleurs if r > 0), 2)
+def pistes_disque():
+    """Les bandes du disque du parcours, dessinées dans la platine (visibles seulement sur la page Parcours)."""
+    bandes = []
+    for code, _, _, _, r_ext, r_int, etat in PISTES:
+        sillons = "".join(f'<circle cx="{DX}" cy="{DY}" r="{r / 10}"/>' for r in range(r_int * 10 + 12, r_ext * 10 - 5, 24))
+        bandes.append(f'<g class="bande bande-{etat}" data-piste="{code}">'
+                      f'<circle cx="{DX}" cy="{DY}" r="{(r_ext + r_int) / 2}" class="bande-fond" stroke-width="{r_ext - r_int}"/>'
+                      f'<g class="bande-sillons">{sillons}</g></g>')
+    return f'<g class="deck-pistes">{"".join(bandes)}</g>'
 
 
-def platine():
-    bandes, blancs = [], []
+def tracklist():
+    """La tracklist A1 à A6 de la page Parcours : survoler une piste y pose le bras de la platine."""
+    lignes = []
     for code, titre, annees, note, r_ext, r_int, etat in PISTES:
-        sillons = "".join(f'<circle cx="{CX}" cy="{CY}" r="{r}"/>' for r in range(r_int + 2, r_ext - 1, 3))
-        rmoy = (r_ext + r_int) / 2
-        bandes.append(
-            f'<g class="bande bande-{etat}" data-piste="{code}">'
-            f'<circle cx="{CX}" cy="{CY}" r="{rmoy}" class="bande-fond" fill="none" stroke-width="{r_ext - r_int}"/>'
-            f'<g class="sillons">{sillons}</g></g>')
-    # blancs entre les pistes (anneaux lisses)
-    for (_, _, _, _, _, r_int, _), (_, _, _, _, r_ext2, _, _) in zip(PISTES, PISTES[1:]):
-        blancs.append(f'<circle cx="{CX}" cy="{CY}" r="{(r_int + r_ext2) / 2}" fill="none" stroke-width="{r_int - r_ext2}" class="d-blanc-anneau"/>')
-    r_ici = [(p[4] + p[5]) / 2 for p in PISTES if p[6] == "ici"][0]
-    a_ici = angle_bras(r_ici)
-    px, py = PIVOT
-    reflets = (f'<path d="M{CX} {CY} L{CX + 330 * math.cos(math.radians(-62))} {CY + 330 * math.sin(math.radians(-62))} '
-               f'A330 330 0 0 1 {CX + 330 * math.cos(math.radians(-38))} {CY + 330 * math.sin(math.radians(-38))} Z" class="reflet"/>'
-               f'<path d="M{CX} {CY} L{CX + 330 * math.cos(math.radians(118))} {CY + 330 * math.sin(math.radians(118))} '
-               f'A330 330 0 0 1 {CX + 330 * math.cos(math.radians(142))} {CY + 330 * math.sin(math.radians(142))} Z" class="reflet"/>')
-    svg = f"""<svg class="disque" viewBox="0 0 820 760" role="img" aria-labelledby="disque-titre disque-desc">
-<title id="disque-titre">Le disque de mon parcours</title>
-<desc id="disque-desc">Un vinyle dont chaque sillon est une étape : bac STI2D, BUT 1, BUT 1 redoublé, BUT 2 parcours IAMSI, BUT 3, après le BUT. Le bras de lecture est posé sur le BUT 2, l'année en cours.</desc>
-<defs>
-  <linearGradient id="reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-</defs>
-<g transform="translate(30 30)">
-<rect x="-29" y="-29" width="818" height="758" rx="22" class="deck-socle"/>
-<circle cx="{CX}" cy="{CY}" r="{R_DISQUE + 12}" class="deck-plateau"/>
-<circle cx="0" cy="695" r="7" class="deck-led"/>
-<rect x="15" y="667" width="156" height="56" rx="6" class="deck-bouton"/>
-<g class="vinyle">
-  <circle cx="{CX}" cy="{CY}" r="{R_DISQUE}" class="d-corps"/>
-  <g class="pistes">{''.join(bandes)}</g>
-  <g class="blancs">{''.join(blancs)}</g>
-  <circle cx="{CX}" cy="{CY}" r="{R_DISQUE - 1}" class="d-bord"/>
-  {reflets}
-  <g class="rond" transform="rotate(0 {CX} {CY})">
-    <circle cx="{CX}" cy="{CY}" r="{R_ETIQUETTE}" class="etiquette"/>
-    <circle cx="{CX}" cy="{CY}" r="{R_ETIQUETTE - 9}" class="etiquette-anneau"/>
-    <text x="{CX}" y="{CY - 50}" class="e-tampon">PRESSAGE TEST</text>
-    <text x="{CX}" y="{CY - 15}" class="e-nom">VALENTIN</text>
-    <text x="{CX}" y="{CY + 31}" class="e-nom">BOUBIL</text>
-    <text x="{CX}" y="{CY + 50}" class="e-sous">BUT Informatique · IAMSI</text>
-    <text x="{CX - 58}" y="{CY + 5}" class="e-vitesse">33⅓</text>
-    <text x="{CX + 58}" y="{CY + 5}" class="e-vitesse">FACE A</text>
-  </g>
-  <circle cx="{CX}" cy="{CY}" r="5.5" class="axe"/>
-</g>
-<g class="bras" style="--bras:{a_ici}deg">
-  <circle cx="{px}" cy="{py}" r="34" class="bras-socle"/>
-  <rect x="{px - 13}" y="{py - 62}" width="26" height="30" rx="4" class="bras-contrepoids"/>
-  <path d="M{px} {py - 34} L{px} {py + BRAS - 40} L{px - 9} {py + BRAS - 18}" class="bras-tige"/>
-  <rect x="{px - 25}" y="{py + BRAS - 26}" width="26" height="34" rx="3" transform="rotate(22 {px - 12} {py + BRAS - 9})" class="bras-tete"/>
-  <circle cx="{px - 14}" cy="{py + BRAS - 1}" r="3.2" class="bras-pointe"/>
-  <circle cx="{px}" cy="{py}" r="11" class="bras-pivot"/>
-</g>
-</g>
-</svg>"""
-    pistes_html = []
-    for code, titre, annees, note, r_ext, r_int, etat in PISTES:
-        angle = angle_bras((r_ext + r_int) / 2)
         statut = ' <span class="statut">En lecture</span>' if etat == "ici" else ""
         note_txt = "" if etat == "ici" else f'<span class="piste-note">{note}</span>'
         cls = f"piste-{etat}" + (" actif" if etat == "ici" else "")
-        pistes_html.append(
-            f'<li class="{cls}" data-piste="{code}" data-angle="{angle}">'
+        lignes.append(
+            f'<li class="{cls}" data-piste="{code}" data-angle="{angle_deck((r_ext + r_int) / 2)}">'
             f'<a href="parcours.html#h-frise"><span class="piste-code">{code}</span>'
             f'<span class="piste-titre">{titre}{statut}</span>'
             f'<span class="piste-annees">{annees or "Ensuite"}</span>{note_txt}</a></li>')
-    return svg, "".join(pistes_html), a_ici
+    return "".join(lignes)
 
 
 # --------------------------------------------------------------------------- disques par page
 # Une couleur de vinyle par page, reprise des pochettes préférées de Valentin (couleurs seulement).
 # v1 : cire du disque, v2 : étiquette, v3 : texte de l'étiquette, v4 : sillons.
 PALETTES = {
-    "accueil":       dict(v1="#0a0a0b", v2="#f3f2ee", v3="#b81419", v4="#262324", titre="Pressage test"),
+    "accueil":       dict(v1="#161617", v2="#d6d6d2", v3="#0c0c0d", v4="rgba(255,255,255,.07)", titre="Accueil"),  # A Great Chaos
     "parcours":      dict(v1="#6b2fa0", v2="#f06aa6", v3="#1a0b24", v4="rgba(0,0,0,.3)", titre="Parcours & CV"),   # Graduation
     "realisations":  dict(v1="#f2b33d", v2="#2f5fb3", v3="#ffffff", v4="rgba(0,0,0,.2)", titre="Réalisations"),   # Astroworld
     "ia":            dict(v1="#7d1a1d", v2="#c9c3bd", v3="#0c0c0d", v4="rgba(0,0,0,.35)", titre="IA & projets"),  # Hurry Up Tomorrow
@@ -310,21 +290,19 @@ PAGE_CLE = {"parcours.html": "parcours", "realisations.html": "realisations", "i
 
 # instrumentales jouées par la platine de chaque page (vidéos YouTube intégrées, chargées seulement au clic)
 MUSIQUES = {
+    "accueil":       ("bE0wkorzLgY", "i need u", "Ken Carson", "redpath"),
     "parcours":      ("-FJoTupdY58", "I Wonder", "Kanye West", "Ace"),
     "realisations":  ("BLl8FzWa0ag", "ASTROTHUNDER", "Travis Scott", "untit!ed beats"),
     "ia":            ("LiXIoqGXfh8", "Timeless", "The Weeknd", "The Weeknd - Topic"),
-    "apprentissage": ("nJqzuNettjY", "Is There Someone Else?", "The Weeknd", "Rockstar Beats"),
+    "apprentissage": ("BOtuzmEei7w", "Take My Breath", "The Weeknd", "TheWeekndVEVO"),
     "passions":      ("ISXMByV8q8k", "x2", "Lil Uzi Vert", "und3rwrld4"),
     "contact":       ("rDOPUUTplRI", "ILoveUIHateU", "Playboi Carti", "cashnitro"),
 }
 
 
-# touche START/STOP du socle : position dans le viewBox (x, y, largeur, hauteur, largeur et hauteur du viewBox)
-TOUCHES = {"deck": (38, 356, 64, 32, 440, 400), "parcours": (48, 700, 150, 50, 820, 760)}
-
-
-def bouton_platine(modele="deck"):
-    x, y, l, h, vl, vh = TOUCHES[modele]
+# touche START/STOP du socle : position dans le viewBox de la platine (x, y, largeur, hauteur)
+def bouton_platine():
+    x, y, l, h, vl, vh = 38, 356, 64, 32, 440, 400
     pos = f"left:{x / vl * 100:.2f}%;top:{y / vh * 100:.2f}%;width:{l / vl * 100:.2f}%;height:{h / vh * 100:.2f}%"
     return (f'<button type="button" class="deck-lecture" style="{pos}" aria-pressed="false" aria-label="Start / stop : lire ou arrêter la musique">'
             f'<span class="touche-icones">{icone("lecture", 12)}{icone("pause", 12)}</span></button>')
@@ -336,7 +314,7 @@ def bloc_ecoute(yt, morceau, artiste, chaine, classe="", choix=""):
             f'<span class="ecoute-on">{icone("lecture", 16)} Écouter</span><span class="ecoute-off">{icone("pause", 16)} Couper le son</span></button>'
             f'<p class="ecoute-titre"><b>{html.escape(morceau)}</b> · {html.escape(artiste)}, instrumentale'
             f'<small>Vidéo YouTube de {html.escape(chaine)}, chargée seulement si vous cliquez.</small></p>'
-            f'{choix}<div class="ecoute-lecteur"></div></div>')
+            f'{choix}</div>')
 
 
 def ecoute(cle):
@@ -363,7 +341,7 @@ def angle_deck(r_cible):
     """Rotation du bras (degrés, sens horaire) qui pose la pointe sur le rayon r_cible."""
     px, py = DPIVOT
     meilleur, ecart = 0, 1e9
-    for i in range(0, 6000):
+    for i in range(0, 4600):
         a = math.radians(i / 100)
         x = px + DPOINTE[0] * math.cos(a) - DPOINTE[1] * math.sin(a)
         y = py + DPOINTE[0] * math.sin(a) + DPOINTE[1] * math.cos(a)
@@ -373,8 +351,12 @@ def angle_deck(r_cible):
     return meilleur
 
 
-def tourne_disque(cle, joue=True, titre=None):
-    """La platine de la page : disque coloré, étiquette au titre de la page, bras de lecture."""
+BRAS_ICI = angle_deck(99)       # le bras posé sur la piste A4 (BUT 2), l'année en cours
+
+
+def tourne_disque(cle, titre=None):
+    """La platine du site : disque aux couleurs de la page, étiquette au titre de la page, bras de lecture.
+    Le disque est seulement posé : il ne tourne (et le bras ne descend) que pendant la musique."""
     p = PALETTES[cle]
     px, py = DPIVOT
     sillons = "".join(f'<circle cx="{DX}" cy="{DY}" r="{r / 10}"/>' for r in range(660, 1660, 32))
@@ -385,9 +367,9 @@ def tourne_disque(cle, joue=True, titre=None):
         return (f'<path d="M{DX} {DY} L{DX + 166 * math.cos(math.radians(a1)):.1f} {DY + 166 * math.sin(math.radians(a1)):.1f} '
                 f'A166 166 0 0 1 {DX + 166 * math.cos(math.radians(a2)):.1f} {DY + 166 * math.sin(math.radians(a2)):.1f} Z" class="deck-reflet"/>')
     sous = "Valentin Boubil" if cle == "accueil" else "Face A · 33⅓"
-    titre = html.escape(titre or p["titre"]).upper()
-    etat = ' data-joue="oui"' if joue else ""
-    return f"""<svg class="deck" viewBox="0 0 440 400" style="{style_palette(cle)}" data-cle="{cle}"{etat} role="img" aria-label="Tourne-disque : le disque « {html.escape(p['titre'])} »">
+    etiquette = html.escape((titre or p["titre"]).upper())
+    bras = BRAS_ICI if cle == "parcours" else angle_deck(118)
+    return f"""<svg class="deck" viewBox="0 0 440 400" style="{style_palette(cle)};--bras:{bras}deg" data-cle="{cle}" role="img" aria-label="Tourne-disque : le disque « {html.escape(p['titre'])} »">
 <defs><linearGradient id="deck-reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <rect x="1" y="1" width="438" height="398" rx="14" class="deck-socle"/>
 <circle cx="{DX}" cy="{DY}" r="180" class="deck-plateau"/>
@@ -395,9 +377,10 @@ def tourne_disque(cle, joue=True, titre=None):
   <g class="deck-rond" transform="rotate(0 {DX} {DY})"><g class="deck-strobo">{strobo}</g>
     <circle cx="{DX}" cy="{DY}" r="{DR}" class="deck-cire"/>
     <g class="deck-sillons">{sillons}</g>
+    {pistes_disque()}
     <circle cx="{DX}" cy="{DY}" r="56" class="deck-etiquette"/>
     <circle cx="{DX}" cy="{DY}" r="49" class="deck-etiquette-anneau"/>
-    <text x="{DX}" y="{DY - 14}" class="deck-titre">{titre}</text>
+    <text x="{DX}" y="{DY - 14}" class="deck-titre">{etiquette}</text>
     <text x="{DX}" y="{DY + 26}" class="deck-sous">{sous}</text>
   </g>
   {coin(-62, -36)}{coin(118, 144)}
@@ -405,7 +388,7 @@ def tourne_disque(cle, joue=True, titre=None):
 </g>
 <circle cx="22" cy="372" r="4.5" class="deck-led"/>
 <rect x="35" y="353" width="70" height="38" rx="4" class="deck-bouton"/>
-<g class="deck-bras" style="--bras:{angle_deck(118)}deg">
+<g class="deck-bras">
   <circle cx="{px}" cy="{py}" r="26" class="bras-socle"/>
   <rect x="{px - 10}" y="{py - 48}" width="20" height="24" rx="3" class="bras-contrepoids"/>
   <path d="M{px} {py - 24} L{px} {py + 222} L{px - 8} {py + 244}" class="bras-tige"/>
@@ -452,6 +435,14 @@ def _reseau():
 
 
 POCHETTES = {
+    "accueil": ("#f3f2ee", "A Great Chaos", "Ken Carson",
+        '<rect width="100" height="100" fill="#3a3a3d"/>'
+        '<g fill="none" stroke="#d6d6d2" stroke-width=".7" opacity=".35"><circle cx="78" cy="78" r="30"/><circle cx="78" cy="78" r="24"/><circle cx="78" cy="78" r="18"/></g>'
+        '<rect x="14" y="42" width="56" height="46" rx="4" fill="#d6d6d2"/>'
+        '<rect x="14" y="42" width="56" height="9" rx="4" fill="#9b9b98"/>'
+        '<circle cx="31" cy="64" r="7" fill="#3a3a3d"/><path d="M19 84 a12 10 0 0 1 24 0z" fill="#3a3a3d"/>'
+        '<g stroke="#3a3a3d" stroke-width="2.4" stroke-linecap="round"><line x1="49" y1="60" x2="63" y2="60"/><line x1="49" y1="67" x2="60" y2="67" opacity=".7"/><line x1="49" y1="74" x2="63" y2="74" opacity=".5"/></g>'
+        '<circle cx="78" cy="78" r="4" fill="#d6d6d2"/>'),
     "realisations": ("#173a73", "Astroworld", "Travis Scott",
         '<rect width="100" height="100" fill="#f2b33d"/>'
         '<rect x="22" y="32" width="66" height="50" rx="3" fill="none" stroke="#2f5fb3" stroke-width="2" opacity=".55"/>'
@@ -500,45 +491,71 @@ POCHETTES = {
 }
 
 
-def mur():
+def _lum(hexa):
+    r, g, b = (int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    f = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
+
+
+def _assombrir(hexa, k):
+    return "#" + "".join(f"{round(int(hexa[i:i + 2], 16) * (1 - k)):02x}" for i in (1, 3, 5))
+
+
+def contraste(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + .05) / (lb + .05)
+
+
+def bac():
+    """L'accueil : les six pages en pochettes, dans un bac qu'on feuillette. Le fond prend la couleur
+    de la pochette au centre ; un clic sur elle ouvre la page. Sans JavaScript, c'est une rangée qui défile."""
     n_ia = sum(1 for r in C.REALISATIONS if r["cat"] == "ia")
     n_cours = sum(1 for r in C.REALISATIONS if r["en_cours"])
-    disques = {
-        "realisations": ("realisations.html", "Réalisations", f"{len(C.REALISATIONS)} réalisations",
-                         "les projets du BUT, les projets perso et l'expérience pro, avec leurs preuves."),
-        "ia": ("ia.html", "IA & projets", f"{n_ia} projets IA · {n_cours} en cours",
-               "les projets menés avec l'IA, ceux en cours, et ce qui s'apprend en les construisant."),
-        "apprentissage": ("apprentissage.html", "Apprentissage", "Compétences C1 à C6",
-                          "les compétences du BUT et la façon dont elles ont été travaillées."),
-        "parcours": ("parcours.html", "Parcours & CV", "6 pistes · CV en PDF",
-                     "le parcours piste par piste, les compétences et le CV."),
-        "passions": ("passions.html", "Passions", f"Face B · {len(C.PASSIONS)} pistes",
-                     "jeux vidéo, montage vidéo, musique, sport, manga et GeoGuessr."),
-        "contact": ("contact.html", "Contact", "E-mail · LinkedIn · GitHub",
-                    "un e-mail, LinkedIn ou GitHub."),
-    }
-    etageres = [("Travaux", "Projets, IA et compétences", ["realisations", "ia", "apprentissage"]),
-                ("Profil", "Parcours, passions et contact", ["parcours", "passions", "contact"])]
-    blocs = []
-    for nom, detail, cles in etageres:
-        items = []
-        for cle in cles:
-            href, titre, info, desc = disques[cle]
-            coul, album, artiste, art = POCHETTES[cle]
-            p = PALETTES[cle]
-            fond = "#c8161c" if cle == "contact" else p["v1"]
-            items.append(
-                f'<li class="mur-item" data-titre="{html.escape(p["titre"])}" '
-                f'data-desc="{html.escape(titre)} : {info}. {html.escape(desc[0].upper() + desc[1:])} Pressé aux couleurs de {html.escape(album)} ({artiste})." '
-                f'data-v1="{p["v1"]}" data-v2="{p["v2"]}" data-v3="{p["v3"]}" data-v4="{p["v4"]}">'
-                f'<a class="mur-lien" href="{href}">'
-                f'<span class="mur-disque">{mini_vinyle(cle)}</span>'
-                f'<span class="mur-pochette" style="--t:{coul};background:{fond}">'
-                f'<svg class="mur-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{art}</svg>'
-                f'<span class="mur-titre">{html.escape(titre)}</span></span></a></li>')
-        blocs.append(f'<div class="etagere"><h2 class="etagere-nom"><span class="etagere-etiquette">{nom}</span><span class="etagere-detail">{detail}</span></h2><ul class="etagere-disques">{"".join(items)}</ul></div>')
-    return f"""<nav class="mur" aria-label="Le mur de disques : les pages du portfolio">{''.join(blocs)}</nav>
-<p class="mur-legende" aria-hidden="true" data-defaut="Survolez un disque pour le sortir de sa pochette, cliquez pour l'écouter.">Survolez un disque pour le sortir de sa pochette, cliquez pour l'écouter.</p>"""
+    disques = [
+        ("accueil", "presentation.html", "Accueil", "Valentin Boubil · BUT 2",
+         "Valentin en quelques mots, ses disques d'or et les réalisations à la une."),
+        ("realisations", "realisations.html", "Réalisations", f"{len(C.REALISATIONS)} réalisations",
+         "Les projets du BUT, les projets perso et l'expérience pro, avec leurs preuves."),
+        ("ia", "ia.html", "IA & projets", f"{n_ia} projets IA · {n_cours} en cours",
+         "Les projets menés avec l'IA, et ce qui s'apprend en les construisant."),
+        ("apprentissage", "apprentissage.html", "Apprentissage", "Compétences C2, C3, C4",
+         "Le portfolio d'apprentissage : les compétences du parcours IAMSI et leurs preuves."),
+        ("parcours", "parcours.html", "Parcours & CV", "6 pistes · CV en PDF",
+         "Le parcours piste par piste, le projet professionnel et le CV."),
+        ("passions", "passions.html", "Passions", f"Face B · {len(C.PASSIONS)} pistes",
+         "Jeux vidéo, montage vidéo, musique, sport, manga et GeoGuessr."),
+        ("contact", "contact.html", "Contact", "E-mail · LinkedIn · GitHub",
+         "Pour une alternance, un projet ou une question."),
+    ]
+    items = []
+    for i, (cle, href, titre, info, desc) in enumerate(disques):
+        encre, album, artiste, art = POCHETTES[cle]
+        couleur = {"contact": "#c8161c", "accueil": "#3a3a3d"}.get(cle, PALETTES[cle]["v1"])
+        fond = _assombrir(couleur, .1 if _lum(couleur) > .3 else .38)
+        assert contraste(fond, encre) >= 4.5, (cle, fond, encre, contraste(fond, encre))
+        n = f"{i + 1:02d}"
+        items.append(
+            f'<li class="pochette{" centre" if i == 0 else ""}" style="--p:{couleur};--t:{encre};--d:{i};--ad:{i};z-index:{100 - 10 * i}" '
+            f'data-fond="{fond}" data-encre="{encre}" '
+            f'data-nom="{html.escape(titre)}" data-info="{html.escape(info)}" data-desc="{html.escape(desc)}" '
+            f'data-album="{html.escape(album)}" data-artiste="{html.escape(artiste)}" {attrs_disque(cle)}>'
+            f'<a class="pochette-lien" href="{href}">'
+            f'<span class="pochette-disque">{mini_vinyle(cle)}</span>'
+            f'<span class="pochette-face">'
+            f'<svg class="pochette-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{art}</svg>'
+            f'<span class="pochette-num" aria-hidden="true">{n}</span>'
+            f'<span class="pochette-titre">{html.escape(titre)}</span>'
+            f'<span class="pochette-info">{html.escape(info)}</span></span></a></li>')
+    premier = disques[0]
+    return f"""<nav class="bac" aria-label="Les pages du portfolio, en pochettes">
+    <ol class="bac-liste">{''.join(items)}</ol>
+    <div class="bac-commandes">
+      <button type="button" class="bac-fleche bac-prec" aria-label="Pochette précédente">{icone('retour')}</button>
+      <p class="bac-legende" aria-live="polite"><span class="bac-compteur">01 / {len(disques):02d}</span>
+      <span class="bac-desc"><b>{premier[2]}</b> · {premier[4]}</span></p>
+      <button type="button" class="bac-fleche bac-suiv" aria-label="Pochette suivante">{icone('fleche')}</button>
+    </div>
+  </nav>"""
 
 
 # --------------------------------------------------------------------------- pages
@@ -572,34 +589,34 @@ def ligne_realisation(r, n=None, racine=""):
 
 
 def page_accueil():
-    pistes = [(id_youtube(lien), titre, artiste, chaine) for lien, titre, artiste, chaine in C.ACCUEIL_MUSIQUES]
-    choix_pistes = ""
-    if pistes:
-        liste = ""
-        if len(pistes) > 1:
-            liste = '<ol class="pistes-accueil" aria-label="Choisir la musique">' + "".join(
-                f'<li><button type="button" class="piste-choix" data-yt="{yt}" data-morceau="{html.escape(titre)}" '
-                f'data-artiste="{html.escape(artiste)}" data-chaine="{html.escape(chaine)}" aria-pressed="{"true" if i == 1 else "false"}">'
-                f'<span class="piste-code">A{i}</span> {html.escape(titre)} <span class="piste-artiste">· {html.escape(artiste)}</span></button></li>'
-                for i, (yt, titre, artiste, chaine) in enumerate(pistes, start=1)) + "</ol>"
-        choix_pistes = bloc_ecoute(*pistes[0], classe=" ecoute-accueil", choix=liste)
+    corps = f"""
+<section class="scene" aria-labelledby="titre-accueil">
+  <div class="scene-tete">
+    <h1 id="titre-accueil"><span>Valentin</span> <span>Boubil</span></h1>
+    <p class="scene-sous">Étudiant en 2e année de BUT Informatique, parcours <abbr title="{ID['parcours_long']}">IAMSI</abbr>, à l'{ID['iut']}.</p>
+  </div>
+  {bac()}
+  <div class="scene-pied">
+    <p class="scene-pitch">Développeur et chef de projet : je code en Java et en PHP, avec une tendance naturelle à prendre la conduite des projets d'équipe. À la recherche d'une alternance à Montpellier pour la 3e année de BUT, à partir de septembre 2027.</p>
+    <p class="scene-actions"><a class="bouton bouton-scene" href="{ID['cv']}" download>{icone('pdf')} CV en PDF</a>
+    <a class="bouton bouton-scene-ligne" href="contact.html">Me contacter</a></p>
+  </div>
+  <div class="scene-platine">{PLACE_PLATINE}<p class="scene-astuce">La touche {icone("lecture", 14)}{icone("pause", 14)} de la platine joue le disque de la pochette au centre.</p></div>
+</section>
+
+"""
+    return page("index.html", f"{ID['nom']} · Portfolio BUT Informatique",
+                "Portfolio de Valentin Boubil, étudiant en BUT Informatique parcours IAMSI à l'IUT de Montpellier-Sète.",
+                corps, actif="index.html", classe="p-accueil")
+
+
+def page_presentation():
+    """L'ancien bas de l'accueil, sur sa propre page : c'est là que mène la pochette « Accueil »."""
     vedettes = [r for r in C.REALISATIONS if r["vedette"]]
     lignes = "".join(ligne_realisation(r) for r in vedettes)
     corps = f"""
-<section class="accueil" aria-labelledby="titre-accueil">
-  <div class="intro">
-    <h1 id="titre-accueil"><span>Valentin</span> <span>Boubil</span></h1>
-    <p class="intro-sous">Étudiant en 2e année de BUT Informatique, parcours <abbr title="{ID['parcours_long']}">IAMSI</abbr>, à l'{ID['iut']}.</p>
-    <p class="intro-pitch">Développeur et chef de projet : je code en Java et en PHP, avec une tendance naturelle à prendre la conduite des projets d'équipe. À la recherche d'une alternance à Montpellier pour la 3e année de BUT, à partir de septembre 2027.</p>
-  </div>
-  <div class="accueil-deck"><div class="deck-cadre">{tourne_disque("accueil", joue=False)}{bouton_platine("deck") if pistes else ""}</div>{choix_pistes}
-    <a class="bouton" href="{ID['cv']}" download>{icone('pdf')} CV en PDF</a>
-  </div>
-  <div class="accueil-mur">{mur()}</div>
-</section>
-
 <section class="bloc presentation" aria-labelledby="titre-pres">
-  <h2 id="titre-pres">En quelques mots</h2>
+  <h1 id="titre-pres">En quelques mots</h1>
   <div class="presentation-texte">
     <p>Je m'appelle Valentin, j'ai 20 ans. Issu d'un bac STI2D option SIN, je suis entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, j'ai toujours été aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret sont des compétences que j'ai pu développer. J'ai été délégué de classe pendant 9 ans, du collège au BUT, et c'est cette envie de mêler technique et management qui m'a guidé vers le parcours IAMSI.</p>
     <p>Je suis ponctuel, rigoureux et adaptable, avec une expérience de terrain : pendant deux étés, j'ai géré le parc informatique des écoles et de la mairie, et conçu une interface de supervision du réseau de la ville. En dehors des cours, je compose sur FL Studio, je fais du montage vidéo, je pratique le handball depuis 14 ans et je joue beaucoup à GeoGuessr.</p>
@@ -634,9 +651,9 @@ def page_accueil():
   <img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d'un épisode" width="380" height="676" loading="lazy">
 </section>
 """
-    return page("index.html", f"{ID['nom']} · Portfolio BUT Informatique",
-                "Portfolio de Valentin Boubil, étudiant en BUT Informatique parcours IAMSI à l'IUT de Montpellier-Sète.",
-                corps, actif="index.html", classe="p-accueil")
+    return page("presentation.html", f"En quelques mots · {ID['nom']}",
+                "Valentin Boubil en quelques mots : parcours, disques d'or, réalisations à la une et méthode avec l'IA.",
+                corps, actif="presentation.html", classe="p-presentation", deck="accueil")
 
 
 def code_barres(graine):
@@ -701,7 +718,7 @@ def page_realisation(r, prec, suiv):
     <p class="fiche-resume">{t(r['resume'])}</p>
     {liens}
   </header>
-  <div class="tete-deck fiche-deck"><div class="deck-cadre">{tourne_disque("realisations", titre=cat_ref)}</div></div>
+  <div class="fiche-deck">{PLACE_PLATINE}</div>
   <aside class="cartouche" aria-label="Fiche d'identité du projet">
     <p class="dos-tete"><span>Face A</span><span>{cat_ref}</span></p>
     <dl>
@@ -739,7 +756,7 @@ def page_realisation(r, prec, suiv):
 </article>
 """
     return page(f"realisations/{r['slug']}.html", f"{plain(r['titre'])} · {ID['nom']}",
-                plain(r["resume"]), corps, racine=rr, actif="realisations.html", classe="p-fiche")
+                plain(r["resume"]), corps, racine=rr, actif="realisations.html", classe="p-fiche", etiquette=cat_ref)
 
 
 def page_realisations():
@@ -792,7 +809,7 @@ def page_parcours():
 
 <section class="bloc tracklist-bloc" aria-labelledby="h-face-a">
   <h2 id="h-face-a">Face A, piste par piste</h2>
-  <ol class="tracklist">{platine()[1]}</ol>
+  <ol class="tracklist">{tracklist()}</ol>
 </section>
 
 <section class="bloc deux-col" aria-labelledby="h-moi">
@@ -990,7 +1007,7 @@ def page_contact():
 <section class="bloc contact" aria-label="Coordonnées">
   <div class="contact-principal">
     <h2>Par e-mail</h2>
-    <p class="contact-mail"><a href="mailto:{ID['email']}">{ID['email']}</a></p>
+    <p class="contact-mail"><a href="mailto:{ID['email']}">{ID['email'].replace("@", "<wbr>@")}</a></p>
     <p class="actions">
       <a class="bouton bouton-route" href="mailto:{ID['email']}?subject=Portfolio">{icone('mail')} Écrire un e-mail</a>
       <button type="button" class="bouton" data-copier="{ID['email']}">{icone('copier')} <span>Copier l'adresse</span></button>
@@ -1087,6 +1104,7 @@ def favicon():
 def main():
     sorties = {
         "index.html": page_accueil(),
+        "presentation.html": page_presentation(),
         "realisations.html": page_realisations(),
         "parcours.html": page_parcours(),
         "ia.html": page_ia(),
@@ -1102,7 +1120,7 @@ def main():
         sorties[f"realisations/{r['slug']}.html"] = page_realisation(r, prec, suiv)
     (RACINE / "realisations").mkdir(exist_ok=True)
     for chemin, contenu in sorties.items():
-        (RACINE / chemin).write_text(contenu, encoding="utf-8")
+        (RACINE / chemin).write_text(typographie(contenu), encoding="utf-8")
     (RACINE / "assets/img/favicon.svg").write_text(favicon(), encoding="utf-8")
     print(f"{len(sorties)} pages générées")
 
