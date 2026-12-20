@@ -303,6 +303,16 @@
     if (u.origin !== location.origin || !/(\.html|\/)$/.test(u.pathname)) return null;
     return u;
   };
+  /* une fois la page affichée, les pages du menu se téléchargent en arrière-plan : changer de page devient instantané */
+  var precharger = function () {
+    document.querySelectorAll(".entete a[href]").forEach(function (a) {
+      var u = adresse(a);
+      if (u && u.pathname !== location.pathname) charger(sansAncre(u));
+    });
+  };
+  window.addEventListener("load", function () {
+    (window.requestIdleCallback || function (f) { setTimeout(f, 800); })(precharger);
+  });
   ["pointerover", "focusin", "touchstart"].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var u = adresse(e.target.closest && e.target.closest("a[href]"));
@@ -317,8 +327,13 @@
   var naviguer = function (href, retour, y) {
     var n = ++jeton;
     var u = new URL(href, location.href);
-    racine.classList.add("nav-sort");
-    Promise.all([charger(sansAncre(u)), attendre(duree(170))]).then(function (res) {
+    /* la page actuelle reste affichée pendant le téléchargement ; le fondu ne commence qu'une fois la suivante prête */
+    charger(sansAncre(u)).then(function (texte) {
+      if (n !== jeton) return null;
+      racine.classList.add("nav-sort");
+      return attendre(duree(110)).then(function () { return [texte]; });
+    }).then(function (res) {
+      if (!res) return;
       if (n !== jeton) return;
       var doc = new DOMParser().parseFromString(res[0], "text/html");
       var neuf = doc.querySelector("main#contenu");

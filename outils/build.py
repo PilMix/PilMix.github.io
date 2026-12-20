@@ -4,6 +4,7 @@
 
 Les pages sont écrites à la racine du dépôt (prêtes pour GitHub Pages).
 """
+import hashlib
 import html
 import math
 import re
@@ -12,6 +13,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contenu as C  # noqa: E402
+
+# Empreinte des fichiers : le navigateur recharge la feuille et le script dès qu'ils changent (pas de mélange d'anciennes et de nouvelles versions).
+_RACINE = Path(__file__).resolve().parent.parent
+VERSION = {k: hashlib.sha1((_RACINE / f).read_bytes()).hexdigest()[:8] for k, f in (("css", "assets/css/site.css"), ("js", "assets/js/site.js"))}
 
 RACINE = Path(__file__).resolve().parent.parent
 ID = C.IDENTITE
@@ -162,9 +167,9 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
 <meta name="theme-color" content="#0c0c0d">
 <link rel="icon" href="{r}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{r}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{r}assets/css/site.css">
+<link rel="stylesheet" href="{r}assets/css/site.css?v={VERSION['css']}">
 <script>document.documentElement.classList.add("js")</script>
-<script src="{r}assets/js/site.js" defer></script>
+<script src="{r}assets/js/site.js?v={VERSION['js']}" defer></script>
 </head>
 <body class="{classe}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
