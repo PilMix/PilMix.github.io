@@ -109,14 +109,14 @@ def puce_comp(code):
 
 
 # --------------------------------------------------------------------------- gabarit
-def page(nom_fichier, titre, description, corps, racine="", actif=None, classe=""):
+def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="", deck=None):
     r = racine
     liens = []
     for href, lib in NAV:
         courant = ' aria-current="page"' if href == actif else ""
         liens.append(f'<li><a href="{r}{href}"{courant}>{lib}</a></li>')
     nav = "".join(liens)
-    cle = PAGE_CLE.get(actif)
+    cle = deck or PAGE_CLE.get(actif)
     marque = mini_disque(etiquette=PALETTES[cle]["v1"] if cle else "#e3262b")
     entete_page = '<header class="page-tete">'
     if cle and entete_page in corps:
@@ -146,7 +146,7 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
 <link rel="preload" href="{r}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/css/site.css">
 <script src="{r}assets/js/site.js" defer></script>
-<script>try{{if(sessionStorage.getItem("platine")){{var h=document.documentElement;h.classList.add("platine-arrive","venue-platine");setTimeout(function(){{h.classList.remove("platine-arrive")}},1500)}}}}catch(e){{}}</script>
+<script>try{{if(sessionStorage.getItem("platine")&&!("PageRevealEvent" in window)){{var h=document.documentElement;h.classList.add("platine-arrive","venue-platine");setTimeout(function(){{h.classList.remove("platine-arrive")}},1500)}}}}catch(e){{}}</script>
 </head>
 <body class="{classe}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -300,6 +300,7 @@ PALETTES = {
     "apprentissage": dict(v1="#1d3654", v2="#9cc3e6", v3="#0c0c0d", v4="rgba(0,0,0,.32)", titre="Apprentissage"),  # Dawn FM
     "passions":      dict(v1="#f28dbb", v2="#3a0f24", v3="#fde8f1", v4="rgba(0,0,0,.18)", titre="Passions"),      # Pink Tape
     "contact":       dict(v1="#e3262b", v2="#0c0c0d", v3="#f3f2ee", v4="rgba(0,0,0,.3)", titre="Contact"),        # Whole Lotta Red
+    "introuvable":   dict(v1="#0a0a0b", v2="#f3f2ee", v3="#b81419", v4="#262324", titre="Sillon rayé"),
 }
 PAGE_CLE = {"parcours.html": "parcours", "realisations.html": "realisations", "ia.html": "ia",
             "apprentissage.html": "apprentissage", "passions.html": "passions", "contact.html": "contact"}
@@ -370,7 +371,7 @@ def angle_deck(r_cible):
     return meilleur
 
 
-def tourne_disque(cle, joue=True):
+def tourne_disque(cle, joue=True, titre=None):
     """La platine de la page : disque coloré, étiquette au titre de la page, bras de lecture."""
     p = PALETTES[cle]
     px, py = DPIVOT
@@ -382,7 +383,7 @@ def tourne_disque(cle, joue=True):
         return (f'<path d="M{DX} {DY} L{DX + 166 * math.cos(math.radians(a1)):.1f} {DY + 166 * math.sin(math.radians(a1)):.1f} '
                 f'A166 166 0 0 1 {DX + 166 * math.cos(math.radians(a2)):.1f} {DY + 166 * math.sin(math.radians(a2)):.1f} Z" class="deck-reflet"/>')
     sous = "Valentin Boubil" if cle == "accueil" else "Face A · 33⅓"
-    titre = html.escape(p["titre"]).upper()
+    titre = html.escape(titre or p["titre"]).upper()
     etat = ' data-joue="oui"' if joue else ""
     return f"""<svg class="deck" viewBox="0 0 440 400" style="{style_palette(cle)}" data-cle="{cle}"{etat} role="img" aria-label="Tourne-disque : le disque « {html.escape(p['titre'])} »">
 <defs><linearGradient id="deck-reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
@@ -698,6 +699,7 @@ def page_realisation(r, prec, suiv):
     <p class="fiche-resume">{t(r['resume'])}</p>
     {liens}
   </header>
+  <div class="tete-deck fiche-deck"><div class="deck-cadre">{tourne_disque("realisations", titre=cat_ref)}</div></div>
   <aside class="cartouche" aria-label="Fiche d'identité du projet">
     <p class="dos-tete"><span>Face A</span><span>{cat_ref}</span></p>
     <dl>
@@ -1070,7 +1072,7 @@ def page_404():
   <p>Le diamant a sauté : cette page n'existe pas, ou plus. Le mieux est de repartir de l'accueil ou de la liste des réalisations.</p>
   <p class="actions"><a class="bouton bouton-route" href="/index.html">Retour à l'accueil</a> <a class="bouton" href="/realisations.html">Réalisations</a></p>
 </header>"""
-    return page("404.html", f"Page introuvable · {ID['nom']}", "Page introuvable.", corps, racine="/")
+    return page("404.html", f"Page introuvable · {ID['nom']}", "Page introuvable.", corps, racine="/", deck="introuvable")
 
 
 def favicon():

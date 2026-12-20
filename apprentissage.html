@@ -14,7 +14,7 @@
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="assets/js/site.js" defer></script>
-<script>try{if(sessionStorage.getItem("platine")){var h=document.documentElement;h.classList.add("platine-arrive","venue-platine");setTimeout(function(){h.classList.remove("platine-arrive")},1500)}}catch(e){}</script>
+<script>try{if(sessionStorage.getItem("platine")&&!("PageRevealEvent" in window)){var h=document.documentElement;h.classList.add("platine-arrive","venue-platine");setTimeout(function(){h.classList.remove("platine-arrive")},1500)}}catch(e){}</script>
 </head>
 <body class="p-apprentissage">
 <a class="evitement" href="#contenu">Aller au contenu</a>

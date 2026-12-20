@@ -67,7 +67,10 @@
   try { arrivee = JSON.parse(sessionStorage.getItem("platine")); sessionStorage.removeItem("platine"); } catch (err) {}
   var racine = document.documentElement;
   var cadreIci = deck && deck.closest(".deck-cadre");
-  if (arrivee && cadreIci && cadreIci.offsetParent !== null && !calme.matches) {
+  /* Chrome, Edge et Safari gardent eux-mêmes la platine d'une page à l'autre (transitions de vue) */
+  var transitionsNatives = "PageRevealEvent" in window && window.CSS && CSS.supports("view-transition-name: x");
+  if (arrivee && cadreIci) deck.classList.add("sans-arrivee");   /* le disque est déjà posé */
+  if (arrivee && cadreIci && cadreIci.offsetParent !== null && !calme.matches && !transitionsNatives) {
     var ici = cadreIci.getBoundingClientRect();
     deck.classList.add("sans-arrivee");
     cadreIci.style.transformOrigin = "0 0";
@@ -96,7 +99,8 @@
   var sortie = false;
   var jouerPochette = null;                          /* défini plus bas si la page a un mur */
   var feuille = document.querySelector(".feuille");
-  var PAGES_DISQUE = /(^|\/)(index|parcours|realisations|ia|apprentissage|passions|contact)\.html$/;
+  var PAGES_DISQUE = /(^|\/)((index|parcours|realisations|ia|apprentissage|passions|contact|404)\.html|realisations\/[\w-]+\.html)?$/;
+  var platineParcours = document.querySelector(".tete-deck.platine");
   var quitter = function (href, garderDisque) {
     if (calme.matches) { window.location.href = href; return; }
     if (deck && deck.offsetParent !== null) {
@@ -105,7 +109,7 @@
         try { sessionStorage.setItem("platine", JSON.stringify({ l: r.left, t: r.top, w: r.width })); } catch (err) {}
         if (feuille) feuille.classList.add("garde-platine");
       } else { deck.classList.remove("joue"); deck.classList.add("part"); }
-    }
+    } else if (platineParcours && platineParcours.offsetParent !== null) platineParcours.classList.add("part");
     if (feuille) feuille.classList.add("part");
     setTimeout(function () { window.location.href = href; }, 380);
   };
@@ -130,6 +134,7 @@
     sortie = false;
     if (feuille) feuille.classList.remove("part", "garde-platine");
     if (deck) deck.classList.remove("part");
+    if (platineParcours) platineParcours.classList.remove("part");
   });
 
   /* Le mur de l'accueil : survol = le disque glisse hors de sa pochette, clic = il part sur la platine */

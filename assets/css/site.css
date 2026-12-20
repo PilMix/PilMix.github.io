@@ -46,7 +46,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--sillon-fort) var(--noir); background: var(--noir); }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--sillon-fort) var(--noir); background: var(--noir); scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--noir);
@@ -271,7 +271,7 @@ mark.a-completer {
 @media (min-width: 1000px) {
   .page-tete.avec-deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); column-gap: clamp(2rem, 5vw, 5rem); align-items: center; }
   .page-tete.avec-deck > :not(.tete-deck) { grid-column: 1; }
-  .tete-deck { display: block; grid-column: 2; grid-row: 1 / span 8; }
+  .tete-deck { display: block; grid-column: 2; grid-row: 1 / span 8; align-self: start; }
   .page-tete.avec-deck h1 { font-size: clamp(2.4rem, 4.4vw, 4rem); }
 }
 
@@ -399,12 +399,21 @@ mark.a-completer {
   .deck.part .deck-vinyle { animation: vinyle-part .42s cubic-bezier(.5, 0, .75, 0) forwards; }
   .deck.sans-arrivee .deck-vinyle { animation: none; }
   .platine-arrive .tete-deck .deck-cadre { visibility: hidden; }
-  .venue-platine main { animation: none; }
-  .venue-platine main > :not(.page-tete), .venue-platine .page-tete > :not(.tete-deck) { animation: contenu-arrive .45s ease-out both; }
-  main { animation: contenu-arrive .45s ease-out both; }
-  .feuille.part main { opacity: 0; transition: opacity .35s ease-in; }
-  .feuille.part.garde-platine main { opacity: 1; }
-  .feuille.part.garde-platine main > :not(.accueil), .feuille.part.garde-platine .accueil > :not(.accueil-deck) { opacity: 0; transition: opacity .35s ease-in; }
+  .tete-deck.platine .vinyle { transform-box: fill-box; transform-origin: center; animation: vinyle-arrive .8s var(--ease) both; }
+  .tete-deck.platine.part .vinyle { animation: vinyle-part .42s cubic-bezier(.5, 0, .75, 0) forwards; }
+  /* Tout change sauf la platine : le contenu s'efface puis revient, la platine reste en place
+     et seul le vinyle change. */
+  :is(main > :not(.page-tete, .fiche, .accueil), .page-tete > :not(.tete-deck), .fiche > :not(.tete-deck),
+      .accueil > :not(.accueil-deck), .accueil-deck > :not(.deck-cadre)) { animation: contenu-arrive .45s ease-out both; }
+  .feuille.part :is(main > :not(.page-tete, .fiche, .accueil), .page-tete > :not(.tete-deck), .fiche > :not(.tete-deck),
+      .accueil > :not(.accueil-deck), .accueil-deck > :not(.deck-cadre), .pied) { opacity: 0; transition: opacity .35s ease-in; animation: none; }
+  /* navigateurs qui savent garder un élément d'une page à l'autre (Chrome, Edge, Safari) */
+  @view-transition { navigation: auto; }
+  .deck-cadre { view-transition-name: platine; }
+  ::view-transition-group(platine) { animation-duration: .7s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  ::view-transition-old(platine), ::view-transition-new(platine) { animation: none; }
+  ::view-transition-old(platine) { opacity: 0; }
+  ::view-transition-group(root) { animation-duration: .25s; }
 }
 @keyframes vinyle-arrive {
   from { opacity: 0; transform: translateX(-70px) rotate(-60deg); }
@@ -575,6 +584,7 @@ mark.a-completer {
 /* ---------- Fiche projet ---------- */
 .fiche { display: grid; grid-template-columns: minmax(0, 1fr); }
 .fiche-tete { padding: clamp(2.5rem, 6vw, 4.5rem) var(--marge) 1.8rem; }
+.fiche-deck { display: none; }
 .fil { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .92rem; color: var(--texte-3); margin-bottom: 1.4rem; }
 .fil a { color: var(--texte-2); }
 .fil .statut { margin-left: .3rem; }
@@ -681,10 +691,11 @@ figure.code pre {
   .suite-suiv { justify-content: flex-end; text-align: right; grid-column: 3; }
   .suite-index { grid-column: 2; }
 }
-@media (min-width: 1040px) {
-  .fiche { grid-template-columns: minmax(0, 1fr) 21rem; grid-template-areas: "tete cartouche" "corps cartouche" "suite suite"; }
+@media (min-width: 1000px) {
+  .fiche { grid-template-columns: minmax(0, 1fr) calc(340px + var(--marge)); grid-template-areas: "tete deck" "corps cartouche" "suite suite"; }
   .fiche-tete { grid-area: tete; }
-  .cartouche { grid-area: cartouche; position: sticky; top: 1.5rem; margin: clamp(2.5rem, 6vw, 4.5rem) var(--marge) 2rem 0; transform: rotate(.6deg); }
+  .fiche-deck { display: block; grid-area: deck; grid-row: auto; margin: clamp(3rem, 8vw, 6.5rem) var(--marge) 0 0; }
+  .cartouche { grid-area: cartouche; position: sticky; top: 1.5rem; margin: 2rem var(--marge) 2rem 0; transform: rotate(.6deg); align-self: start; }
   .fiche-corps { grid-area: corps; }
   .suite { grid-area: suite; }
 }
