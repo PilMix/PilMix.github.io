@@ -101,7 +101,29 @@
   var feuille = document.querySelector(".feuille");
   var PAGES_DISQUE = /(^|\/)((index|parcours|realisations|ia|apprentissage|passions|contact|404)\.html|realisations\/[\w-]+\.html)?$/;
   var platineParcours = document.querySelector(".tete-deck.platine");
+  /* La page suivante est préchargée dès le survol : elle s'affiche aussitôt, sans écran vide entre les deux */
+  var prechargees = {};
+  var precharger = function (href) {
+    if (prechargees[href]) return;
+    prechargees[href] = true;
+    var l = document.createElement("link");
+    l.rel = "prefetch"; l.href = href;
+    document.head.appendChild(l);
+  };
+  var lienInterne = function (a) {
+    if (!a || a.target || a.hasAttribute("download")) return null;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname || !PAGES_DISQUE.test(url.pathname)) return null;
+    return url;
+  };
+  ["pointerover", "focusin", "touchstart"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var url = lienInterne(e.target.closest && e.target.closest("a[href]"));
+      if (url) precharger(url.origin + url.pathname);
+    }, { passive: true });
+  });
   var quitter = function (href, garderDisque) {
+    precharger(href.split("#")[0]);
     if (calme.matches) { window.location.href = href; return; }
     if (deck && deck.offsetParent !== null) {
       if (garderDisque) {                                // le disque reste posé : la platine voyagera avec lui

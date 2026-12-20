@@ -415,12 +415,14 @@ mark.a-completer {
   ::view-transition-old(platine) { opacity: 0; }
   ::view-transition-group(root) { animation-duration: .25s; }
 }
+/* le vinyle est soulevé de la platine, puis le suivant descend se poser dessus */
 @keyframes vinyle-arrive {
-  from { opacity: 0; transform: translateX(-70px) rotate(-60deg); }
-  to { opacity: 1; transform: none; }
+  0% { opacity: 0; transform: scale(1.16); }
+  55% { opacity: 1; transform: scale(.985); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
 }
 @keyframes vinyle-part {
-  to { opacity: 0; transform: translateX(90px) rotate(70deg); }
+  to { opacity: 0; transform: scale(1.12); }
 }
 @keyframes contenu-arrive { from { opacity: 0; } to { opacity: 1; } }
 

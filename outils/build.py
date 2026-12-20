@@ -134,6 +134,8 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<style>html{{background:#0c0c0d}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titre}</title>
 <meta name="description" content="{html.escape(description)}">
