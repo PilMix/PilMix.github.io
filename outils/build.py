@@ -587,7 +587,7 @@ def page_accueil():
   <div class="intro">
     <h1 id="titre-accueil"><span>Valentin</span> <span>Boubil</span></h1>
     <p class="intro-sous">Étudiant en 2e année de BUT Informatique, parcours <abbr title="{ID['parcours_long']}">IAMSI</abbr>, à l'{ID['iut']}.</p>
-    <p class="intro-pitch">Développeur qui aime piloter : du code en Java et en PHP, et une tendance naturelle à prendre la conduite des projets d'équipe. À la recherche d'une alternance à Montpellier pour la 3e année de BUT, à partir de septembre 2027.</p>
+    <p class="intro-pitch">Développeur et chef de projet : je code en Java et en PHP, avec une tendance naturelle à prendre la conduite des projets d'équipe. À la recherche d'une alternance à Montpellier pour la 3e année de BUT, à partir de septembre 2027.</p>
   </div>
   <div class="accueil-deck"><div class="deck-cadre">{tourne_disque("accueil", joue=False)}{bouton_platine("deck") if pistes else ""}</div>{choix_pistes}
     <a class="bouton" href="{ID['cv']}" download>{icone('pdf')} CV en PDF</a>
@@ -598,8 +598,8 @@ def page_accueil():
 <section class="bloc presentation" aria-labelledby="titre-pres">
   <h2 id="titre-pres">En quelques mots</h2>
   <div class="presentation-texte">
-    <p>Valentin, 20 ans. Issu d'un bac STI2D option SIN, entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, toujours aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret. Délégué de classe pendant 9 ans, du collège au BUT. C'est cette envie de mêler technique et management qui a guidé le choix du parcours IAMSI.</p>
-    <p>Ponctuel, rigoureux et adaptable, avec une expérience de terrain : chaque été, la gestion du parc informatique des écoles d'une mairie, et la conception d'une interface de supervision du réseau de la ville. En dehors des cours : composition sur FL Studio, montage vidéo, 14 ans de handball et de longues parties de GeoGuessr.</p>
+    <p>Je m'appelle Valentin, j'ai 20 ans. Issu d'un bac STI2D option SIN, je suis entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, j'ai toujours été aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret sont des compétences que j'ai pu développer. J'ai été délégué de classe pendant 9 ans, du collège au BUT, et c'est cette envie de mêler technique et management qui m'a guidé vers le parcours IAMSI.</p>
+    <p>Je suis ponctuel, rigoureux et adaptable, avec une expérience de terrain : pendant deux étés, j'ai géré le parc informatique des écoles et de la mairie, et conçu une interface de supervision du réseau de la ville. En dehors des cours, je compose sur FL Studio, je fais du montage vidéo, je pratique le handball depuis 14 ans et je joue beaucoup à GeoGuessr.</p>
     <p class="liens-suite"><a class="lien-fleche" href="parcours.html">Parcours, compétences et projet {icone('fleche')}</a>
     <a class="lien-fleche" href="passions.html">Toutes les passions {icone('fleche')}</a></p>
   </div>
@@ -625,7 +625,7 @@ def page_accueil():
 <section class="bloc bloc-ia" aria-labelledby="titre-iaa">
   <div class="bloc-ia-texte">
     <h2 id="titre-iaa">L'IA comme équipe de production</h2>
-    <p>L'IA comme un collaborateur à diriger : elle produit ; le cadrage, la vérification et la décision restent humains. De là sont nés deux comptes vidéo bilingues, le jeu Roblox LAST-STOP, The Cursed Commerce et, en premier essai, le site de mini-jeux ValGames.</p>
+    <p>J'utilise l'IA comme un collaborateur à diriger : le cadrage, les vérifications et les décisions restent humains. De là sont nés des projets comme des vidéos bilingues publiées sur les réseaux, le jeu Roblox « LAST-STOP », mon jeu perso « The Cursed Commerce » et, en premier essai, mon site de mini-jeux « ValGames ».</p>
     <a class="lien-fleche" href="ia.html">Les projets IA et la méthode {icone('fleche')}</a>
   </div>
   <img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d'un épisode" width="380" height="676" loading="lazy">
