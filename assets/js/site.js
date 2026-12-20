@@ -86,8 +86,8 @@
   racine.classList.remove("platine-arrive");
 
   if (deck && deck.offsetParent !== null) {
-    /* avec une touche START/STOP, le disque ne tourne que pendant la musique */
-    if (deck.dataset.joue === "oui" && !document.querySelector(".deck-lecture")) {
+    /* le disque posé continue de tourner en arrivant ; START/STOP lance ou coupe la musique (et le disque) */
+    if (deck.dataset.joue === "oui") {
       setTimeout(function () { deck.classList.add("joue"); }, calme.matches ? 0 : 350);
     }
     tourner(deck, deck.querySelector(".deck-rond"), deck.querySelector(".deck-vinyle"), 190, 200, 440,
@@ -277,7 +277,7 @@
       liste.addEventListener("focusout", function (e) { if (!liste.contains(e.relatedTarget)) poser(ici); });
     }
     poser(ici);
-    setTimeout(function () { platine.classList.add("pose"); }, calme.matches ? 0 : 350);
+    setTimeout(function () { platine.classList.add("pose", "en-lecture"); }, calme.matches ? 0 : 350);
     var demarre = false;
     setTimeout(function () { demarre = true; }, 1300);
     if (platine.offsetParent !== null) {
