@@ -35,8 +35,14 @@
 </header>
 <main id="contenu" data-cle="accueil" data-titre="Accueil" data-etiquette="ACCUEIL" data-sous="Valentin Boubil" data-v1="#161617" data-v2="#d6d6d2" data-v3="#0c0c0d" data-v4="rgba(255,255,255,.07)" data-bras="26.28" data-yt="bE0wkorzLgY" data-morceau="i need u" data-artiste="Ken Carson" data-chaine="redpath">
 
+<header class="page-tete avec-deck">
+  <h1>En quelques mots</h1>
+  <p>Qui je suis, d'où je viens, ce dont je suis fier et ce que je fais en dehors des cours.</p>
+  <div class="ecoute" data-yt="bE0wkorzLgY" data-titre="i need u (instrumentale), Ken Carson"><button type="button" class="bouton ecoute-bouton" aria-pressed="false"><span class="ecoute-on"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg> Écouter</span><span class="ecoute-off"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/></svg> Couper le son</span></button><p class="ecoute-titre"><b>i need u</b> · Ken Carson, instrumentale<small>Vidéo YouTube de redpath, chargée seulement si vous cliquez.</small></p></div><div class="place-platine" aria-hidden="true"></div>
+</header>
+
 <section class="bloc presentation" aria-labelledby="titre-pres">
-  <h1 id="titre-pres">En quelques mots</h1>
+  <h2 id="titre-pres">Présentation</h2>
   <div class="presentation-texte">
     <p>Je m'appelle Valentin, j'ai 20 ans. Issu d'un bac STI2D option SIN, je suis entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, j'ai toujours été aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret sont des compétences que j'ai pu développer. J'ai été délégué de classe pendant 9 ans, du collège au BUT, et c'est cette envie de mêler technique et management qui m'a guidé vers le parcours IAMSI.</p>
     <p>Je suis ponctuel, rigoureux et adaptable, avec une expérience de terrain : pendant deux étés, j'ai géré le parc informatique des écoles et de la mairie, et conçu une interface de supervision du réseau de la ville. En dehors des cours, je compose sur FL Studio, je fais du montage vidéo, je pratique le handball depuis 14 ans et je joue beaucoup à GeoGuessr.</p>
@@ -167,6 +173,6 @@
     <button type="button" class="lecteur-arret"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/></svg><span>Arrêter</span></button></div>
   </div>
 </aside>
-<script>(function(){var L=document.querySelector(".lecteur"),e=document.querySelector(".entete");if(matchMedia("(min-width: 1100px)").matches){L.style.setProperty("--haut",e.offsetHeight+"px");L.classList.add("rail","place");return}var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")})()</script>
+<script>(function(){var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")})()</script>
 </body>
 </html>

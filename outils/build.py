@@ -215,7 +215,7 @@ def lecteur(cle, etiquette=None):
     <button type="button" class="lecteur-arret">{icone("pause", 14)}<span>Arrêter</span></button></div>
   </div>
 </aside>
-<script>(function(){{var L=document.querySelector(".lecteur"),e=document.querySelector(".entete");if(matchMedia("(min-width: 1100px)").matches){{L.style.setProperty("--haut",e.offsetHeight+"px");L.classList.add("rail","place");return}}var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")}})()</script>"""
+<script>(function(){{var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")}})()</script>"""
 
 
 def attrs_disque(cle, etiquette=None):
@@ -615,8 +615,13 @@ def page_presentation():
     vedettes = [r for r in C.REALISATIONS if r["vedette"]]
     lignes = "".join(ligne_realisation(r) for r in vedettes)
     corps = f"""
+<header class="page-tete">
+  <h1>En quelques mots</h1>
+  <p>Qui je suis, d'où je viens, ce dont je suis fier et ce que je fais en dehors des cours.</p>
+</header>
+
 <section class="bloc presentation" aria-labelledby="titre-pres">
-  <h1 id="titre-pres">En quelques mots</h1>
+  <h2 id="titre-pres">Présentation</h2>
   <div class="presentation-texte">
     <p>Je m'appelle Valentin, j'ai 20 ans. Issu d'un bac STI2D option SIN, je suis entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, j'ai toujours été aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret sont des compétences que j'ai pu développer. J'ai été délégué de classe pendant 9 ans, du collège au BUT, et c'est cette envie de mêler technique et management qui m'a guidé vers le parcours IAMSI.</p>
     <p>Je suis ponctuel, rigoureux et adaptable, avec une expérience de terrain : pendant deux étés, j'ai géré le parc informatique des écoles et de la mairie, et conçu une interface de supervision du réseau de la ville. En dehors des cours, je compose sur FL Studio, je fais du montage vidéo, je pratique le handball depuis 14 ans et je joue beaucoup à GeoGuessr.</p>

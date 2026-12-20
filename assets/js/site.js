@@ -232,21 +232,9 @@
 
   /* Grande en haut de la page, à sa place dans l'en-tête ; mini lecteur dans le coin dès qu'on descend. */
   var place = null, mode = "";
-  var enColonne = window.matchMedia("(min-width: 1100px)");   /* grand écran : la platine a son coin fixe */
   var placer = function (avant) {
-    var tete = document.querySelector(".entete");
-    if (tete) lecteur.style.setProperty("--haut", tete.offsetHeight + "px");
-    if (enColonne.matches) {
-      lp.style.top = lp.style.left = lp.style.width = "";
-      panneau.style.top = panneau.style.left = "";
-      lecteur.classList.remove("mini", "sous-platine");
-      lecteur.classList.add("rail", "place");
-      mode = "rail";
-      return;
-    }
-    lecteur.classList.remove("rail");
     var r = place && place.offsetWidth ? place.getBoundingClientRect() : null;
-    var grand = !!r && r.bottom > r.height * 0.42;
+    var grand = !!r;   /* la platine reste à sa place, en haut de la page : elle ne suit pas le défilement */
     if (grand) {
       lp.style.top = (r.top + window.scrollY) + "px";
       lp.style.left = (r.left + window.scrollX) + "px";
@@ -254,14 +242,18 @@
     } else {
       lp.style.top = lp.style.left = lp.style.width = "";
     }
-    /* la pochette vidéo se pose sous la grande platine */
+    /* la pochette vidéo se pose sous la platine, à la même largeur qu'elle */
     var dessous = grand;
     lecteur.classList.toggle("sous-platine", dessous);
     if (dessous) {
       var h = r.width * 400 / 440;
+      var hv = Math.max(200, Math.round((r.width - 21) * 9 / 16));
       panneau.style.top = (r.top + window.scrollY + h + 16) + "px";
-      panneau.style.left = (r.left + window.scrollX + (r.width - 218) / 2) + "px";
-    } else panneau.style.top = panneau.style.left = "";
+      panneau.style.left = (r.left + window.scrollX) + "px";
+      panneau.style.width = r.width + "px";
+      ecran.style.height = hv + "px";
+      racine.style.setProperty("--sous", (hv + 90) + "px");
+    } else panneau.style.top = panneau.style.left = panneau.style.width = ecran.style.height = "";
     var nouveau = grand ? "grand" : "mini";
     if (nouveau !== mode) {
       lecteur.classList.toggle("mini", !grand);

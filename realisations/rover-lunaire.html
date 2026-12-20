@@ -134,6 +134,6 @@
     <button type="button" class="lecteur-arret"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/></svg><span>Arrêter</span></button></div>
   </div>
 </aside>
-<script>(function(){var L=document.querySelector(".lecteur"),e=document.querySelector(".entete");if(matchMedia("(min-width: 1100px)").matches){L.style.setProperty("--haut",e.offsetHeight+"px");L.classList.add("rail","place");return}var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")})()</script>
+<script>(function(){var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")})()</script>
 </body>
 </html>
