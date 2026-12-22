@@ -26,7 +26,7 @@ A student who is both technical and a project manager: major de promo on SAE 1.0
 
 ## Operating Context
 
-Evaluated on Moodle via a link (deadline 3 Jan 2027). Read on desktop by teachers, on phone by recruiters following the LinkedIn link. Content is French.
+Evaluated on Moodle via a link (deadline 28 Dec 2026). Read on desktop by teachers, on phone by recruiters following the LinkedIn link. Content is French.
 
 ## Capabilities and Constraints
 

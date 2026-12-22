@@ -1,34 +1,36 @@
 # Design : « Pressage test, une seule platine »
 
-Le site est un disquaire qui ne possède qu'une platine. Il se comporte comme une seule page dans le navigateur : on change de page sans recharger, la platine ne quitte jamais l'écran et seul le disque change. L'accueil est un bac de pochettes qu'on feuillette (six pages, six pochettes) ; le fond prend la couleur de la pochette au centre. Chaque page pose ensuite son disque sur la platine. Le parcours est une face A dont chaque année est une piste, les passions une face B. Les couleurs viennent des vinyles préférés de Valentin.
-Source de vérité : `assets/css/site.css` (jetons dans `:root`), gabarits, disques SVG et pochettes dans `outils/build.py` (contenu dans `outils/contenu.py`), platine, navigation et bac dans `assets/js/site.js`. Les pages HTML sont générées : ne jamais les modifier à la main.
+Le site est un disquaire qui ne possède qu'une platine. Il se comporte comme une seule page dans le navigateur : on change de page sans recharger, la platine ne quitte jamais l'écran et seul le disque change. L'accueil est un monde à part, en couleurs : un public danse devant une scène de concert, puis on choisit un vinyle parmi sept pochettes. Le reste du site garde sa structure de pochette, dans la nuit prune du même concert (crème, corail, menthe, or). Chaque page pose ensuite son disque sur la platine. Le parcours est une face A dont chaque année est une piste, les passions une face B. Les couleurs viennent des vinyles préférés de Valentin.
+Source de vérité : `assets/css/site.css` (jetons dans `:root`), gabarits et disques SVG dans `outils/build.py` (contenu dans `outils/contenu.py`), scène et public de l'accueil dans `outils/dessins.py`, pochettes dans `outils/build.py`, platine, navigation et bac dans `assets/js/site.js`. Les pages HTML sont générées : ne jamais les modifier à la main.
 
 ## Couleurs
 
 | Jeton | Valeur | Usage |
 |---|---|---|
-| `--noir` | #0c0c0d | fond de toutes les pages (pochette noire mate), sauf la scène de l'accueil |
-| `--noir-2` / `--noir-3` | #151415 / #1f1d1e | surfaces surélevées, survols, panneau vidéo |
-| `--sillon` / `--sillon-fort` | #2a2728 / #3e3a3b | filets, séparateurs, bordures |
-| `--blanc` | #f3f2ee | texte principal ; papier de la pochette et des étiquettes |
-| `--texte-2` / `--texte-3` | #b5afac / #918a87 | texte secondaire, métadonnées (AA sur le noir) |
-| `--encre` / `--encre-2` | #0c0c0d / #4a4545 | texte posé sur le blanc |
-| `--rouge` | #e3262b | action principale, sillons de la piste en lecture, diode de la platine (After Hours, Whole Lotta Red, MBDTF) |
-| `--rouge-texte` | #ff5d52 | rouge en texte sur le noir (« En cours », « En lecture », étape actuelle), anneau de focus |
-| `--rouge-fonce` | #b81419 | rouge en texte sur le blanc (numéros de piste de la fiche, étiquette du pressage test) |
-| `--c-academique` | #9cc3e6 | projets académiques (Dawn FM) |
-| `--c-perso` | #f5a6c8 | projets personnels, codes de piste de la face B (Pink Tape) |
-| `--c-ia` | #4fd1bf | projets IA (Culture II) |
-| `--c-pro` | #f2b33d | expérience pro, « Disques d'or » (Astroworld) |
-| `--fond-scene` / `--encre-scene` | réglés par le bac | fond et encre de la scène de l'accueil (voir ci-dessous) |
+| `--noir` | #1f0d29 | fond de toutes les pages : la nuit prune du concert |
+| `--noir-2` / `--noir-3` | #3a2049 / #1f1d1e | surfaces surélevées, survols, panneau vidéo |
+| `--sillon` / `--sillon-fort` | #6a4678 / #3e3a3b | filets, séparateurs, bordures |
+| `--blanc` | #fff3d8 | texte principal ; papier de la pochette et des étiquettes |
+| `--texte-2` / `--texte-3` | #b59bb9 / #918a87 | texte secondaire, métadonnées (AA sur le noir) |
+| `--encre` / `--encre-2` | #59405f / #4a4545 | texte posé sur le blanc |
+| `--rouge` | #ff5f45 | action principale, sillons de la piste en lecture, diode de la platine (After Hours, Whole Lotta Red, MBDTF) |
+| `--rouge-texte` | #ff8a70 | rouge en texte sur le noir (« En cours », « En lecture », étape actuelle), anneau de focus |
+| `--rouge-fonce` | #b3271a | rouge en texte sur le blanc (numéros de piste de la fiche, étiquette du pressage test) |
+| `--c-academique` | #93bdf5 | projets académiques (Dawn FM) |
+| `--c-perso` | #ff9bc8 | projets personnels, codes de piste de la face B (Pink Tape) |
+| `--c-ia` | #a5f5cf | projets IA (Culture II) |
+| `--c-pro` | #ffc06a | expérience pro, « Disques d'or » (Astroworld) |
+| `--encre-scene` | réglé par `site.js` | encre de l'en-tête sur l'accueil |
+| `--fort` / `--onde` / `--sur-fort` | calculés dans `bac()` : la couleur de la pochette, tirée vers la nuit ou vers le couchant | fond, cercles et encre du choix du vinyle |
 
 Le rouge est réservé à ce qui est « en lecture » : l'année en cours, les projets en cours, l'action principale, la diode quand la musique joue.
 
-**La scène prend la couleur de la pochette.** Sur l'accueil (`.p-accueil`), le fond de la page devient `--fond-scene`, la couleur de la pochette au centre assombrie (de 10 % si elle est claire, de 38 % si elle est sombre). Le texte de la scène, la marque, le menu et le burger passent à `--encre-scene`, l'encre de cette pochette (dans l'en-tête, `--blanc`, `--texte-2`, `--texte-3` et `--rouge` sont redéfinis à cette encre). `build.py` vérifie à la génération que le contraste fond / encre est d'au moins 4,5 (`assert contraste(fond, encre) >= 4.5`) : une nouvelle pochette qui échoue casse la génération. La couleur de la barre du navigateur (`theme-color`) suit. Le changement se fait en fondu (0,6 s). Tout ce qui est sous la scène (En quelques mots, Disques d'or, Réalisations à la une, IA, pied de page) retrouve la pochette noire d'un bord à l'autre.
+**Le choix du vinyle prend la couleur de la pochette.** Fond `--fort`, grands cercles `--onde`, texte et en-tête `--sur-fort`. `build.py` vérifie que le contraste fond / encre est d'au moins 4,5 : une pochette qui échoue casse la génération. La couleur de la barre du navigateur (`theme-color`) suit. Après les pochettes, l'accueil retrouve la nuit du reste du site.
 
 ## Typographie
 
-- Voix (titres, texte, navigation, phrases de la scène) : **Archivo**, police variable (graisse 100 à 900, chasse 62 à 125 %). Titres en chasse large (112 à 125 %), h1 en capitales.
+- Voix (titres, texte, navigation, phrases de la scène) : **Archivo**, police variable (graisse 100 à 900, chasse 62 à 125 %). Titres en chasse large (112 à 125 %).
+- Affiche (le nom sur l'accueil et le h1 de chaque page, en minuscules) : **Dela Gothic One**. Jamais plus bas dans la page.
 - Données : **JetBrains Mono**, seulement pour les dates, codes de piste (A1 à A6, B1 à B6), codes de compétences, numéros de projet et de pochette (`01 / 06`), références de catalogue (`VB-01`), tampons et code.
 - **Règle : le mono seulement pour les données.** Une phrase n'est jamais en mono, même sur la scène de l'accueil (corrigé en v6 : les phrases de la scène sont en Archivo).
 - Texte courant à 17 px, interligne 1,65, mesure de 68 caractères maximum.
@@ -52,15 +54,19 @@ Chaque réalisation porte un numéro unique (`NUM` dans `build.py`), le même pa
 - **Structure d'une page** : `.feuille` (en-tête, `main#contenu`, pied) puis, hors de la feuille, `<aside class="lecteur">` : la platine (`.lecteur-platine`) et le panneau vidéo (`.lecteur-video`). Seuls l'en-tête, `main` et le pied changent d'une page à l'autre ; le lecteur reste.
 - **Navigation sans rechargement** (`site.js`) : les liens du site sont chargés par `fetch` (préchargés au survol, au focus ou au toucher), puis `main`, l'en-tête, le pied, le titre, la description et la classe du `body` sont remplacés. `history.pushState` avant l'échange, défilement rétabli au retour arrière, focus sur le h1. En cas d'échec, le lien s'ouvre normalement. Sans JavaScript : de simples liens, pas de platine.
 - **La platine** (`.deck`, viewBox 440 × 400, disque centré en 190/200, une seule pour tout le site) : disque aux couleurs de la page (`PALETTES`, variables `--v1` à `--v4`), étiquette au titre de la page, bras, diode et touche START/STOP. Chaque `main` porte en `data-*` ce que la platine doit savoir de son disque (couleurs, étiquette, angle du bras, morceau).
-  - **Grande** : posée sur l'emplacement `.place-platine` de l'en-tête de la page (colonne de droite ≥ 1000 px, 340 px max ; sous 1000 px, sous l'introduction et la ligne Écouter, `min(62vw, 260px)` ; sur l'accueil, colonne de droite ≥ 1000 px, sous la scène en dessous, `min(72vw, 300px)` ; sur les fiches, `.fiche-deck`). Un petit script en ligne la place avant le premier affichage, sans saut.
+  - **Grande** : posée sur l'emplacement `.place-platine` de l'en-tête de la page (colonne de droite ≥ 1000 px, 340 px max ; sous 1000 px, sous l'introduction et la ligne Écouter, `min(62vw, 260px)` ; sur les fiches, `.fiche-deck`). Un petit script en ligne la place avant le premier affichage, sans saut.
   - **Mini** : dès que plus de 58 % de l'emplacement est sorti par le haut de l'écran, la platine devient un mini lecteur fixe dans le coin bas droit (16 px du bord), de largeur `--mini` : `clamp(96px, gouttière droite libre + marge − 24px, 132px)`, 84 px sous 600 px (12 px du bord). Elle apparaît en fondu (0,42 s). La touche du mini lecteur a une zone de toucher élargie.
   - **Le pied de page réserve la place du mini lecteur** (`padding-bottom: calc(var(--mini) * .91 + 40px)`, 300 px quand la musique joue ; 7,5 rem et 24 rem sous 600 px) au lieu de le pousser sur le contenu.
+- **Couleurs de la platine** : socle et plateau noirs, bras et tête crème, diode corail (choix de Valentin ; le socle crème a été essayé puis abandonné).
 - **Disques par page** (`PALETTES`, couleurs seulement) : Accueil = pressage test (noir, étiquette blanche « PRESSAGE TEST · Valentin Boubil »), Parcours & CV = Graduation (violet, rose), Réalisations et fiches = Astroworld (jaune, bleu ; sur une fiche l'étiquette porte `VB-NN`), IA & projets = Hurry Up Tomorrow (rouge sombre, argent), Apprentissage = Dawn FM (bleu nuit, étiquette bleu clair), Passions = Pink Tape (rose #f28dbb, étiquette prune), Contact = Whole Lotta Red (rouge, noir), 404 = « Sillon rayé ». La pastille de la marque prend la couleur de la page.
-- **Accueil : la scène et le bac** (`.scene`, `.bac`) : nom en très grand (h1 sur deux lignes), une ligne de contexte scolaire, le bac de six pochettes (Réalisations, IA & projets, Apprentissage, Parcours & CV, Passions, Contact), sa légende et ses flèches, puis le pitch et les boutons CV / contact ; la platine à droite (≥ 1000 px) ou sous la scène. La scène occupe la hauteur de l'écran sur grand écran.
-  - Bac en coverflow : la pochette au centre de face, les autres de biais (rotation 38°, reculées en profondeur), un très grand disque de sillons derrière. Flèches rondes de 48 px, compteur `01 / 06` en mono, légende `aria-live` qui nomme la page et ce qu'elle contient. Clavier : flèches, Début, Fin ; une seule tabulation (tabindex mobile) ; flèche précédente désactivée sur la première. On feuillette aussi au doigt, à la souris et à la molette horizontale. Un clic sur une pochette de côté l'amène au centre ; un clic sur celle du centre ouvre la page. La pochette laissée au centre est retenue pendant la visite.
-  - Chaque pochette dessine ce que contient la page, aux couleurs de son album (jamais la vraie pochette) : Réalisations = fenêtres de code (Astroworld), IA & projets = réseau de neurones (Hurry Up Tomorrow), Apprentissage = six jauges (Dawn FM), Parcours & CV = frise et feuille de CV (Graduation), Passions = croches, manette, ballon, globe et repère (Pink Tape), Contact = enveloppe scellée d'une étoile (Whole Lotta Red, #c8161c). Elle porte le titre, un numéro et une courte info ; son disque dépasse à droite (plus encore au survol).
-  - La touche START de la platine joue le disque de la pochette au centre ; la légende sous la platine le dit, avec les vraies icônes de la touche.
-  - Sans JavaScript : une rangée de pochettes qui défile (scroll-snap).
+- **Accueil : le concert** (`.concert`, `.scene`) : nom en Dela Gothic One, la présentation sur un panneau plein (nuit, texte crème, l'essentiel en or) pour rester lisible quoi qu'il passe derrière, le soleil en vinyle qui se couche derrière l'aqueduc des Arceaux, enceintes et projecteurs, et le public vu de dos. Aucun projet n'est caché dans la scène. Deux boutons : « Découvrir » (va aux pochettes) et « Lancer le concert » (voir ci-dessous). Chaque personne est faite de petits SVG séparés (corps, bras) pour que la danse reste fluide.
+- **« Lancer le concert »** (`initSpectacle` et `ouvrirSon` dans `site.js`, `PADS` et `concert_*` dans `build.py`, `dj()` dans `dessins.py`) : noir, zoom, un DJ inventé monte derrière la platine, l'écran géant s'allume. Sept pads, un par page : chacun ouvre une piste du morceau et montre sa page sur l'écran, avec un lien. Les sept allumés : montée jusqu'à la mesure suivante, puis final. Clavier : 1 à 7, Échap pour quitter. S'arrête au défilement, au changement de page, ou si une vidéo YouTube démarre.
+  - Le son est un morceau de Valentin (140 BPM, 16 mesures), découpé par `outils/pistes.py` en sept fichiers de `assets/son` dont la somme redonne le mix. Chargés au clic seulement (2 Mo environ).
+  - Un seul élément animé caché derrière l'écran suffit à faire perdre la fluidité : pendant le concert, ni le soleil, ni les faisceaux, ni les ampoules ne bougent.
+- **Accueil : le choix du vinyle** (`.bac`) : au défilement, un cercle s'ouvre sur sept pochettes (`POCHETTES` : le dessin de ce que contient la page, aux couleurs d'un album, jamais la vraie pochette), une au centre à la fois ; son disque dépasse à droite et tourne avec la musique. Barre noire : écouter, nom de la page, précédente, suivante ; dessous, la description et le lien. Clavier : flèches ; au doigt : glisser. Une pochette de côté vient au centre, celle du centre ouvre la page.
+  - Les hauteurs vont ensemble : `.concert` dans `site.css` et `pas` dans `site.js` (.55 écran par pochette).
+  - La petite platine n'apparaît sur l'accueil qu'avec la musique. Sous 1150 px, la scène et les pochettes se resserrent pour laisser la place à la vidéo.
+  - Sans JavaScript : la scène, puis une grille de pochettes.
 - **En-tête des pages** : titre, introduction, ligne Écouter, actions, et la platine à droite (≥ 1000 px). Parcours & CV garde sa tracklist A1–A6 sous l'en-tête, et son disque porte une bande de sillons par année.
 - **Écouter** (`.ecoute`, `MUSIQUES` dans `build.py`) : sous l'introduction de chaque page de section, un bouton « Écouter » joue une instrumentale de l'album de la page (I Wonder, ASTROTHUNDER, Timeless, Is There Someone Else?, x2, ILoveUIHateU) par le lecteur YouTube (youtube-nocookie), créé seulement au clic : rien n'est chargé ni envoyé à YouTube avant. La chaîne d'origine est créditée. Aucun fichier audio n'est hébergé sur le site.
 - **Musique entre les pages** : la musique continue d'une page à l'autre. Si la nouvelle page a un autre morceau, il s'enchaîne (le disque de la page se pose et sa vidéo remplace la précédente). Quand on coupe, le disque de la page revient sur la platine.
@@ -75,7 +81,7 @@ Chaque réalisation porte un numéro unique (`NUM` dans `build.py`), le même pa
 - **Ordre des réalisations** : Expérience professionnelle, BUT 2, BUT 1, Projets IA et en cours, Projets personnels ; le numéro de chaque ligne suit cet ordre.
 - **Chronologie** (parcours) : frise verticale, l'année en cours en rouge.
 - **IA** : « Ce que j'apprends à construire », trois colonnes Skills / Agents / Automatisations, puis la prochaine étape.
-- **Boutons** : rouge plein pour l'action principale, contour pour les autres, 48 px de haut, rayon 3 px. Sur la scène de l'accueil : plein à l'encre de la pochette, ou contour à cette encre.
+- **Boutons** : rouge plein pour l'action principale, contour pour les autres, 48 px de haut, rayon 3 px. Sur la scène de l'accueil : deux grandes pilules, menthe et nuit.
 - **404** : « Sillon rayé », avec la platine comme partout.
 
 ## Mouvement
@@ -83,9 +89,9 @@ Chaque réalisation porte un numéro unique (`NUM` dans `build.py`), le même pa
 - **Changement de page** (le seul moment de mouvement signé) : le contenu s'efface (0,17 s), le vinyle est soulevé de la platine (fondu et léger agrandissement, 0,26 s), puis le disque suivant descend s'y poser (0,72 s) ; le contenu de la nouvelle page apparaît en fondu (0,42 s, 8 px). La platine elle-même ne recharge jamais : elle glisse jusqu'à sa nouvelle place (0,65 s, `cubic-bezier(.16, 1, .3, 1)`).
 - **Le disque ne tourne que pendant la musique.** Il est seulement posé sinon. Il accélère doucement au lancement et ralentit jusqu'à l'arrêt quand on coupe ; le bras se pose sur le disque à la lecture et se relève à l'arrêt. On peut attraper le disque pour le scratcher.
 - Grande platine / mini lecteur : passage en fondu (0,42 s).
-- Accueil : le bac tourne (0,7 s), le fond et l'encre changent en fondu (0,6 s) ; au survol, le disque sort un peu de sa pochette.
+- Accueil : le public danse dès l'arrivée ; le vinyle, les enceintes, les niveaux et les projecteurs attendent la musique. La scène masquée n'est plus animée.
 - Parcours : survoler ou atteindre au clavier une piste de la tracklist déplace le bras sur sa bande du disque (0,7 s) et la surligne ; en quittant la liste, l'année en cours reste en évidence.
-- `prefers-reduced-motion` : pas de glissement de la platine, pas de vinyle soulevé ni posé, pas de rotation, pas de fondu entre les pages ; le bac saute d'une pochette à l'autre (toutes les transitions et animations CSS sont ramenées à 0).
+- `prefers-reduced-motion` : pas de glissement de la platine, pas de vinyle soulevé ni posé, pas de rotation, pas de fondu entre les pages ; le public ne danse pas, les pochettes se remplacent sans glisser (toutes les transitions et animations CSS sont ramenées à 0).
 - L'animation du disque s'arrête quand l'onglet est masqué ou que le disque est à l'arrêt.
 
 ## Écriture
@@ -100,3 +106,4 @@ Pas de petite étiquette au-dessus des titres, pas de grille de cartes identique
 
 - v4 : bac à disques avec intercalaires en carton ; transition de vue entre documents (`view-transition` cross-document) pour garder la platine en place. Remplacée en v6 par la navigation sans rechargement.
 - v5 : mur de disques sur deux étagères (« Travaux » 3 pochettes, « Profil » 3 pochettes, étiquettes collées sur la tablette, défilement par étagère sous 760 px), disque qui vole de la pochette jusqu'à la platine avant l'ouverture de la page (1,9 s), disque qui quitte la platine vers la droite et arrive par la gauche, grand disque du parcours sur un socle 820 × 760, musique coupée au changement de page, liste de musiques d'accueil A1, A2… (`ACCUEIL_MUSIQUES` dans `contenu.py`, plus lu par `build.py`). Tout cela est remplacé par le bac en coverflow, la platine unique et le vinyle soulevé puis posé.
+- v6 (accueil seulement) : bac de pochettes en coverflow, avec la grande platine à droite et le fond à la couleur de la pochette. Remplacé en décembre 2026 par le concert et le choix du vinyle.

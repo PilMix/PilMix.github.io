@@ -91,6 +91,16 @@
       var b = bloc.querySelector(".ecoute-bouton");
       if (b) b.setAttribute("aria-pressed", String(joue && musique.yt === bloc.dataset.yt));
     });
+    /* à l'accueil : les deux boutons du concert disent si la musique joue */
+    var concert = document.querySelector("[data-concert]"), lire1 = document.querySelector(".bac-lire");
+    if (concert) {
+      concert.classList.toggle("en-lecture", joue);
+      concert.querySelector("span").textContent = joue ? "Arrêter la musique" : "Lancer le concert";
+    }
+    if (lire1) {
+      lire1.classList.toggle("en-lecture", joue);
+      lire1.setAttribute("aria-label", joue ? "Arrêter la musique" : "Écouter le morceau de cette pochette");
+    }
     if (joue) reveiller();
   };
 
@@ -186,6 +196,7 @@
     if (f) f.title = "Lecteur YouTube des instrumentales du portfolio";
   };
   var jouer = function (d) {
+    if (spectacle) spectacle.arreter();   /* jamais deux musiques à la fois */
     musique = d;
     ytAttente = d;
     legende(d);
@@ -218,8 +229,7 @@
   touche.addEventListener("click", function () {
     if (musique) { couper(); return; }
     if (surPlatine && surPlatine.yt) { jouer(surPlatine); return; }
-    var centre = document.querySelector("main .bac .pochette.centre");   /* accueil : le disque de la pochette au centre */
-    if (centre) ecouter(lire(centre));
+    if (bac) ecouter(bac.disque());   /* accueil : le disque de la pochette au centre */
   });
   lecteur.querySelector(".lecteur-arret").addEventListener("click", couper);
   document.addEventListener("click", function (e) {
@@ -489,147 +499,361 @@
     viser(null);
   };
 
-  /* ---------- Accueil : le bac de pochettes ---------- */
-  var bac = null;
+  /* ---------- Le concert : un morceau de Valentin découpé en sept pistes, une par pad ----------
+     Les sept fichiers de assets/son partent ensemble et tournent en boucle ; un pad ne fait qu'ouvrir ou fermer
+     le volume de sa piste, tout reste donc calé. Découpage : outils/pistes.py. */
+  var MESURE = 4 * 60 / 140, BOUCLE = 16 * MESURE, MARGE = .5, VOLUME = 1.3;
+  var sonCharge = null;                                       /* les pistes décodées, gardées pour la prochaine fois */
+  var ouvrirSon = function (pistes) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var ctx = new AC(), filtre = ctx.createBiquadFilter(), sortie = ctx.createGain(), mesureur = ctx.createAnalyser();
+    filtre.type = "lowpass"; filtre.frequency.value = 20000;
+    sortie.gain.value = VOLUME;
+    mesureur.fftSize = 1024; mesureur.smoothingTimeConstant = .72;
+    filtre.connect(sortie); sortie.connect(mesureur); mesureur.connect(ctx.destination);
+    if (ctx.state === "suspended") ctx.resume();
+    var volumes = [], debut = 0, ferme = false, bruit = null;
+    if (!sonCharge) {
+      sonCharge = Promise.all(pistes.map(function (n) {
+        return fetch("assets/son/concert-" + n + ".mp3").then(function (rep) {
+          if (!rep.ok) throw new Error("piste absente");
+          return rep.arrayBuffer();
+        }).then(function (o) { return new Promise(function (ok, non) { ctx.decodeAudioData(o, ok, non); }); });
+      }));
+      sonCharge.catch(function () { sonCharge = null; });
+    }
+    var pret = sonCharge.then(function (tampons) {
+      if (ferme) return false;
+      debut = ctx.currentTime + .06;
+      tampons.forEach(function (t, i) {
+        var src = ctx.createBufferSource(), g = ctx.createGain();
+        src.buffer = t; src.loop = true; src.loopStart = MARGE; src.loopEnd = MARGE + BOUCLE;
+        g.gain.value = 0;
+        src.connect(g); g.connect(filtre);
+        src.start(debut, MARGE);
+        volumes[i] = g.gain;
+      });
+      return true;
+    });
+    pret.catch(function () {});   /* l'échec est annoncé au moment où l'écran s'allume */
+    return {
+      pret: pret,
+      mesureur: mesureur,
+      regler: function (niveaux) {
+        volumes.forEach(function (v, i) { v.setTargetAtTime(niveaux[i], ctx.currentTime, .012); });
+      },
+      /* la montée : le son se referme et un souffle grandit jusqu'à la prochaine mesure. Renvoie l'attente en ms. */
+      monter: function () {
+        var t = ctx.currentTime, fin = debut + Math.ceil((t - debut) / MESURE + .55) * MESURE;
+        filtre.frequency.cancelScheduledValues(t);
+        filtre.frequency.setValueAtTime(9000, t);
+        filtre.frequency.exponentialRampToValueAtTime(240, fin - .03);
+        filtre.frequency.setValueAtTime(20000, fin);
+        var n = Math.ceil((fin - t) * ctx.sampleRate), tampon = ctx.createBuffer(1, n, ctx.sampleRate), c = tampon.getChannelData(0);
+        for (var i = 0; i < n; i++) c[i] = Math.random() * 2 - 1;
+        var src = ctx.createBufferSource(), bande = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = tampon; bande.type = "bandpass"; bande.Q.value = 1.1;
+        bande.frequency.setValueAtTime(400, t); bande.frequency.exponentialRampToValueAtTime(7000, fin);
+        g.gain.setValueAtTime(.0008, t); g.gain.exponentialRampToValueAtTime(.09, fin - .04); g.gain.linearRampToValueAtTime(0, fin);
+        src.connect(bande); bande.connect(g); g.connect(sortie);
+        src.start(t);
+        bruit = g;
+        return (fin - t) * 1000;
+      },
+      annuler: function () {
+        var t = ctx.currentTime;
+        filtre.frequency.cancelScheduledValues(t); filtre.frequency.setTargetAtTime(20000, t, .03);
+        if (bruit) { bruit.gain.cancelScheduledValues(t); bruit.gain.setTargetAtTime(0, t, .03); bruit = null; }
+      },
+      fermer: function () {
+        ferme = true;
+        sortie.gain.setTargetAtTime(0, ctx.currentTime, .12);
+        setTimeout(function () { ctx.close(); }, 700);
+      }
+    };
+  };
+
+  var initSpectacle = function (main, sur, items) {
+    var q = function (s) { return main.querySelector(s); };
+    var scene = q(".scene"), geant = q(".geant"), etatPads = q(".pads-etat"), confettis = q(".confettis"), lien = q(".geant-lien");
+    var pads = Array.prototype.slice.call(main.querySelectorAll(".pad[data-piste]"));
+    var barres = Array.prototype.slice.call(main.querySelectorAll(".barre"));
+    var enScene = false, son = null, minuteurs = [], affichee = -1, finMontee = 0, finBras = 0, finAnime = 0, image = 0;
+    var plusTard = function (f, ms) { minuteurs.push(setTimeout(f, calme.matches ? 0 : ms)); };
+    var allumes = function () { return pads.filter(function (p) { return p.getAttribute("aria-pressed") === "true"; }).length; };
+    var afficher = function (e) {
+      ["--fort", "--onde", "--sur-fort"].forEach(function (v, k) { geant.style.setProperty(v, e.couleurs[k]); });
+      q(".geant-art").replaceChildren(e.art);
+      q(".geant-piste").textContent = e.piste;
+      q(".geant-titre").textContent = e.titre;
+      q(".geant-desc").textContent = e.desc;
+      lien.firstElementChild.textContent = e.action;
+      lien.setAttribute("href", e.href);
+      geant.classList.remove("change"); void geant.offsetWidth; geant.classList.add("change");
+    };
+    var montrer = function (i) {
+      var li = items[i], d = li.dataset;
+      affichee = i;
+      pads.forEach(function (p, k) { p.classList.toggle("vu", k === i); });
+      afficher({
+        couleurs: ["--fort", "--onde", "--sur-fort"].map(function (v) { return li.style.getPropertyValue(v); }),
+        art: li.querySelector(".pochette-art").cloneNode(true), piste: "Piste " + (i + 1) + " · " + pads[i].dataset.son,
+        titre: d.nom, desc: d.desc, action: d.action, href: li.querySelector("a").getAttribute("href")
+      });
+    };
+    var montrerFinal = function () {
+      var art = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      art.setAttribute("viewBox", "0 0 100 100");
+      art.innerHTML = '<rect width="100" height="100" fill="#1f0d29"/>' + pads.map(function (p, i) {
+        var h = [38, 56, 30, 70, 48, 62, 34][i];
+        return '<rect x="' + (11 + i * 11.6) + '" y="' + (50 - h / 2) + '" width="8" height="' + h + '" rx="2" fill="' + p.style.getPropertyValue("--pad") + '"/>';
+      }).join("");
+      affichee = -1;
+      pads.forEach(function (p) { p.classList.remove("vu"); });
+      afficher({ couleurs: ["#ff5f45", "#ff7c4e", "#1f0d29"], art: art, piste: "Final · 7 pistes sur 7", titre: "Le morceau est complet",
+        desc: "Composé par Valentin sur FL Studio.", action: "Voir ses compositions", href: "realisations/composition-musicale.html" });
+    };
+    var regler = function () {
+      var n = allumes();
+      etatPads.textContent = n === 7 ? "7 pistes sur 7 : ça monte…" : n + (n > 1 ? " pistes" : " piste") + " sur 7. Allumez les sept pour le final.";
+      if (son) son.regler(pads.map(function (p) {
+        return p.getAttribute("aria-pressed") !== "true" ? 0 : 1 + (p.dataset.seul - 1) * (7 - n) / 6;   /* seule, une piste est un peu montée ; à sept, le mix est celui d'origine */
+      }));
+    };
+    var lancerConfettis = function () {
+      if (calme.matches) return;
+      var couleurs = pads.map(function (p) { return p.style.getPropertyValue("--pad"); }), h = "";
+      for (var i = 0, n = window.innerWidth < 600 ? 22 : 44; i < n; i++) {
+        h += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;background:" + couleurs[i % 7] + ";--t:" + (2.2 + Math.random() * 1.8).toFixed(2) + "s;--d:" +
+          (Math.random() * .7).toFixed(2) + "s;--x:" + (Math.random() * 160 - 80).toFixed(0) + "px;--r:" + (Math.random() * 1400 - 700).toFixed(0) + 'deg"></i>';
+      }
+      confettis.innerHTML = h;
+      plusTard(function () { confettis.replaceChildren(); }, 5000);
+    };
+    var annulerFinal = function () {
+      clearTimeout(finMontee); finMontee = 0;
+      if (scene.classList.contains("monte") && son) son.annuler();
+      scene.classList.remove("monte", "final");
+    };
+    var preparerFinal = function () {
+      scene.classList.add("monte", "leve");
+      clearTimeout(finBras);
+      finMontee = setTimeout(function () {
+        finMontee = 0;
+        scene.classList.remove("monte");
+        scene.classList.add("final");
+        montrerFinal();
+        etatPads.textContent = "7 pistes sur 7 : le morceau est complet.";
+        lancerConfettis();
+      }, son && scene.classList.contains("bat") ? son.monter() : 900);
+    };
+    /* un pad éteint s'allume et montre sa page ; un pad allumé la remontre ; touché une fois de plus, il s'éteint */
+    var toucher = function (i) {
+      if (!enScene || !scene.classList.contains("lumieres")) return;
+      var p = pads[i], allume = p.getAttribute("aria-pressed") === "true";
+      if (allume && affichee !== i) { montrer(i); return; }
+      p.setAttribute("aria-pressed", String(!allume));
+      annulerFinal();
+      if (!allume) montrer(i);
+      regler();
+      scene.classList.add("leve");
+      clearTimeout(finBras);
+      if (!allume && allumes() === 7) preparerFinal();
+      else finBras = setTimeout(function () { scene.classList.remove("leve"); }, 620);
+    };
+    /* les six barres de la platine suivent le vrai son */
+    var bandes = [2, 4, 8, 18, 48, 130, 340], niveaux = null;
+    var suivreSon = function () {
+      if (!enScene || !son) return;
+      niveaux = niveaux || new Uint8Array(son.mesureur.frequencyBinCount);
+      son.mesureur.getByteFrequencyData(niveaux);
+      barres.forEach(function (b, k) {
+        var m = 0;
+        for (var j = bandes[k]; j < bandes[k + 1]; j++) m = Math.max(m, niveaux[j]);
+        var v = "scaleY(" + (Math.max(1, Math.round(Math.pow(m / 255, 1.6) * 16)) / 16) + ")";   /* 16 crans, comme des diodes : on ne redessine que si un cran change */
+        if (b.dataset.v !== v) { b.dataset.v = v; b.style.transform = v; }
+      });
+      image = requestAnimationFrame(suivreSon);
+    };
+    var arreter = function (garderFocus) {
+      if (!enScene) return;
+      enScene = false;
+      scene.classList.add("anime"); void scene.offsetWidth;
+      minuteurs.splice(0).forEach(clearTimeout);
+      annulerFinal();
+      clearTimeout(finBras);
+      cancelAnimationFrame(image);
+      clearTimeout(finAnime);
+      if (son) { son.fermer(); son = null; }
+      barres.forEach(function (b) { b.style.transform = ""; delete b.dataset.v; });
+      confettis.replaceChildren();
+      scene.classList.remove("en-concert", "extinction", "dj-la", "lumieres", "bat", "leve");
+      finAnime = setTimeout(function () { scene.classList.remove("anime"); }, 1500);
+      entete();
+      if (garderFocus) q("[data-concert]").focus({ preventScroll: true });
+    };
+    var entete = function () { window.dispatchEvent(new Event("resize")); };   /* redessine l'en-tête aux couleurs du moment */
+    var demarrer = function () {
+      if (enScene) return;
+      enScene = true;
+      clearTimeout(finAnime);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      pads.forEach(function (p) { p.setAttribute("aria-pressed", "false"); });
+      try { son = ouvrirSon(pads.map(function (p) { return p.dataset.piste; })); } catch (err) { son = null; }
+      var ici = son, rate = function () { if (enScene && son === ici) { etatPads.textContent = "Le son n'a pas pu être chargé, mais les pads montrent toujours les pages."; if (son) son.fermer(); son = null; } };
+      montrer(0);
+      etatPads.textContent = "Le son arrive…";
+      scene.classList.add("anime"); void scene.offsetWidth;
+      scene.classList.add("en-concert", "extinction");
+      entete();
+      finAnime = setTimeout(function () { scene.classList.remove("anime"); }, 2800);   /* entrée finie : les dessins agrandis redeviennent nets */
+      plusTard(function () { scene.classList.add("dj-la"); }, 650);
+      plusTard(function () { scene.classList.add("leve"); }, 1250);
+      plusTard(function () {
+        scene.classList.remove("extinction", "leve");
+        scene.classList.add("lumieres");
+        pads[0].setAttribute("aria-pressed", "true");
+        pads[0].focus({ preventScroll: true });
+        if (!son) { rate(); return; }
+        ici.pret.then(function (ok) {
+          if (!ok || !enScene || son !== ici) return;
+          scene.classList.add("bat");
+          regler();
+          suivreSon();
+        }).catch(rate);
+      }, 1900);
+    };
+    pads.forEach(function (p, i) { sur(p, "click", function () { toucher(i); }); });
+    sur(q(".pad-quitter"), "click", function () { arreter(true); });
+    sur(document, "keydown", function (e) {     /* clavier : 1 à 7 pour les pads, Échap pour quitter */
+      if (!enScene || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      var m = /^(?:Digit|Numpad)([1-7])$/.exec(e.code);
+      if (m) { e.preventDefault(); toucher(m[1] - 1); }
+      else if (e.key === "Escape" && !document.querySelector(".menu[open]")) arreter(true);
+    });
+    return { demarrer: demarrer, arreter: arreter, enScene: function () { return enScene; } };
+  };
+
+  /* ---------- Accueil : la scène du concert, puis le choix du vinyle au défilement ---------- */
+  var bac = null, quitter = [], spectacle = null;
   var couleurNavigateur = function (c) {
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", c);
   };
-  var suivreMusique = 0;
-  var initBac = function (main, premier) {
-    var el = main.querySelector(".bac");
-    if (!el) { bac = null; couleurNavigateur("#0c0c0d"); return; }
-    var liste = el.querySelector(".bac-liste");
+  var initConcert = function (main) {
+    quitter.splice(0).forEach(function (f) { f(); });   /* on quitte la page précédente : ses écouteurs s'en vont */
+    bac = null;
+    spectacle = null;
+    var concert = main.querySelector(".concert");
+    if (!concert) { couleurNavigateur("#1f0d29"); return; }
+    var sur = function (cible, type, f, opt) {
+      cible.addEventListener(type, f, opt);
+      quitter.push(function () { cible.removeEventListener(type, f, opt); });
+    };
+    var borner = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+    var q = function (s) { return main.querySelector(s); };
+    var plateau = q(".plateau"), scene = q(".scene"), nav = q(".bac"), liste = q(".bac-liste");
+    var entete = document.querySelector(".entete");
     var items = Array.prototype.slice.call(liste.children);
-    var liens = items.map(function (li) { return li.querySelector(".pochette-lien"); });
-    var n = items.length;
-    var compteur = el.querySelector(".bac-compteur"), desc = el.querySelector(".bac-desc");
-    var prec = el.querySelector(".bac-prec"), suiv = el.querySelector(".bac-suiv");
-    var courant = 0, anime = !premier;
-    var boucle = function (i) { return ((Math.round(i) % n) + n) % n; };
-    var rendre = function (p) {   /* en boucle : chaque pochette prend le plus court chemin vers le centre */
-      items.forEach(function (li, i) {
-        var d = ((i - p) % n + n) % n;
-        if (d >= n / 2) d -= n;
-        var ad = Math.abs(d);
-        li.style.setProperty("--d", d.toFixed(3));
-        li.style.setProperty("--ad", ad.toFixed(3));
-        li.style.zIndex = String(100 - Math.round(ad * 10));
-      });
-    };
+    var liens = items.map(function (li) { return li.querySelector("a"); });
+    var prec = q(".bac-prec"), suiv = q(".bac-suiv");
+    var live = spectacle = initSpectacle(main, sur, items);
+    quitter.push(function () { live.arreter(); });
+    var pas = .55;                /* même valeur que la hauteur de .concert dans site.css */
+    var courant = -1, ouvert = false, prevu = false, suivi = 0, focusVoulu = false;
+    var couleur = function (li, v) { return li.style.getPropertyValue(v); };
+    var hauteur = function () { return plateau.offsetHeight; };
     var aller = function (i) {
-      courant = boucle(i);
-      rendre(courant);
-      items.forEach(function (li, k) {
-        li.classList.toggle("centre", k === courant);
-        liens[k].tabIndex = k === courant ? 0 : -1;
+      i = borner(i, 0, items.length - 1);
+      window.scrollTo({ top: concert.offsetTop + hauteur() * (1 + i * pas), behavior: calme.matches ? "instant" : "smooth" });
+    };
+    var choisir = function (i) {
+      if (i === courant) return;
+      courant = i;
+      items.forEach(function (x, k) { x.classList.toggle("centre", k === i); });
+      var li = items[i], d = li.dataset;
+      ["--fort", "--onde", "--sur-fort"].forEach(function (v) { nav.style.setProperty(v, couleur(li, v)); });
+      q(".bac-nom").textContent = d.nom;
+      q(".bac-morceau").textContent = d.morceau + " · " + d.artiste;
+      q(".bac-desc").textContent = d.desc;
+      q(".bac-ouvrir span").textContent = d.action;
+      q(".bac-ouvrir").setAttribute("href", liens[i].getAttribute("href"));
+      prec.disabled = i === 0;
+      suiv.disabled = i === items.length - 1;
+      liens.forEach(function (a, k) { a.tabIndex = k === i ? 0 : -1; });
+      if (!musique) poser(lire(li), false);
+      clearTimeout(suivi);        /* avec musique, le morceau suit la pochette sur laquelle on s'arrête */
+      suivi = setTimeout(function () { if (ouvert && musique && musique.yt !== d.yt) ecouter(lire(li)); }, 700);
+    };
+    var dessiner = function () {
+      prevu = false;
+      if (!concert.isConnected) return;   /* on a changé de page entre-temps */
+      var y = (window.scrollY - concert.offsetTop) / hauteur();
+      var p = borner(y / .92, 0, 1), o = borner((y - .5) / .5, 0, 1);
+      if (calme.matches) p = o = y > .5 ? 1 : 0;
+      if (y > .3 && live.enScene()) live.arreter();   /* on descend vers les pochettes : le concert s'arrête */
+      ouvert = o > .98;
+      scene.style.setProperty("--p", p.toFixed(4));
+      nav.style.setProperty("--o", o.toFixed(4));
+      nav.classList.toggle("ouvert", o > 0);
+      scene.classList.toggle("partie", ouvert);
+      scene.inert = o > .6;
+      nav.inert = o < .6;
+      var pos = borner((y - 1) / pas, 0, items.length - 1), proche = Math.round(pos);
+      if (calme.matches) pos = proche;
+      else { var f = pos - Math.floor(pos); pos = Math.floor(pos) + (f < .5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2); }   /* chaque pochette marque un temps au centre */
+      items.forEach(function (li, i) {
+        var d = i - pos, a = Math.abs(d), s = d < 0 ? -1 : 1;
+        var x = s * (Math.min(a, 1) * 104 + Math.max(a - 1, 0) * 62);
+        li.style.transform = "translate(" + x.toFixed(2) + "%," + (Math.min(a, 1) * 5).toFixed(2) + "%) rotate(" + (borner(d, -1, 1) * 7).toFixed(2) + "deg) scale(" + (1 - Math.min(a, 1) * .44).toFixed(4) + ")";
+        li.style.zIndex = 50 - Math.round(a * 5);
+        li.style.visibility = a > 3 ? "hidden" : "";
       });
-      var li = items[courant];
-      compteur.textContent = deux(courant + 1) + " / " + deux(n);
-      var b = document.createElement("b"); b.textContent = li.dataset.nom;
-      desc.replaceChildren(b, " · " + li.dataset.desc);
-      if (!musique) poser(lire(li), anime);   /* sans musique, le disque de la pochette au centre se pose sur la platine */
-      else if (li.dataset.yt && li.dataset.yt !== musique.yt) {   /* avec musique, le morceau suit la pochette au centre */
-        clearTimeout(suivreMusique);
-        suivreMusique = setTimeout(function () { if (bac && musique) ecouter(lire(items[courant])); }, 650);
-      }
-      document.body.style.setProperty("--fond-scene", li.dataset.fond);
-      document.body.style.setProperty("--encre-scene", li.dataset.encre);
-      couleurNavigateur(li.dataset.fond);
-      try { sessionStorage.setItem("bac", String(courant)); } catch (err) { /* stockage indisponible */ }
+      choisir(proche);
+      var fini = window.scrollY > concert.offsetTop + concert.offsetHeight - hauteur() + 4;   /* les pochettes s'en vont : le menu prend son fond noir */
+      entete.classList.toggle("pleine", fini);
+      if (fini) entete.style.removeProperty("--encre-scene");
+      else entete.style.setProperty("--encre-scene", o > .6 ? couleur(items[courant], "--sur-fort") : live.enScene() ? "#fff3d8" : "#1f0d29");
+      couleurNavigateur(fini ? "#1f0d29" : o > .6 ? couleur(items[courant], "--fort") : live.enScene() ? "#5a2036" : "#ff5f45");
+      if (ouvert && focusVoulu) { focusVoulu = false; liens[courant].focus({ preventScroll: true }); }
     };
-    el.classList.add("bac-3d");
-    var retenu = 0;
-    try { retenu = parseInt(sessionStorage.getItem("bac"), 10) || 0; } catch (err) { /* stockage indisponible */ }
-    if (premier && retenu) {           /* retour sur le site : la pochette laissée au centre, sans animation */
-      racine.classList.add("sans-transition");
-      aller(retenu);
-      requestAnimationFrame(function () { requestAnimationFrame(function () { racine.classList.remove("sans-transition"); }); });
-    } else aller(retenu);
-    anime = true;
-
-    prec.addEventListener("click", function () { aller(courant - 1); });
-    suiv.addEventListener("click", function () { aller(courant + 1); });
-
-    /* glisser au doigt ou à la souris */
-    var id = null, x0 = 0, p0 = 0, bouge = false, vx = 0, xp = 0, tp = 0, centreAvant = -1;
-    var pas = function () { return items[0].offsetWidth * 0.78 || 200; };
-    liste.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0) return;
-      id = e.pointerId; x0 = xp = e.clientX; tp = performance.now(); p0 = courant; bouge = false; vx = 0;
-      centreAvant = courant;
+    var demander = function () { if (!prevu) { prevu = true; requestAnimationFrame(dessiner); } };
+    var basculer = function () { if (musique) couper(); else ecouter(lire(items[courant])); };
+    sur(window, "scroll", demander, { passive: true });
+    sur(window, "resize", demander);
+    sur(q(".entree a"), "click", function (e) { e.preventDefault(); focusVoulu = true; aller(0); });
+    sur(q("[data-concert]"), "click", function () { if (musique) couper(); else live.demarrer(); });
+    sur(q(".bac-lire"), "click", basculer);
+    sur(prec, "click", function () { aller(courant - 1); });
+    sur(suiv, "click", function () { aller(courant + 1); });
+    sur(liste, "click", function (e) {        /* une pochette de côté vient au centre, celle du centre s'ouvre */
+      var i = items.indexOf(e.target.closest(".bac-item"));
+      if (i !== -1 && i !== courant) { e.preventDefault(); aller(i); }
     });
-    liste.addEventListener("pointermove", function (e) {
-      if (e.pointerId !== id) return;
-      var dx = e.clientX - x0;
-      if (!bouge && Math.abs(dx) > 8) {
-        bouge = true;
-        el.classList.add("glisse");
-        try { liste.setPointerCapture(id); } catch (err) { /* déjà relâché */ }
-      }
-      if (!bouge) return;
-      var t = performance.now();
-      if (t > tp) vx = (e.clientX - xp) / (t - tp);
-      xp = e.clientX; tp = t;
-      rendre(p0 - dx / pas());
-    });
-    var lacher = function (e) {
-      if (e.pointerId !== id) return;
-      id = null;
-      if (!bouge) return;
-      el.classList.remove("glisse");
-      aller(Math.round(p0 - (e.clientX - x0) / pas() - vx * 180 / pas()));
-      setTimeout(function () { bouge = false; }, 0);
-    };
-    liste.addEventListener("pointerup", lacher);
-    liste.addEventListener("pointercancel", lacher);
-    liste.addEventListener("dragstart", function (e) { e.preventDefault(); });
-    liste.addEventListener("mousedown", function (e) { e.preventDefault(); });   /* pas de focus ni de sélection au clic */
-    liste.addEventListener("click", function (e) {
-      var a = e.target.closest(".pochette-lien");
-      if (!a) return;
-      var i = liens.indexOf(a), avant = centreAvant;
-      centreAvant = -1;
-      if (bouge) { e.preventDefault(); return; }
-      if (avant !== -1 && i !== avant) { e.preventDefault(); aller(i); }   /* pochette de côté : on l'amène au centre */
-    });
-    liste.addEventListener("focusin", function (e) {
-      var i = liens.indexOf(e.target);
-      if (i !== -1 && i !== courant) aller(i);
-    });
-
-    /* molette ou pavé tactile, de gauche à droite */
-    var cumul = 0, verrou = 0;
-    liste.addEventListener("wheel", function (e) {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    sur(document, "keydown", function (e) {   /* les flèches du clavier feuillettent les pochettes */
+      if (!ouvert || e.altKey || e.ctrlKey || e.metaKey) return;
+      var actif = document.activeElement;
+      if (actif && actif !== document.body && !nav.contains(actif) && !actif.matches("h1")) return;
+      var i = { ArrowLeft: courant - 1, ArrowRight: courant + 1 }[e.key];
+      if (i === undefined) return;
       e.preventDefault();
-      cumul += e.deltaX;
-      var t = performance.now();
-      if (Math.abs(cumul) > 40 && t > verrou) { aller(courant + (cumul > 0 ? 1 : -1)); cumul = 0; verrou = t + 380; }
-    }, { passive: false });
-
-    bac = {
-      el: el,
-      aller: function (i, focus) {
-        aller(i);
-        if (focus) liens[courant].focus({ preventScroll: true });
-      },
-      courant: function () { return courant; },
-      disque: function () { return lire(items[courant]); },
-      n: n
-    };
+      if (liens.indexOf(actif) !== -1) nav.querySelector(".bac-ouvrir").focus({ preventScroll: true });
+      aller(i);
+    });
+    var x0 = null;                            /* au doigt : on feuillette aussi de côté */
+    sur(nav, "touchstart", function (e) { x0 = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    sur(nav, "touchend", function (e) {
+      if (!x0) return;
+      var dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1];
+      x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) aller(courant + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    quitter.push(function () { clearTimeout(suivi); });
+    bac = { disque: function () { return lire(items[Math.max(courant, 0)]); } };
+    dessiner();
   };
-  /* les flèches du clavier feuillettent le bac (sauf dans un champ ou un autre contrôle) */
-  document.addEventListener("keydown", function (e) {
-    if (!bac || e.altKey || e.ctrlKey || e.metaKey) return;
-    var actif = document.activeElement;
-    var dansBac = bac.el.contains(actif);
-    if (!dansBac && actif && actif !== document.body && !actif.matches("h1")) return;
-    var cible = { ArrowLeft: bac.courant() - 1, ArrowRight: bac.courant() + 1, Home: 0, End: bac.n - 1 }[e.key];
-    if (cible === undefined || (!dansBac && (e.key === "Home" || e.key === "End"))) return;
-    e.preventDefault();
-    bac.aller(cible, dansBac && actif.classList.contains("pochette-lien"));
-  });
+
 
   /* ---------- À chaque page ---------- */
   var initPage = function (avant, premier) {
@@ -643,7 +867,7 @@
     } else if (!accueil) poser(disquePage, !premier);
     initFiltres(main);
     initTracklist(main);
-    initBac(main, premier);
+    initConcert(main);
     majCommandes();
     placer(avant);
   };

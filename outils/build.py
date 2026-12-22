@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contenu as C  # noqa: E402
+import dessins as D  # noqa: E402
 
 # Empreinte des fichiers : le navigateur recharge la feuille et le script dès qu'ils changent (pas de mélange d'anciennes et de nouvelles versions).
 _RACINE = Path(__file__).resolve().parent.parent
@@ -44,14 +45,14 @@ def plain(s):
     return html.escape(re.sub(r"\[\[(.+?)\]\]", r"\1", re.sub(r"<[^>]+>", "", s)))
 
 
-def mini_disque(taille=26, etiquette="#e3262b", classe="marque-disque"):
+def mini_disque(taille=26, etiquette="#ff5f45", classe="marque-disque"):
     """Petit vinyle : disque noir, sillons, étiquette colorée."""
     return (f'<svg class="{classe}" width="{taille}" height="{taille}" viewBox="0 0 32 32" aria-hidden="true">'
-            '<circle cx="16" cy="16" r="15.5" fill="#050505" stroke="#3e3a3b"/>'
-            '<circle cx="16" cy="16" r="12" fill="none" stroke="#2a2728" stroke-width=".8"/>'
-            '<circle cx="16" cy="16" r="9.5" fill="none" stroke="#2a2728" stroke-width=".8"/>'
-            f'<circle cx="16" cy="16" r="6" fill="{etiquette}"/><circle cx="16" cy="16" r="1.4" fill="#050505"/>'
-            '<path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#f3f2ee" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>')
+            '<circle cx="16" cy="16" r="15.5" fill="#12061a" stroke="#8a6496"/>'
+            '<circle cx="16" cy="16" r="12" fill="none" stroke="#553c5e" stroke-width=".8"/>'
+            '<circle cx="16" cy="16" r="9.5" fill="none" stroke="#553c5e" stroke-width=".8"/>'
+            f'<circle cx="16" cy="16" r="6" fill="{etiquette}"/><circle cx="16" cy="16" r="1.4" fill="#12061a"/>'
+            '<path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#fff3d8" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>')
 
 
 def symbole(cat, taille=18):
@@ -99,6 +100,8 @@ ICONES = {
     "geo": '<circle cx="12" cy="12" r="9" fill="none"/><ellipse cx="12" cy="12" rx="4" ry="9" fill="none"/><path d="M3 12h18" fill="none"/>',
     "lecture": '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
     "pause": '<path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/>',
+    "suivant": '<path d="M5 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M18.5 5v14" fill="none" stroke-width="2.6"/>',
+    "precedent": '<path d="M19 5v14L9 12z" fill="currentColor" stroke="none"/><path d="M5.5 5v14" fill="none" stroke-width="2.6"/>',
     "lieu": '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" fill="none"/><circle cx="12" cy="9.5" r="2.5" fill="none"/>',
 }
 
@@ -141,7 +144,9 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
         liens.append(f'<li><a href="{r}{href}"{courant}>{lib}</a></li>')
     nav = "".join(liens)
     cle = deck or PAGE_CLE.get(actif) or "accueil"
-    marque = mini_disque(etiquette=PALETTES[cle]["v1"] if cle != "accueil" else "#e3262b")
+    # l'étiquette du logo : la cire du disque de la page, ou son étiquette quand la cire est trop sombre pour la nuit
+    q = PALETTES[cle]
+    marque = mini_disque(etiquette="#ff5f45" if cle == "accueil" else q["v1"] if contraste(q["v1"], NUIT) >= 3 else q["v2"])
     entete_page = '<header class="page-tete">'
     if entete_page in corps:
         debut = corps.index(entete_page)
@@ -156,7 +161,7 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="dark">
-<style>html{{background:#0c0c0d}}</style>
+<style>html{{background:#1f0d29}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titre}</title>
 <meta name="description" content="{html.escape(description)}">
@@ -164,9 +169,10 @@ def page(nom_fichier, titre, description, corps, racine="", actif=None, classe="
 <meta property="og:title" content="{titre}">
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0c0c0d">
+<meta name="theme-color" content="#1f0d29">
 <link rel="icon" href="{r}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{r}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{r}assets/fonts/dela-gothic-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/css/site.css?v={VERSION['css']}">
 <script>document.documentElement.classList.add("js")</script>
 <script src="{r}assets/js/site.js?v={VERSION['js']}" defer></script>
@@ -502,8 +508,9 @@ def _lum(hexa):
     return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
 
 
-def _assombrir(hexa, k):
-    return "#" + "".join(f"{round(int(hexa[i:i + 2], 16) * (1 - k)):02x}" for i in (1, 3, 5))
+def melange(a, b, k):
+    """La couleur a, teintée de b (k entre 0 et 1)."""
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - k) + int(b[i:i + 2], 16) * k):02x}" for i in (1, 3, 5))
 
 
 def contraste(a, b):
@@ -511,56 +518,68 @@ def contraste(a, b):
     return (la + .05) / (lb + .05)
 
 
-def bac():
-    """L'accueil : les six pages en pochettes, dans un bac qu'on feuillette. Le fond prend la couleur
-    de la pochette au centre ; un clic sur elle ouvre la page. Sans JavaScript, c'est une rangée qui défile."""
+NUIT, CREME = "#1f0d29", "#fff3d8"      # --noir et --blanc de site.css
+
+
+def pochettes_accueil():
+    """Les sept pages en pochettes : (clé, lien, nom, petite ligne de la pochette, description, action)."""
     n_ia = sum(1 for r in C.REALISATIONS if r["cat"] == "ia")
     n_cours = sum(1 for r in C.REALISATIONS if r["en_cours"])
-    disques = [
-        ("accueil", "presentation.html", "Accueil", "Valentin Boubil · BUT 2",
-         "Valentin en quelques mots, ses disques d'or et les réalisations à la une."),
-        ("realisations", "realisations.html", "Réalisations", f"{len(C.REALISATIONS)} réalisations",
-         "Les projets du BUT, les projets perso et l'expérience pro, avec leurs preuves."),
+    n = len(C.REALISATIONS)
+    return [
+        ("accueil", "presentation.html", "Présentation", "Valentin Boubil · BUT 2",
+         "Valentin en quelques mots, ses disques d'or et les réalisations à la une.", "Lire la présentation"),
+        ("realisations", "realisations.html", "Réalisations", f"{n} réalisations",
+         "Les projets du BUT, les projets perso et l'expérience pro, avec leurs preuves.", f"Voir les {n} réalisations"),
         ("ia", "ia.html", "IA & projets", f"{n_ia} projets IA · {n_cours} en cours",
-         "Les projets menés avec l'IA, et ce qui s'apprend en les construisant."),
+         "Les projets menés avec l'IA, et ce qui s'apprend en les construisant.", f"Voir les {n_ia} projets IA"),
         ("apprentissage", "apprentissage.html", "Apprentissage", "Compétences C2, C3, C4",
-         "Le portfolio d'apprentissage : les compétences du parcours IAMSI et leurs preuves."),
+         "Le portfolio d'apprentissage : les compétences du parcours IAMSI et leurs preuves.", "Voir les compétences"),
         ("parcours", "parcours.html", "Parcours & CV", "6 pistes · CV en PDF",
-         "Le parcours piste par piste, le projet professionnel et le CV."),
+         "Le parcours piste par piste, le projet professionnel et le CV.", "Voir le parcours"),
         ("passions", "passions.html", "Passions", f"Face B · {len(C.PASSIONS)} pistes",
-         "Jeux vidéo, montage vidéo, musique, sport, manga et GeoGuessr."),
+         "Jeux vidéo, montage vidéo, musique, sport, manga et GeoGuessr.", "Voir les passions"),
         ("contact", "contact.html", "Contact", "E-mail · LinkedIn · GitHub",
-         "Pour une alternance, un projet ou une question."),
+         "Pour une alternance, un projet ou une question.", "Me contacter"),
     ]
+
+
+def bac():
+    """Le choix du vinyle : une pochette par page, son disque qui dépasse. Sans JavaScript, une grille de liens."""
     items = []
-    for i, (cle, href, titre, info, desc) in enumerate(disques):
-        encre, album, artiste, art = POCHETTES[cle]
+    for i, (cle, href, nom, info, desc, action) in enumerate(pochettes_accueil(), start=1):
+        encre, _, _, art = POCHETTES[cle]
         couleur = {"contact": "#c8161c", "accueil": "#3a3a3d"}.get(cle, PALETTES[cle]["v1"])
-        fond = _assombrir(couleur, .1 if _lum(couleur) > .3 else .38)
-        assert contraste(fond, encre) >= 4.5, (cle, fond, encre, contraste(fond, encre))
-        n = f"{i + 1:02d}"
+        # le fond : la couleur de la pochette, rapprochée de celles du concert
+        if _lum(couleur) > .3:
+            fond, onde, texte = melange(couleur, "#ff7c4e", .3), melange(couleur, "#fff0b8", .25), NUIT
+        else:
+            fond, onde, texte = melange(couleur, NUIT, .55), melange(couleur, NUIT, .25), CREME
+        assert min(contraste(fond, texte), contraste(onde, texte), contraste(couleur, encre)) >= 4.5, cle
         items.append(
-            f'<li class="pochette{" centre" if i == 0 else ""}" style="--p:{couleur};--t:{encre};--d:{i};--ad:{i};z-index:{100 - 10 * i}" '
-            f'data-fond="{fond}" data-encre="{encre}" '
-            f'data-nom="{html.escape(titre)}" data-info="{html.escape(info)}" data-desc="{html.escape(desc)}" '
-            f'data-album="{html.escape(album)}" data-artiste="{html.escape(artiste)}" {attrs_disque(cle)}>'
-            f'<a class="pochette-lien" href="{href}">'
+            f'<li class="bac-item" data-nom="{html.escape(nom)}" data-desc="{html.escape(desc)}" data-action="{html.escape(action)}" {attrs_disque(cle)} '
+            f'style="--fort:{fond};--onde:{onde};--sur-fort:{texte};--p:{couleur};--t:{encre}">'
+            f'<a href="{href}" aria-label="{html.escape(nom)} : {html.escape(desc)}">'
             f'<span class="pochette-disque">{mini_vinyle(cle)}</span>'
-            f'<span class="pochette-face">'
-            f'<svg class="pochette-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{art}</svg>'
-            f'<span class="pochette-num" aria-hidden="true">{n}</span>'
-            f'<span class="pochette-titre">{html.escape(titre)}</span>'
+            f'<span class="pochette"><svg class="pochette-art" viewBox="0 0 100 100" aria-hidden="true">{art}</svg>'
+            f'<span class="pochette-num">{i:02d}</span><span class="pochette-titre">{html.escape(nom)}</span>'
             f'<span class="pochette-info">{html.escape(info)}</span></span></a></li>')
-    premier = disques[0]
+    cle, href, nom, _, desc, action = pochettes_accueil()[0]
+    m = MUSIQUES[cle]
     return f"""<nav class="bac" aria-label="Les pages du portfolio, en pochettes">
-    <ol class="bac-liste">{''.join(items)}</ol>
-    <div class="bac-commandes">
-      <button type="button" class="bac-fleche bac-prec" aria-label="Pochette précédente">{icone('retour')}</button>
-      <p class="bac-legende" aria-live="polite"><span class="bac-compteur">01 / {len(disques):02d}</span>
-      <span class="bac-desc"><b>{premier[2]}</b> · {premier[4]}</span></p>
-      <button type="button" class="bac-fleche bac-suiv" aria-label="Pochette suivante">{icone('fleche')}</button>
-    </div>
-  </nav>"""
+      {D.anneaux()}
+      <ol class="bac-liste">{''.join(items)}</ol>
+      <div class="bac-bas">
+        <div class="bac-barre">
+          <button type="button" class="bac-lire" aria-label="Écouter le morceau de cette pochette">{icone('lecture', 26)}{icone('pause', 26)}</button>
+          <p aria-live="polite"><b class="bac-nom">{nom}</b><span class="bac-morceau">{m[1]} · {m[2]}</span></p>
+          <button type="button" class="bac-prec" aria-label="Pochette précédente">{icone('precedent', 20)}</button>
+          <button type="button" class="bac-suiv" aria-label="Pochette suivante">{icone('suivant', 20)}</button>
+        </div>
+        <p class="bac-desc">{desc}</p>
+        <a class="bac-ouvrir" href="{href}"><span>{action}</span>{icone('fleche')}</a>
+      </div>
+    </nav>"""
 
 
 # --------------------------------------------------------------------------- pages
@@ -593,22 +612,70 @@ def ligne_realisation(r, n=None, racine=""):
 </a></li>"""
 
 
-def page_accueil():
-    corps = f"""
-<section class="scene" aria-labelledby="titre-accueil">
-  <div class="scene-tete">
-    <h1 id="titre-accueil"><span>Valentin</span> <span>Boubil</span></h1>
-    <p class="scene-sous">Étudiant en 2e année de BUT Informatique, parcours <abbr title="{ID['parcours_long']}">IAMSI</abbr>, à l'{ID['iut']}.</p>
-  </div>
-  {bac()}
-  <div class="scene-pied">
-    <p class="scene-pitch">Développeur et chef de projet : je code en Java et en PHP, avec une tendance naturelle à prendre la conduite des projets d'équipe. À la recherche d'une alternance à Montpellier pour la 3e année de BUT, à partir de septembre 2027.</p>
-    <p class="scene-actions"><a class="bouton bouton-scene" href="{ID['cv']}" download>{icone('pdf')} CV en PDF</a>
-    <a class="bouton bouton-scene-ligne" href="contact.html">Me contacter</a></p>
-  </div>
-  <div class="scene-platine">{PLACE_PLATINE}<p class="scene-astuce">La touche {icone("lecture", 14)}{icone("pause", 14)} de la platine joue le disque de la pochette au centre.</p></div>
-</section>
+# Le concert : un pad par page (dans l'ordre des pochettes). Le nom affiché, le fichier de assets/son, la couleur du pad,
+# et de combien on monte la piste quand elle joue seule (à sept, les pistes redonnent exactement le mix d'origine).
+PADS = {
+    "accueil": ("Accords", "accords", "#fff0b8", 2),
+    "realisations": ("Kick", "kick", "#ffc06a", 1.5),
+    "ia": ("Aigus", "brillance", "#a5f5cf", 2.5),
+    "apprentissage": ("Basse", "basse", "#93bdf5", 1.4),
+    "parcours": ("Percus", "caisse", "#c9a2ff", 1.5),
+    "passions": ("Mélodie", "melodie", "#ff9bc8", 2),
+    "contact": ("Charley", "charley", "#ff7c62", 1.5),
+}
 
+
+def concert_ecran():
+    """L'écran géant derrière le DJ : il montre la page du dernier pad touché (rempli par site.js)."""
+    return f"""<section class="geant" aria-label="Écran géant">
+        <div class="geant-art" aria-hidden="true"></div>
+        <div class="geant-texte"><div class="geant-boite" aria-live="polite"><p class="geant-piste"></p><h2 class="geant-titre"></h2><p class="geant-desc"></p></div>
+        <a class="geant-lien" href="presentation.html"><span></span>{icone('fleche')}</a></div>
+      </section>"""
+
+
+def concert_pads():
+    b = []
+    for i, (cle, _, nom, *_r) in enumerate(pochettes_accueil(), start=1):
+        son, fichier, couleur, seul = PADS[cle]
+        assert contraste(couleur, NUIT) >= 4.5, cle
+        b.append(f'<button type="button" class="pad" aria-pressed="false" data-piste="{fichier}" data-son="{son}" data-seul="{seul}" style="--pad:{couleur};--i:{i}">'
+                 f'<span class="pad-num" aria-hidden="true">{i}</span><b>{html.escape(nom)}</b><small>{son}</small></button>')
+    return (f'<div class="pads" role="group" aria-label="Les pads du DJ : chacun lance une piste du morceau et montre une page"><p class="pads-etat" role="status"></p>{"".join(b)}'
+            f'<button type="button" class="pad pad-quitter" style="--i:8"><b>Quitter</b><small>la scène</small></button></div>')
+
+
+def page_accueil():
+    """Le concert (le public danse devant la scène), puis le choix du vinyle, puis une phrase de présentation."""
+    corps = f"""
+<section class="concert" aria-label="Accueil" style="--n:{len(pochettes_accueil())}">
+  <span id="pochettes" class="concert-ancre"></span>
+  <div class="plateau">
+    <div class="scene">
+      {D.scene_arriere()}
+      <div class="affiche">
+        <h1><span>Valentin</span> <span>Boubil</span></h1>
+        <p>Étudiant en <b>2e année de BUT Informatique</b>, parcours <abbr title="{ID['parcours_long']}"><b>IAMSI</b></abbr>, à l'{ID['iut']}.</p>
+      </div>
+      <div class="penombre"></div>
+      {concert_ecran()}
+      {D.dj()}
+      {D.scene_plateau()}
+      {D.foule()}
+      <div class="noir"></div><div class="confettis" aria-hidden="true"></div>
+      {concert_pads()}
+      <div class="entree"><a class="bouton-scene bouton-menthe" href="#pochettes">Découvrir</a>
+      <button type="button" class="bouton-scene bouton-nuit" data-concert>{icone('lecture')}{icone('pause')}<span>Lancer le concert</span></button></div>
+    </div>
+    {bac()}
+  </div>
+</section>
+<section class="accueil-suite">
+  <p class="accueil-phrase">Développeur et chef de projet : je code en Java et en PHP, avec une tendance naturelle à prendre la conduite des projets d'équipe.</p>
+  <div><p>À la recherche d'une alternance à Montpellier pour la 3e année de BUT, à partir de septembre 2027.</p>
+  <p class="accueil-actions"><a class="bouton bouton-route" href="{ID['cv']}" download>{icone('pdf')} CV en PDF</a>
+  <a class="bouton" href="contact.html">Me contacter</a></p></div>
+</section>
 """
     return page("index.html", f"{ID['nom']} · Portfolio BUT Informatique",
                 "Portfolio de Valentin Boubil, étudiant en BUT Informatique parcours IAMSI à l'IUT de Montpellier-Sète.",
@@ -1106,9 +1173,9 @@ def page_404():
 
 def favicon():
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-            '<circle cx="16" cy="16" r="15.5" fill="#0c0c0d"/>'
-            '<circle cx="16" cy="16" r="11.5" fill="none" stroke="#3e3a3b" stroke-width="1"/>'
-            '<circle cx="16" cy="16" r="6.5" fill="#e3262b"/><circle cx="16" cy="16" r="1.6" fill="#0c0c0d"/></svg>')
+            '<circle cx="16" cy="16" r="15.5" fill="#1f0d29"/>'
+            '<circle cx="16" cy="16" r="11.5" fill="none" stroke="#fff0b8" stroke-width="1"/>'
+            '<circle cx="16" cy="16" r="6.5" fill="#ff5f45"/><circle cx="16" cy="16" r="1.6" fill="#1f0d29"/></svg>')
 
 
 def main():
