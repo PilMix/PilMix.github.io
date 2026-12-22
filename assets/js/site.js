@@ -499,12 +499,12 @@
     viser(null);
   };
 
-  /* ---------- Le concert : un morceau de Valentin découpé en sept pistes, une par pad ----------
+  /* ---------- Le concert : une boucle originale en sept pistes, une par pad ----------
      Les sept fichiers de assets/son partent ensemble et tournent en boucle ; un pad ne fait qu'ouvrir ou fermer
-     le volume de sa piste, tout reste donc calé. Découpage : outils/pistes.py. */
+     le volume de sa piste, tout reste donc calé. Composition : outils/morceau.py. */
   var MESURE = 4 * 60 / 140, BOUCLE = 16 * MESURE, MARGE = .5, VOLUME = 1.3;
   var sonCharge = null;                                       /* les pistes décodées, gardées pour la prochaine fois */
-  var ouvrirSon = function (pistes) {
+  var ouvrirSon = function (pistes, version) {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     var ctx = new AC(), filtre = ctx.createBiquadFilter(), sortie = ctx.createGain(), mesureur = ctx.createAnalyser();
@@ -516,7 +516,7 @@
     var volumes = [], debut = 0, ferme = false, bruit = null;
     if (!sonCharge) {
       sonCharge = Promise.all(pistes.map(function (n) {
-        return fetch("assets/son/concert-" + n + ".mp3").then(function (rep) {
+        return fetch("assets/son/concert-" + n + ".mp3?v=" + version).then(function (rep) {
           if (!rep.ok) throw new Error("piste absente");
           return rep.arrayBuffer();
         }).then(function (o) { return new Promise(function (ok, non) { ctx.decodeAudioData(o, ok, non); }); });
@@ -612,7 +612,7 @@
       affichee = -1;
       pads.forEach(function (p) { p.classList.remove("vu"); });
       afficher({ couleurs: ["#ff5f45", "#ff7c4e", "#1f0d29"], art: art, piste: "Final · 7 pistes sur 7", titre: "Le morceau est complet",
-        desc: "Composé par Valentin sur FL Studio.", action: "Voir ses compositions", href: "realisations/composition-musicale.html" });
+        desc: "Une boucle originale, générée par du code Python écrit avec l'IA.", action: "Voir la méthode IA", href: "ia.html" });
     };
     var regler = function () {
       var n = allumes();
@@ -700,7 +700,7 @@
       clearTimeout(finAnime);
       window.scrollTo({ top: 0, behavior: "instant" });
       pads.forEach(function (p) { p.setAttribute("aria-pressed", "false"); });
-      try { son = ouvrirSon(pads.map(function (p) { return p.dataset.piste; })); } catch (err) { son = null; }
+      try { son = ouvrirSon(pads.map(function (p) { return p.dataset.piste; }), q(".pads").dataset.version); } catch (err) { son = null; }
       var ici = son, rate = function () { if (enScene && son === ici) { etatPads.textContent = "Le son n'a pas pu être chargé, mais les pads montrent toujours les pages."; if (son) son.fermer(); son = null; } };
       montrer(0);
       etatPads.textContent = "Le son arrive…";

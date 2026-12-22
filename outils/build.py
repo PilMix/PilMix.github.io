@@ -17,6 +17,7 @@ import dessins as D  # noqa: E402
 
 # Empreinte des fichiers : le navigateur recharge la feuille et le script dès qu'ils changent (pas de mélange d'anciennes et de nouvelles versions).
 _RACINE = Path(__file__).resolve().parent.parent
+VERSION_SON = hashlib.sha1(b"".join(f.read_bytes() for f in sorted((_RACINE / "assets/son").glob("*.mp3")))).hexdigest()[:8]
 VERSION = {k: hashlib.sha1((_RACINE / f).read_bytes()).hexdigest()[:8] for k, f in (("css", "assets/css/site.css"), ("js", "assets/js/site.js"))}
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -641,7 +642,7 @@ def concert_pads():
         assert contraste(couleur, NUIT) >= 4.5, cle
         b.append(f'<button type="button" class="pad" aria-pressed="false" data-piste="{fichier}" data-son="{son}" data-seul="{seul}" style="--pad:{couleur};--i:{i}">'
                  f'<span class="pad-num" aria-hidden="true">{i}</span><b>{html.escape(nom)}</b><small>{son}</small></button>')
-    return (f'<div class="pads" role="group" aria-label="Les pads du DJ : chacun lance une piste du morceau et montre une page"><p class="pads-etat" role="status"></p>{"".join(b)}'
+    return (f'<div class="pads" data-version="{VERSION_SON}" role="group" aria-label="Les pads du DJ : chacun lance une piste du morceau et montre une page"><p class="pads-etat" role="status"></p>{"".join(b)}'
             f'<button type="button" class="pad pad-quitter" style="--i:8"><b>Quitter</b><small>la scène</small></button></div>')
 
 

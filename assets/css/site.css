@@ -491,6 +491,9 @@ html:not(.js) .bac-liste { position: relative; display: grid; grid-template-colu
   .affiche h1 { font-size: min(17vw, 10svh); }
   .affiche p { margin-top: 10px; font-size: 1.0625rem; padding: .5em .9em .6em; }
   .geant-desc { display: none; }
+  .geant { padding: 10px 12px; }
+  .geant-texte { gap: 7px; }
+  .geant .geant-titre { font-size: min(9.4cqi, 1.75rem); }
 }
 
 /* écrans larges et bas : le soleil et les enceintes descendent, rien ne passe derrière le nom */
