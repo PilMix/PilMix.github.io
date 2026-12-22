@@ -780,6 +780,8 @@ def page_realisation(r, prec, suiv):
             f'<li><a href="{u}" target="_blank" rel="noopener" aria-label="{plat} ({lang})">{icone(ic)}<span>{lang}</span></a></li>'
             for ic, plat, lang, u in r["reseaux"]) + "</ul>"
     statut = '<span class="statut">En cours</span>' if r["en_cours"] else ""
+    volets = r.get("volets", ("Technique et réalisation", "Gestion de projet et analyse"))
+    retiens = r.get("volets_retiens", ("Sur le plan technique", "Sur le plan humain"))
     nav_bas = '<nav class="suite" aria-label="Autres réalisations">'
     if prec:
         nav_bas += f'<a href="{prec["slug"]}.html" class="suite-prec">{icone("retour")}<span><small>Précédente</small>{t(prec["titre"])}</span></a>'
@@ -816,8 +818,8 @@ def page_realisation(r, prec, suiv):
     <section aria-labelledby="h-contexte"><h2 id="h-contexte">Contexte</h2><p>{t(r['contexte'])}</p></section>
     <section aria-labelledby="h-fait"><h2 id="h-fait">Ce qui a été réalisé</h2>
       <div class="deux-volets">
-        <div><h3>Technique et réalisation</h3><ul class="puces">{tech}</ul></div>
-        <div><h3>Gestion de projet et analyse</h3><ul class="puces">{gest}</ul></div>
+        <div><h3>{volets[0]}</h3><ul class="puces">{tech}</ul></div>
+        <div><h3>{volets[1]}</h3><ul class="puces">{gest}</ul></div>
       </div>
     </section>
     <section aria-labelledby="h-contrib" class="contribution"><h2 id="h-contrib">Ma contribution</h2><p>{t(r['contribution'])}</p></section>
@@ -825,8 +827,8 @@ def page_realisation(r, prec, suiv):
     <section aria-labelledby="h-ac"><h2 id="h-ac">Compétences travaillées</h2><ul class="ac">{ac}</ul></section>
     <section aria-labelledby="h-retiens"><h2 id="h-retiens">Ce que j'en retiens</h2>
       <div class="deux-volets retiens">
-        <div><h3>Sur le plan technique</h3><p>{t(r['retiens_tech'])}</p></div>
-        <div><h3>Sur le plan humain</h3><p>{t(r['retiens_humain'])}</p></div>
+        <div><h3>{retiens[0]}</h3><p>{t(r['retiens_tech'])}</p></div>
+        <div><h3>{retiens[1]}</h3><p>{t(r['retiens_humain'])}</p></div>
       </div>
     </section>
   </div>
@@ -844,7 +846,7 @@ def page_realisations():
         ("BUT 1 · 2024–2026", "annee", lambda r: r["annee"] == "BUT 1"),
         ("Lycée · STI2D", "annee", lambda r: r["annee"] == "Lycée"),
         ("Projets IA et projets en cours", "ia", lambda r: r["cat"] == "ia"),
-        ("Projets personnels", "perso", lambda r: r["cat"] == "perso"),
+        ("Projets personnels et bénévolat", "perso", lambda r: r["cat"] == "perso"),
     ]
     sections = []
     for titre, cat, filtre in groupes:
