@@ -766,6 +766,14 @@ def page_realisation(r, prec, suiv):
         preuves = f'<div class="preuves preuves-{min(len(r["preuves"]), 3)}">{figs}</div>'
     if r.get("preuve_manquante"):
         preuves += f'<p class="preuve-vide">{t(r["preuve_manquante"])}</p>'
+    if r.get("video"):   # vidéo YouTube : une affiche locale, le lecteur n'est chargé qu'au clic (site.js)
+        v = r["video"]
+        yt = id_youtube(v["yt"])
+        preuves = (f'<figure class="film"><div class="film-cadre"><a class="film-lien" href="https://www.youtube.com/watch?v={yt}" data-yt="{yt}" '
+                   f'data-titre="{plain(v["titre"])}" target="_blank" rel="noopener" aria-label="Lire la vidéo : {plain(v["titre"])}">'
+                   f'<img src="{rr}assets/img/{v["affiche"]}" alt="" loading="lazy" width="1280" height="720">'
+                   f'<span class="film-touche" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Voir le trailer</span></a></div>'
+                   f'<figcaption>{t(v["legende"])} <small>Vidéo YouTube, chargée seulement si vous cliquez.</small></figcaption></figure>') + preuves
     code = ""
     if r.get("code"):
         c = r["code"]

@@ -834,6 +834,14 @@ html:not(.js) .bac-liste { position: relative; display: grid; grid-template-colu
   padding: 1.2rem 1.4rem; margin: 0; font-size: 1.05rem; color: var(--blanc);
 }
 
+.film { margin: 0 0 1.8rem; }
+.film-cadre { box-sizing: border-box; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 1px solid var(--sillon-fort); border-radius: 2px; overflow: hidden; background: #000; }
+.film-lien { position: relative; display: block; height: 100%; }
+.film-lien:focus-visible { outline-offset: -4px; }
+.film-cadre img, .film-cadre iframe { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.film-touche { position: absolute; left: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.1rem .7rem .85rem; border-radius: 4px; background: #fff3d8; color: #1f0d29; font-weight: 750; transition: background-color .2s; }
+.film-lien:hover .film-touche { background: #fff; }
+.film small { color: var(--texte-3); font-size: inherit; }
 .preuves { display: grid; gap: 1.6rem; }
 .preuves-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .preuves-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }

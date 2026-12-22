@@ -275,6 +275,8 @@ try {
             "<strong>Contrainte de temps :</strong> un jeu court (quelques minutes par partie) mais complet et publié.",
         ],
         "contribution": "Le world building : construire le monde dans lequel évolue le joueur, chercher les modèles 3D, les mettre à l'échelle et les placer, et modéliser quelques éléments sous Blender. Puis le trailer du jeu, monté de A à Z sur CapCut à partir des vidéos de jeu filmées par l'équipe et d'une musique composée par un coéquipier.",
+        "video": {"yt": "https://youtu.be/TwXc2qIeCEU", "titre": "Le trailer de Click O'Clock", "affiche": "cgj26-trailer.webp",
+                  "legende": "Le trailer du jeu, monté de A à Z par mes soins sur CapCut."},
         "preuves": [
             ("cgj26-jeu.webp", "Le joueur (le dé) devant l'entrée de la fête foraine."),
             ("cgj26-horloge.webp", "L'Horloge, maîtresse du temps, sur la couverture du jeu."),
@@ -1187,7 +1189,7 @@ PASSIONS = [
     },
     {
         "cle": "montage", "titre": "Montage vidéo",
-        "texte": "Des edits montés de A à Z sur Alight Motion, Blurrr et CapCut : découpage sur le rythme, étalonnage, effets. C'est aussi sur CapCut qu'a été monté le <strong>trailer de Click O'Clock</strong>, à partir des vidéos de jeu de l'équipe et d'une musique composée par un coéquipier. La même envie a lancé Le Stagiaire SCP, un compte vidéo bilingue produit avec l'IA.",
+        "texte": "Des edits montés de A à Z sur Alight Motion, Blurrr et CapCut : découpage sur le rythme, étalonnage, effets. C'est aussi sur CapCut qu'a été monté le <a href=\"realisations/code-game-jam-2026.html\">trailer de Click O'Clock</a>, à partir des vidéos de jeu de l'équipe et d'une musique composée par un coéquipier. La même envie a lancé Le Stagiaire SCP, un compte vidéo bilingue produit avec l'IA.",
         "liens": [("TikTok @pilmix_edit", "https://www.tiktok.com/@pilmix_edit"), ("L'edit le plus vu", "https://www.tiktok.com/@pilmix_edit/video/7489387649598328066")], "projet": "montage-video",
         "photos": [("edit-tiktok.webp", "L'edit le plus vu du compte @pilmix_edit : plus de 438 000 vues.")], "cadres": [],
     },

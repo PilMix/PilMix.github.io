@@ -195,7 +195,31 @@
     var f = lecteurYT.getIframe && lecteurYT.getIframe();
     if (f) f.title = "Lecteur YouTube des instrumentales du portfolio";
   };
+  /* Vidéo d'une réalisation (trailer) : l'affiche laisse place au lecteur YouTube au clic, et la platine se tait.
+     Si on relance la platine, l'affiche revient : jamais deux sons à la fois. */
+  var film = null;
+  var fermerFilm = function () {
+    if (film) film.cadre.replaceChildren(film.affiche);
+    film = null;
+  };
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".film-lien");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (musique) couper();
+    fermerFilm();
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(a.dataset.yt) + "?autoplay=1&rel=0&playsinline=1";
+    f.title = "Vidéo YouTube : " + a.dataset.titre;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    film = { cadre: a.parentNode, affiche: a };
+    film.cadre.replaceChildren(f);
+    f.focus();
+  });
   var jouer = function (d) {
+    fermerFilm();
     if (spectacle) spectacle.arreter();   /* jamais deux musiques à la fois */
     musique = d;
     ytAttente = d;
