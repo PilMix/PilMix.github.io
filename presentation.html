@@ -1,179 +1,88 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" style="--champ:#3a3a3d;--encre:#f3f2ee;--papier:#f0f0f1;--papier2:#dfdfe2;--plume:#1d1d1e;--plume2:#4d4d4f;--lien:#54545b;--a1:#d6d6d2;--a2:#9b9b98">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="dark">
-<style>html{background:#1f0d29}</style>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>En quelques mots · Valentin Boubil</title>
 <meta name="description" content="Valentin Boubil en quelques mots : parcours, disques d&#x27;or, réalisations à la une et méthode avec l&#x27;IA.">
 <meta name="author" content="Valentin Boubil">
 <meta property="og:title" content="En quelques mots · Valentin Boubil">
 <meta property="og:description" content="Valentin Boubil en quelques mots : parcours, disques d&#x27;or, réalisations à la une et méthode avec l&#x27;IA.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#1f0d29">
+<meta name="theme-color" content="#3a3a3d">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/dela-gothic-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=f7faf3ff">
-<script>document.documentElement.classList.add("js")</script>
-<script src="assets/js/site.js?v=60f16bce" defer></script>
+<link rel="preload" href="assets/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=dbaf75ff">
+<script>(h=>{h.add("js");setTimeout(()=>h.contains("pret")||h.remove("js"),location.protocol=="file:"?0:6000)})(document.documentElement.classList)</script>
+<script type="module" src="assets/js/app.js?v=5ee56783" data-scene="./scene.js?v=b3f15f5e"></script>
 </head>
-<body class="p-presentation">
+<body class="">
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<div class="feuille">
-<header class="entete">
-  <a class="marque" href="index.html">
-    <svg class="marque-disque" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="#12061a" stroke="#8a6496"/><circle cx="16" cy="16" r="12" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="6" fill="#ff5f45"/><circle cx="16" cy="16" r="1.4" fill="#12061a"/><path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#fff3d8" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
-    <span class="marque-nom">Valentin Boubil</span>
-    <span class="marque-feuille">BUT Informatique · Parcours IAMSI</span>
-  </a>
-  <details class="menu">
-    <summary><span>Menu</span><span class="burger" aria-hidden="true"></span></summary>
-    <nav aria-label="Navigation principale"><ul><li><a href="index.html">Accueil</a></li><li><a href="realisations.html">Réalisations</a></li><li><a href="ia.html">IA & projets</a></li><li><a href="apprentissage.html">Apprentissage</a></li><li><a href="parcours.html">Parcours & CV</a></li><li><a href="passions.html">Passions</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
-  </details>
-  <nav class="nav-large" aria-label="Navigation principale"><ul><li><a href="index.html">Accueil</a></li><li><a href="realisations.html">Réalisations</a></li><li><a href="ia.html">IA & projets</a></li><li><a href="apprentissage.html">Apprentissage</a></li><li><a href="parcours.html">Parcours & CV</a></li><li><a href="passions.html">Passions</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+<header class="barre">
+  <a class="marque" href="index.html" aria-label="Valentin Boubil, accueil">Valentin Boubil</a>
+  <nav class="menu" id="menu" aria-label="Navigation principale"><ul><li><a href="index.html">Accueil</a></li><li><a href="presentation.html" aria-current="page">Présentation</a></li><li><a href="realisations.html">Réalisations</a></li><li><a href="ia.html">IA &amp; projets</a></li><li><a href="apprentissage.html">Apprentissage</a></li><li><a href="parcours.html">Parcours &amp; CV</a></li><li><a href="passions.html">Passions</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+  <div class="lecteur" hidden>
+    <button type="button" class="lecteur-touche"><span class="lecteur-disque" aria-hidden="true"></span><span class="lecteur-mot">Écouter</span><span class="lecteur-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+    <button type="button" class="lecteur-plus" aria-expanded="false" aria-controls="reglages" aria-label="Choisir un morceau, régler le volume" title="Choisir un morceau"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+    <div class="reglages" id="reglages" hidden>
+      <p class="reglages-titre" id="titre-morceaux">Choisir un morceau</p>
+      <ul class="morceaux" aria-labelledby="titre-morceaux"><li><button type="button" class="morceau" aria-pressed="false" data-yt="bE0wkorzLgY" data-morceau="i need u" data-artiste="Ken Carson" data-chaine="redpath"><img src="assets/pochettes/presentation.webp" alt="" width="44" height="44" loading="lazy"><span><b>i need u</b> <small>Ken Carson</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li><li><button type="button" class="morceau" aria-pressed="false" data-yt="BLl8FzWa0ag" data-morceau="ASTROTHUNDER" data-artiste="Travis Scott" data-chaine="untit!ed beats"><img src="assets/pochettes/realisations.webp" alt="" width="44" height="44" loading="lazy"><span><b>ASTROTHUNDER</b> <small>Travis Scott</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li><li><button type="button" class="morceau" aria-pressed="false" data-yt="LiXIoqGXfh8" data-morceau="Timeless" data-artiste="The Weeknd" data-chaine="The Weeknd - Topic"><img src="assets/pochettes/ia.webp" alt="" width="44" height="44" loading="lazy"><span><b>Timeless</b> <small>The Weeknd</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li><li><button type="button" class="morceau" aria-pressed="false" data-yt="BOtuzmEei7w" data-morceau="Take My Breath" data-artiste="The Weeknd" data-chaine="TheWeekndVEVO"><img src="assets/pochettes/apprentissage.webp" alt="" width="44" height="44" loading="lazy"><span><b>Take My Breath</b> <small>The Weeknd</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li><li><button type="button" class="morceau" aria-pressed="false" data-yt="-FJoTupdY58" data-morceau="I Wonder" data-artiste="Kanye West" data-chaine="Ace"><img src="assets/pochettes/parcours.webp" alt="" width="44" height="44" loading="lazy"><span><b>I Wonder</b> <small>Kanye West</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li><li><button type="button" class="morceau" aria-pressed="false" data-yt="ISXMByV8q8k" data-morceau="x2" data-artiste="Lil Uzi Vert" data-chaine="und3rwrld4"><img src="assets/pochettes/passions.webp" alt="" width="44" height="44" loading="lazy"><span><b>x2</b> <small>Lil Uzi Vert</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li><li><button type="button" class="morceau" aria-pressed="false" data-yt="rDOPUUTplRI" data-morceau="ILoveUIHateU" data-artiste="Playboi Carti" data-chaine="cashnitro"><img src="assets/pochettes/contact.webp" alt="" width="44" height="44" loading="lazy"><span><b>ILoveUIHateU</b> <small>Playboi Carti</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li></ul>
+      <p class="reglages-source">Instrumentales sur YouTube, chargées au clic. La vidéo est dans le pied de page.</p>
+      <label class="volume">Volume <input type="range" min="0" max="100" value="60"></label>
+      <button type="button" class="bouton bouton-boucle"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg> <span>Boucle originale</span></button>
+      <p class="reglages-boucle"></p>
+      <p class="reglages-etat" role="status"></p>
+    </div>
+  </div>
+  <button type="button" class="menu-touche" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
 </header>
-<main id="contenu" data-cle="accueil" data-titre="Accueil" data-etiquette="ACCUEIL" data-sous="Valentin Boubil" data-v1="#161617" data-v2="#d6d6d2" data-v3="#0c0c0d" data-v4="rgba(255,255,255,.07)" data-bras="26.28" data-yt="bE0wkorzLgY" data-morceau="i need u" data-artiste="Ken Carson" data-chaine="redpath">
-
-<header class="page-tete avec-deck">
-  <h1>En quelques mots</h1>
-  <p>Qui je suis, d'où je viens, ce dont je suis fier et ce que je fais en dehors des cours.</p>
-  <div class="ecoute" data-yt="bE0wkorzLgY" data-titre="i need u (instrumentale), Ken Carson"><button type="button" class="bouton ecoute-bouton" aria-pressed="false"><span class="ecoute-on"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg> Écouter</span><span class="ecoute-off"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/></svg> Couper le son</span></button><p class="ecoute-titre"><b>i need u</b> · Ken Carson, instrumentale<small>Vidéo YouTube de redpath, chargée seulement si vous cliquez.</small></p></div><div class="place-platine" aria-hidden="true"></div>
-</header>
-
-<section class="bloc presentation" aria-labelledby="titre-pres">
-  <h2 id="titre-pres">Présentation</h2>
-  <div class="presentation-texte">
-    <p>Je m'appelle Valentin, j'ai 20 ans. Issu d'un bac STI2D option SIN, je suis entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, j'ai toujours été aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret sont des compétences que j'ai pu développer. J'ai été délégué de classe pendant 9 ans, du collège au BUT, et c'est cette envie de mêler technique et management qui m'a guidé vers le parcours IAMSI.</p>
-    <p>Je suis ponctuel, rigoureux et adaptable, avec une expérience de terrain : pendant deux étés, j'ai géré le parc informatique des écoles et de la mairie, et conçu une interface de supervision du réseau de la ville. En dehors des cours, je compose sur FL Studio, je fais du montage vidéo, je pratique le handball depuis 14 ans et je joue beaucoup à GeoGuessr.</p>
-    <p class="liens-suite"><a class="lien-fleche" href="parcours.html">Parcours, compétences et projet <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a>
-    <a class="lien-fleche" href="passions.html">Toutes les passions <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a></p>
-  </div>
+<main id="contenu" tabindex="-1" data-cle="presentation" data-son="presentation" data-fichier="presentation.mp3" data-sontitre="Porte ouverte" data-marge="0.5" data-boucle="27.428571428571427" data-yt="bE0wkorzLgY" data-morceau="i need u" data-artiste="Ken Carson" data-chaine="redpath" data-champ="#3a3a3d" data-palette="--champ:#3a3a3d;--encre:#f3f2ee;--papier:#f0f0f1;--papier2:#dfdfe2;--plume:#1d1d1e;--plume2:#4d4d4f;--lien:#54545b;--a1:#d6d6d2;--a2:#9b9b98">
+<header class="tete ">
+  <div class="tete-texte"><h1 class="titre" data-eq>En quelques mots</h1>
+  <p class="chapo">Qui je suis, d'où je viens, ce dont je suis fier et ce que je fais en dehors des cours.</p></div>
+  <div class="emplacement emplacement-tete" data-slot="tete" data-cle="presentation" aria-hidden="true"><div class="secours"><img src="assets/pochettes/presentation.webp" alt="" width="700" height="700"></div></div>
+</header><div class="feuille"><section class="part part-ouverture" aria-labelledby="titre-pres"><h2 id="titre-pres">Présentation</h2>
+<div class="part-corps"><div class="grand-texte"><p>Je m'appelle Valentin, j'ai 20 ans. Issu d'un bac STI2D option SIN, je suis entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, j'ai toujours été aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret sont des compétences que j'ai pu développer. J'ai été délégué de classe pendant 9 ans, du collège au BUT, et c'est cette envie de mêler technique et management qui m'a guidé vers le parcours IAMSI.</p><p>Je suis ponctuel, rigoureux et adaptable, avec une expérience de terrain : pendant deux étés, j'ai géré le parc informatique des écoles et de la mairie, et conçu une interface de supervision du réseau de la ville. En dehors des cours, je compose sur FL Studio, je fais du montage vidéo, je pratique le handball depuis 14 ans et je joue beaucoup à GeoGuessr.</p></div><p class="renvois"><a class="renvoi" href="parcours.html">Parcours, compétences et projet <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a> <a class="renvoi" href="passions.html">Toutes les passions <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a></p></div></section><section class="part " aria-labelledby="titre-rem"><h2 id="titre-rem">Disques d'or</h2>
+<div class="part-corps"><ul class="ors"><li><span class="or" aria-hidden="true"></span><div><h3>Major de promotion</h3><p>SAÉ 1.05, premier projet de gestion : 16,69/20. <a href="realisations/sae-1-05-escape-game.html">Voir le projet</a></p></div></li><li><span class="or" aria-hidden="true"></span><div><h3>Code Game Jam 2025</h3><p>2e meilleur jeu de Montpellier, 1er au prix du design à l'international. <a href="realisations/code-game-jam-2025.html">Voir le projet</a></p></div></li><li><span class="or" aria-hidden="true"></span><div><h3>Mairie de Saint-Gély-du-Fesc</h3><p>Deux étés en poste : maintenance du parc des écoles et supervision réseau avec Zabbix. <a href="realisations/mairie-saint-gely.html">Voir l'expérience</a></p></div></li></ul></div></section><section class="part part-large" aria-labelledby="titre-ved"><h2 id="titre-ved">Réalisations à la une</h2>
+<div class="part-corps"><ol class="singles etagere"><li class="single" data-cat="academique" data-encours="true"><a href="realisations/sae-3-01-break-the-code.html">
+<span class="pochette" data-pochette="sae-3-01-break-the-code" style="--champ:#a2054a;--encre:#fdf9fa;--papier:#fdebee;--papier2:#fdd3db;--plume:#30121a;--plume2:#693f49;--lien:#9d0548;--a1:#fec848;--a2:#2b0712" aria-hidden="true"><span class="pochette-disque"></span><span class="pochette-face"><span class="pochette-titre" style="--tc:12.89cqw">Break <br>The Code</span><span class="pochette-image"><img src="assets/img/s301-accueil.webp" alt="" width="1400" height="711" loading="lazy" decoding="async"></span></span></span>
+<span class="single-texte"><span class="single-num">2</span> <span class="single-titre">Break The Code <span class="statut">En cours</span></span>
+<span class="single-sous">SAÉ 3.01 · Plateforme de compétition CTF en cybersécurité</span>
+<span class="single-comp"><span class="puce"><b>C2</b> Optimiser</span> <span class="puce"><b>C3</b> Administrer</span> <span class="puce"><b>C5</b> Conduire</span> <span class="puce"><b>C6</b> Collaborer</span> </span>
+<span class="single-meta"><span>BUT 2</span> <span>Sept. 2026 → en cours</span></span></span></a></li><li class="single" data-cat="academique" data-encours="false"><a href="realisations/boutique-manga-php.html">
+<span class="pochette" data-pochette="boutique-manga-php" style="--champ:#91c1ff;--encre:#021630;--papier:#e7f1fe;--papier2:#cde2fd;--plume:#0b1d34;--plume2:#364e6d;--lien:#0353a3;--a1:#a14206;--a2:#021630" aria-hidden="true"><span class="pochette-disque"></span><span class="pochette-face"><span class="pochette-titre" style="--tc:10.94cqw">Boutique <br>de mangas</span><span class="pochette-image"><img src="assets/img/php-catalogue.webp" alt="" width="1280" height="800" loading="lazy" decoding="async"></span></span></span>
+<span class="single-texte"><span class="single-num">3</span> <span class="single-titre">Boutique de mangas</span>
+<span class="single-sous">R3.01 Développement web · Site e-commerce en PHP natif (MVC)</span>
+<span class="single-comp"><span class="puce"><b>C1</b> Réaliser</span> <span class="puce"><b>C4</b> Gérer</span> <span class="puce"><b>C6</b> Collaborer</span> </span>
+<span class="single-meta"><span>BUT 2</span> <span>Automne 2026</span></span></span></a></li><li class="single" data-cat="academique" data-encours="false"><a href="realisations/code-game-jam-2025.html">
+<span class="pochette" data-pochette="code-game-jam-2025" style="--champ:#891e90;--encre:#fef7ff;--papier:#fde8fe;--papier2:#f5d3f6;--plume:#28142a;--plume2:#5e425f;--lien:#851a8d;--a1:#fec1a6;--a2:#230a25" aria-hidden="true"><span class="pochette-disque"></span><span class="pochette-face"><span class="pochette-titre" style="--tc:10.94cqw">Code Game <br>Jam 2025</span><span class="pochette-image"><img src="assets/img/cgj25-logo.webp" alt="" width="500" height="500" loading="lazy" decoding="async" style="object-position:50% 70%"></span></span></span>
+<span class="single-texte"><span class="single-num">6</span> <span class="single-titre">Code Game Jam 2025</span>
+<span class="single-sous">Concours de création de jeu vidéo en temps limité</span>
+<span class="single-comp"><span class="puce"><b>C1</b> Réaliser</span> <span class="puce"><b>C5</b> Conduire</span> <span class="puce"><b>C6</b> Collaborer</span> </span>
+<span class="single-meta"><span>BUT 1</span> <span>2025</span></span></span></a></li><li class="single" data-cat="academique" data-encours="false"><a href="realisations/sae-1-05-escape-game.html">
+<span class="pochette" data-pochette="sae-1-05-escape-game" style="--champ:#a70119;--encre:#fdf9f9;--papier:#feebe9;--papier2:#fed4d0;--plume:#311211;--plume2:#6a403c;--lien:#a20118;--a1:#e3d612;--a2:#2c0807" aria-hidden="true"><span class="pochette-disque"></span><span class="pochette-face"><span class="pochette-titre" style="--tc:6.64cqw">Escape game : <br>recueil de besoins</span><span class="pochette-image"><img src="assets/img/s105-affiche-escape.webp" alt="" width="479" height="632" loading="lazy" decoding="async" style="object-position:50% 100%"></span></span></span>
+<span class="single-texte"><span class="single-num">14</span> <span class="single-titre">Escape game : recueil de besoins</span>
+<span class="single-sous">SAÉ 1.05 · Major de promotion, 16,69/20</span>
+<span class="single-comp"><span class="puce"><b>C5</b> Conduire</span> <span class="puce"><b>C6</b> Collaborer</span> </span>
+<span class="single-meta"><span>BUT 1</span> <span>Semestre 1 · 2025</span></span></span></a></li><li class="single" data-cat="ia" data-encours="true"><a href="realisations/le-stagiaire-scp.html">
+<span class="pochette" data-pochette="le-stagiaire-scp" style="--champ:#695701;--encre:#fcfaf1;--papier:#fff0ba;--papier2:#f7df84;--plume:#241c01;--plume2:#574d24;--lien:#655406;--a1:#16f2cb;--a2:#1c1600" aria-hidden="true"><span class="pochette-disque"></span><span class="pochette-face"><span class="pochette-titre" style="--tc:9.77cqw">Le Stagiaire <br>SCP</span><span class="pochette-image"><img src="assets/img/ia-scp-profil.webp" alt="" width="1080" height="1080" loading="lazy" decoding="async" style="object-position:50% 22%"></span></span></span>
+<span class="single-texte"><span class="single-num">20</span> <span class="single-titre">Le Stagiaire SCP <span class="statut">En cours</span></span>
+<span class="single-sous">Comptes vidéo bilingues produits avec un agent IA · « The SCP Intern » en anglais</span>
+<span class="single-comp"><span class="puce"><b>C1</b> Réaliser</span> <span class="puce"><b>C5</b> Conduire</span> <span class="puce"><b>C6</b> Collaborer</span> </span>
+<span class="single-meta"><span>Perso</span> <span>Déc. 2026 → en cours</span></span></span></a></li></ol><p class="renvois"><a class="renvoi" href="realisations.html">Les 28 réalisations <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a></p></div></section><section class="part-champ duo-image" aria-labelledby="titre-iaa"><div><h2 id="titre-iaa">L'IA comme équipe de production</h2><p>J'utilise l'IA comme un collaborateur à diriger : le cadrage, les vérifications et les décisions restent humains. De là sont nés des projets comme des vidéos bilingues publiées sur les réseaux, le jeu Roblox « LAST-STOP », mon jeu perso « The Cursed Commerce » et, en premier essai, mon site de mini-jeux « ValGames ».</p><p class="renvois"><a class="renvoi" href="ia.html">Les projets IA et la méthode <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a></p></div><img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d&#39;un épisode" width="360" height="640" loading="lazy" decoding="async"></section></div><section class="suite" data-suite style="--champ:#f2b33d;--encre:#173a73;--papier:#feeed4;--papier2:#ffda9e;--plume:#281a01;--plume2:#5f4925;--lien:#704e08;--a1:#2f5fb3;--a2:#ffffff" aria-label="Page suivante">
+  <a class="suite-lien" href="realisations.html"><span class="suite-mot">À suivre</span> <span class="suite-titre">Réalisations</span> <svg class="ico" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a>
+  <div class="emplacement emplacement-suite" data-slot="suite" data-cle="realisations" aria-hidden="true"><div class="secours"><img src="assets/pochettes/realisations.webp" alt="" width="700" height="700"></div></div>
+  
 </section>
-
-<section class="bloc remarquables" aria-labelledby="titre-rem">
-  <h2 id="titre-rem">Disques d'or</h2>
-  <dl class="releve">
-    <div><dt><svg class="disque-or" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="#12061a" stroke="#8a6496"/><circle cx="16" cy="16" r="12" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="6" fill="#f2b33d"/><circle cx="16" cy="16" r="1.4" fill="#12061a"/><path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#fff3d8" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>Major de promotion</dt><dd>SAÉ 1.05, premier projet de gestion : 16,69/20. <a href="realisations/sae-1-05-escape-game.html">Voir le projet</a></dd></div>
-    <div><dt><svg class="disque-or" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="#12061a" stroke="#8a6496"/><circle cx="16" cy="16" r="12" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="6" fill="#f2b33d"/><circle cx="16" cy="16" r="1.4" fill="#12061a"/><path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#fff3d8" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>Code Game Jam 2025</dt><dd>2e meilleur jeu de Montpellier, 1er au prix du design à l'international. <a href="realisations/code-game-jam-2025.html">Voir le projet</a></dd></div>
-    <div><dt><svg class="disque-or" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="#12061a" stroke="#8a6496"/><circle cx="16" cy="16" r="12" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#553c5e" stroke-width=".8"/><circle cx="16" cy="16" r="6" fill="#f2b33d"/><circle cx="16" cy="16" r="1.4" fill="#12061a"/><path d="M7 9.5 A11 11 0 0 1 12 6" stroke="#fff3d8" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>Mairie de Saint-Gély-du-Fesc</dt><dd>Deux étés en poste : maintenance du parc des écoles et supervision réseau avec Zabbix. <a href="realisations/mairie-saint-gely.html">Voir l'expérience</a></dd></div>
-  </dl>
-</section>
-
-<section class="bloc" aria-labelledby="titre-ved">
-  <div class="bloc-tete">
-    <h2 id="titre-ved">Réalisations à la une</h2>
-    <a class="lien-fleche" href="realisations.html">Les 28 réalisations <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a>
-  </div>
-  <ol class="liste-realisations"><li class="ligne" data-cat="academique" data-encours="true">
-<a href="realisations/sae-3-01-break-the-code.html">
-  <span class="ligne-sym"><svg class="sym" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--c-academique)" stroke-width="1.7"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="var(--c-academique)" stroke-width=".9" opacity=".6"/><circle cx="10" cy="10" r="1.9" fill="var(--c-academique)"/></svg><span class="ligne-num">2</span></span>
-  <span class="ligne-texte">
-    <span class="ligne-titre">Break The Code<span class="statut">En cours</span></span>
-    <span class="ligne-sous">SAÉ 3.01 · Plateforme de compétition CTF en cybersécurité</span>
-    <span class="ligne-comp"><span class="comp" title="Optimiser des applications"><b>C2</b> Optimiser</span><span class="comp" title="Administrer des systèmes informatiques communicants complexes"><b>C3</b> Administrer</span><span class="comp" title="Conduire un projet"><b>C5</b> Conduire</span><span class="comp" title="Collaborer au sein d&#x27;une équipe informatique"><b>C6</b> Collaborer</span></span>
-  </span>
-  <span class="ligne-meta"><span>BUT 2</span> <span>Sept. 2026 → en cours</span></span>
-  <span class="ligne-vignette"><img src="assets/img/s301-accueil.webp" alt="" loading="lazy" width="160" height="100"></span>
-</a></li><li class="ligne" data-cat="academique" data-encours="false">
-<a href="realisations/boutique-manga-php.html">
-  <span class="ligne-sym"><svg class="sym" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--c-academique)" stroke-width="1.7"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="var(--c-academique)" stroke-width=".9" opacity=".6"/><circle cx="10" cy="10" r="1.9" fill="var(--c-academique)"/></svg><span class="ligne-num">3</span></span>
-  <span class="ligne-texte">
-    <span class="ligne-titre">Boutique de mangas</span>
-    <span class="ligne-sous">R3.01 Développement web · Site e-commerce en PHP natif (MVC)</span>
-    <span class="ligne-comp"><span class="comp" title="Réaliser un développement d&#x27;applications"><b>C1</b> Réaliser</span><span class="comp" title="Gérer des données de l&#x27;information"><b>C4</b> Gérer</span><span class="comp" title="Collaborer au sein d&#x27;une équipe informatique"><b>C6</b> Collaborer</span></span>
-  </span>
-  <span class="ligne-meta"><span>BUT 2</span> <span>Automne 2026</span></span>
-  <span class="ligne-vignette"><img src="assets/img/php-catalogue.webp" alt="" loading="lazy" width="160" height="100"></span>
-</a></li><li class="ligne" data-cat="academique" data-encours="false">
-<a href="realisations/code-game-jam-2025.html">
-  <span class="ligne-sym"><svg class="sym" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--c-academique)" stroke-width="1.7"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="var(--c-academique)" stroke-width=".9" opacity=".6"/><circle cx="10" cy="10" r="1.9" fill="var(--c-academique)"/></svg><span class="ligne-num">6</span></span>
-  <span class="ligne-texte">
-    <span class="ligne-titre">Code Game Jam 2025</span>
-    <span class="ligne-sous">Concours de création de jeu vidéo en temps limité</span>
-    <span class="ligne-comp"><span class="comp" title="Réaliser un développement d&#x27;applications"><b>C1</b> Réaliser</span><span class="comp" title="Conduire un projet"><b>C5</b> Conduire</span><span class="comp" title="Collaborer au sein d&#x27;une équipe informatique"><b>C6</b> Collaborer</span></span>
-  </span>
-  <span class="ligne-meta"><span>BUT 1</span> <span>2025</span></span>
-  <span class="ligne-vignette"><img src="assets/img/cgj25-logo.webp" alt="" loading="lazy" width="160" height="100" style="object-position: 50% 70%"></span>
-</a></li><li class="ligne" data-cat="academique" data-encours="false">
-<a href="realisations/sae-1-05-escape-game.html">
-  <span class="ligne-sym"><svg class="sym" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--c-academique)" stroke-width="1.7"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="var(--c-academique)" stroke-width=".9" opacity=".6"/><circle cx="10" cy="10" r="1.9" fill="var(--c-academique)"/></svg><span class="ligne-num">14</span></span>
-  <span class="ligne-texte">
-    <span class="ligne-titre">Escape game : recueil de besoins</span>
-    <span class="ligne-sous">SAÉ 1.05 · Major de promotion, 16,69/20</span>
-    <span class="ligne-comp"><span class="comp" title="Conduire un projet"><b>C5</b> Conduire</span><span class="comp" title="Collaborer au sein d&#x27;une équipe informatique"><b>C6</b> Collaborer</span></span>
-  </span>
-  <span class="ligne-meta"><span>BUT 1</span> <span>Semestre 1 · 2025</span></span>
-  <span class="ligne-vignette"><img src="assets/img/s105-affiche-escape.webp" alt="" loading="lazy" width="160" height="100" style="object-position: 50% 100%"></span>
-</a></li><li class="ligne" data-cat="ia" data-encours="true">
-<a href="realisations/le-stagiaire-scp.html">
-  <span class="ligne-sym"><svg class="sym" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g stroke="var(--c-ia)" stroke-width="1.9" stroke-linecap="round"><line x1="2.5" y1="8.5" x2="2.5" y2="11.5"/><line x1="6.2" y1="5.5" x2="6.2" y2="14.5"/><line x1="10" y1="2.5" x2="10" y2="17.5"/><line x1="13.8" y1="6.5" x2="13.8" y2="13.5"/><line x1="17.5" y1="4.5" x2="17.5" y2="15.5"/></g></svg><span class="ligne-num">20</span></span>
-  <span class="ligne-texte">
-    <span class="ligne-titre">Le Stagiaire SCP<span class="statut">En cours</span></span>
-    <span class="ligne-sous">Comptes vidéo bilingues produits avec un agent IA · « The SCP Intern » en anglais</span>
-    <span class="ligne-comp"><span class="comp" title="Réaliser un développement d&#x27;applications"><b>C1</b> Réaliser</span><span class="comp" title="Conduire un projet"><b>C5</b> Conduire</span><span class="comp" title="Collaborer au sein d&#x27;une équipe informatique"><b>C6</b> Collaborer</span></span>
-  </span>
-  <span class="ligne-meta"><span>Perso</span> <span>Déc. 2026 → en cours</span></span>
-  <span class="ligne-vignette"><img src="assets/img/ia-scp-profil.webp" alt="" loading="lazy" width="160" height="100" style="object-position: 50% 22%"></span>
-</a></li></ol>
-</section>
-
-<section class="bloc bloc-ia" aria-labelledby="titre-iaa">
-  <div class="bloc-ia-texte">
-    <h2 id="titre-iaa">L'IA comme équipe de production</h2>
-    <p>J'utilise l'IA comme un collaborateur à diriger : le cadrage, les vérifications et les décisions restent humains. De là sont nés des projets comme des vidéos bilingues publiées sur les réseaux, le jeu Roblox « LAST-STOP », mon jeu perso « The Cursed Commerce » et, en premier essai, mon site de mini-jeux « ValGames ».</p>
-    <a class="lien-fleche" href="ia.html">Les projets IA et la méthode <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" fill="none"/></svg></a>
-  </div>
-  <img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d'un épisode" width="380" height="676" loading="lazy">
-</section>
-
 </main>
 <footer class="pied">
-  <div class="pied-contact">
-    <a href="mailto:valentinboubil@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z" fill="none"/><path d="m3 7 9 6 9-6" fill="none"/></svg><span>valentinboubil@gmail.com</span></a>
-    <a href="https://www.linkedin.com/in/valentinboubil" rel="me noopener" target="_blank"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" fill="none"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" fill="none"/></svg><span>LinkedIn</span></a>
-    <a href="https://github.com/PilMix" rel="me noopener" target="_blank"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none"/></svg><span>GitHub</span></a>
-    <a href="assets/doc/CV-Valentin-Boubil.pdf" download><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z" fill="none"/><path d="M14 3v4h4M9 13h6M9 17h6" fill="none"/></svg><span>CV en PDF</span></a>
+  <div class="pied-textes">
+  <p class="pied-liens"><a href="mailto:valentinboubil@gmail.com"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z" fill="none"/><path d="m3 7 9 6 9-6" fill="none"/></svg> valentinboubil@gmail.com</a> <a href="https://www.linkedin.com/in/valentinboubil" rel="me noopener" target="_blank"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" fill="none"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" fill="none"/></svg> LinkedIn</a> <a href="https://github.com/PilMix" rel="me noopener" target="_blank"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none"/></svg> GitHub</a> <a href="assets/doc/CV-Valentin-Boubil.pdf" download><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z" fill="none"/><path d="M14 3v4h4M9 13h6M9 17h6" fill="none"/></svg> CV en PDF</a></p>
+  <p class="pied-mention">Valentin Boubil · décembre 2026 · IUT de Montpellier-Sète</p>
   </div>
-  <p class="pied-mention">Pressage test · décembre 2026 · IUT de Montpellier-Sète</p>
+  <aside class="video" aria-label="Musique en cours" hidden><div class="video-ecran"></div><button type="button" class="video-titre" aria-controls="reglages" aria-expanded="false"></button><button type="button" class="video-fermer" aria-label="Fermer la vidéo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></aside>
 </footer>
-</div>
-<aside class="lecteur" aria-label="Platine et musique">
-  <div class="lecteur-platine"><div class="deck-cadre"><svg class="deck" viewBox="0 0 440 400" style="--v1:#161617;--v2:#d6d6d2;--v3:#0c0c0d;--v4:rgba(255,255,255,.07);--bras:26.28deg" data-cle="accueil" role="img" aria-label="Tourne-disque : le disque « Accueil »">
-<defs><linearGradient id="deck-reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-<rect x="1" y="1" width="438" height="398" rx="14" class="deck-socle"/>
-<circle cx="190" cy="200" r="180" class="deck-plateau"/>
-<g class="deck-vinyle">
-  <g class="deck-rond" transform="rotate(0 190 200)"><g class="deck-strobo"><circle cx="365.0" cy="200.0" r="1.2"/><circle cx="364.0" cy="218.3" r="1.2"/><circle cx="361.2" cy="236.4" r="1.2"/><circle cx="356.4" cy="254.1" r="1.2"/><circle cx="349.9" cy="271.2" r="1.2"/><circle cx="341.6" cy="287.5" r="1.2"/><circle cx="331.6" cy="302.9" r="1.2"/><circle cx="320.1" cy="317.1" r="1.2"/><circle cx="307.1" cy="330.1" r="1.2"/><circle cx="292.9" cy="341.6" r="1.2"/><circle cx="277.5" cy="351.6" r="1.2"/><circle cx="261.2" cy="359.9" r="1.2"/><circle cx="244.1" cy="366.4" r="1.2"/><circle cx="226.4" cy="371.2" r="1.2"/><circle cx="208.3" cy="374.0" r="1.2"/><circle cx="190.0" cy="375.0" r="1.2"/><circle cx="171.7" cy="374.0" r="1.2"/><circle cx="153.6" cy="371.2" r="1.2"/><circle cx="135.9" cy="366.4" r="1.2"/><circle cx="118.8" cy="359.9" r="1.2"/><circle cx="102.5" cy="351.6" r="1.2"/><circle cx="87.1" cy="341.6" r="1.2"/><circle cx="72.9" cy="330.1" r="1.2"/><circle cx="59.9" cy="317.1" r="1.2"/><circle cx="48.4" cy="302.9" r="1.2"/><circle cx="38.4" cy="287.5" r="1.2"/><circle cx="30.1" cy="271.2" r="1.2"/><circle cx="23.6" cy="254.1" r="1.2"/><circle cx="18.8" cy="236.4" r="1.2"/><circle cx="16.0" cy="218.3" r="1.2"/><circle cx="15.0" cy="200.0" r="1.2"/><circle cx="16.0" cy="181.7" r="1.2"/><circle cx="18.8" cy="163.6" r="1.2"/><circle cx="23.6" cy="145.9" r="1.2"/><circle cx="30.1" cy="128.8" r="1.2"/><circle cx="38.4" cy="112.5" r="1.2"/><circle cx="48.4" cy="97.1" r="1.2"/><circle cx="59.9" cy="82.9" r="1.2"/><circle cx="72.9" cy="69.9" r="1.2"/><circle cx="87.1" cy="58.4" r="1.2"/><circle cx="102.5" cy="48.4" r="1.2"/><circle cx="118.8" cy="40.1" r="1.2"/><circle cx="135.9" cy="33.6" r="1.2"/><circle cx="153.6" cy="28.8" r="1.2"/><circle cx="171.7" cy="26.0" r="1.2"/><circle cx="190.0" cy="25.0" r="1.2"/><circle cx="208.3" cy="26.0" r="1.2"/><circle cx="226.4" cy="28.8" r="1.2"/><circle cx="244.1" cy="33.6" r="1.2"/><circle cx="261.2" cy="40.1" r="1.2"/><circle cx="277.5" cy="48.4" r="1.2"/><circle cx="292.9" cy="58.4" r="1.2"/><circle cx="307.1" cy="69.9" r="1.2"/><circle cx="320.1" cy="82.9" r="1.2"/><circle cx="331.6" cy="97.1" r="1.2"/><circle cx="341.6" cy="112.5" r="1.2"/><circle cx="349.9" cy="128.8" r="1.2"/><circle cx="356.4" cy="145.9" r="1.2"/><circle cx="361.2" cy="163.6" r="1.2"/><circle cx="364.0" cy="181.7" r="1.2"/></g>
-    <circle cx="190" cy="200" r="170" class="deck-cire"/>
-    <g class="deck-sillons"><circle cx="190" cy="200" r="66.0"/><circle cx="190" cy="200" r="69.2"/><circle cx="190" cy="200" r="72.4"/><circle cx="190" cy="200" r="75.6"/><circle cx="190" cy="200" r="78.8"/><circle cx="190" cy="200" r="82.0"/><circle cx="190" cy="200" r="85.2"/><circle cx="190" cy="200" r="88.4"/><circle cx="190" cy="200" r="91.6"/><circle cx="190" cy="200" r="94.8"/><circle cx="190" cy="200" r="98.0"/><circle cx="190" cy="200" r="101.2"/><circle cx="190" cy="200" r="104.4"/><circle cx="190" cy="200" r="107.6"/><circle cx="190" cy="200" r="110.8"/><circle cx="190" cy="200" r="114.0"/><circle cx="190" cy="200" r="117.2"/><circle cx="190" cy="200" r="120.4"/><circle cx="190" cy="200" r="123.6"/><circle cx="190" cy="200" r="126.8"/><circle cx="190" cy="200" r="130.0"/><circle cx="190" cy="200" r="133.2"/><circle cx="190" cy="200" r="136.4"/><circle cx="190" cy="200" r="139.6"/><circle cx="190" cy="200" r="142.8"/><circle cx="190" cy="200" r="146.0"/><circle cx="190" cy="200" r="149.2"/><circle cx="190" cy="200" r="152.4"/><circle cx="190" cy="200" r="155.6"/><circle cx="190" cy="200" r="158.8"/><circle cx="190" cy="200" r="162.0"/><circle cx="190" cy="200" r="165.2"/></g>
-    <g class="deck-pistes"><g class="bande bande-passe" data-piste="A1"><circle cx="190" cy="200" r="157.0" class="bande-fond" stroke-width="18"/><g class="bande-sillons"><circle cx="190" cy="200" r="149.2"/><circle cx="190" cy="200" r="151.6"/><circle cx="190" cy="200" r="154.0"/><circle cx="190" cy="200" r="156.4"/><circle cx="190" cy="200" r="158.8"/><circle cx="190" cy="200" r="161.2"/><circle cx="190" cy="200" r="163.6"/></g></g><g class="bande bande-passe" data-piste="A2"><circle cx="190" cy="200" r="137.0" class="bande-fond" stroke-width="16"/><g class="bande-sillons"><circle cx="190" cy="200" r="130.2"/><circle cx="190" cy="200" r="132.6"/><circle cx="190" cy="200" r="135.0"/><circle cx="190" cy="200" r="137.4"/><circle cx="190" cy="200" r="139.8"/><circle cx="190" cy="200" r="142.2"/></g></g><g class="bande bande-passe" data-piste="A3"><circle cx="190" cy="200" r="118.0" class="bande-fond" stroke-width="16"/><g class="bande-sillons"><circle cx="190" cy="200" r="111.2"/><circle cx="190" cy="200" r="113.6"/><circle cx="190" cy="200" r="116.0"/><circle cx="190" cy="200" r="118.4"/><circle cx="190" cy="200" r="120.8"/><circle cx="190" cy="200" r="123.2"/></g></g><g class="bande bande-ici" data-piste="A4"><circle cx="190" cy="200" r="99.0" class="bande-fond" stroke-width="16"/><g class="bande-sillons"><circle cx="190" cy="200" r="92.2"/><circle cx="190" cy="200" r="94.6"/><circle cx="190" cy="200" r="97.0"/><circle cx="190" cy="200" r="99.4"/><circle cx="190" cy="200" r="101.8"/><circle cx="190" cy="200" r="104.2"/></g></g><g class="bande bande-avenir" data-piste="A5"><circle cx="190" cy="200" r="81.5" class="bande-fond" stroke-width="13"/><g class="bande-sillons"><circle cx="190" cy="200" r="76.2"/><circle cx="190" cy="200" r="78.6"/><circle cx="190" cy="200" r="81.0"/><circle cx="190" cy="200" r="83.4"/><circle cx="190" cy="200" r="85.8"/></g></g><g class="bande bande-avenir" data-piste="A6"><circle cx="190" cy="200" r="66.5" class="bande-fond" stroke-width="11"/><g class="bande-sillons"><circle cx="190" cy="200" r="62.2"/><circle cx="190" cy="200" r="64.6"/><circle cx="190" cy="200" r="67.0"/><circle cx="190" cy="200" r="69.4"/></g></g></g>
-    <circle cx="190" cy="200" r="56" class="deck-etiquette"/>
-    <circle cx="190" cy="200" r="49" class="deck-etiquette-anneau"/>
-    <text x="190" y="186" class="deck-titre">ACCUEIL</text>
-    <text x="190" y="226" class="deck-sous">Valentin Boubil</text>
-  </g>
-  <path d="M190 200 L267.9 53.4 A166 166 0 0 1 324.3 102.4 Z" class="deck-reflet"/><path d="M190 200 L112.1 346.6 A166 166 0 0 1 55.7 297.6 Z" class="deck-reflet"/>
-  <circle cx="190" cy="200" r="3.6" class="deck-axe"/>
-</g>
-<circle cx="22" cy="372" r="4.5" class="deck-led"/>
-<rect x="35" y="353" width="70" height="38" rx="4" class="deck-bouton"/>
-<g class="deck-bras">
-  <circle cx="398" cy="56" r="26" class="bras-socle"/>
-  <rect x="388" y="8" width="20" height="24" rx="3" class="bras-contrepoids"/>
-  <path d="M398 32 L398 278 L390 300" class="bras-tige"/>
-  <rect x="375" y="290" width="22" height="30" rx="3" transform="rotate(20 386 305)" class="bras-tete"/>
-  <circle cx="386" cy="318" r="2.8" class="bras-pointe"/>
-  <circle cx="398" cy="56" r="8" class="bras-pivot"/>
-</g>
-</svg><button type="button" class="deck-lecture" style="left:8.64%;top:89.00%;width:14.55%;height:8.00%" aria-pressed="false" aria-label="Start / stop : lire ou arrêter la musique"><span class="touche-icones"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/></svg></span></button></div></div>
-  <div class="lecteur-video" hidden>
-    <div class="lecteur-ecran"></div>
-    <div class="lecteur-bas"><p class="lecteur-titre"></p>
-    <button type="button" class="lecteur-arret"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14M17 5v14" fill="none" stroke-width="3"/></svg><span>Arrêter</span></button></div>
-  </div>
-</aside>
-<script>(function(){var p=document.querySelector("main .place-platine"),l=document.querySelector(".lecteur-platine");if(!p||!l||!p.offsetWidth)return;var r=p.getBoundingClientRect();l.style.top=r.top+scrollY+"px";l.style.left=r.left+scrollX+"px";l.style.width=r.width+"px";document.querySelector(".lecteur").classList.add("place")})()</script>
+<div class="annonce" role="status" aria-live="polite"></div>
 </body>
 </html>
