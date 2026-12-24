@@ -371,17 +371,15 @@ figcaption small{display:block;color:var(--plume2);font-size:1rem}
 
 /* ------------------------------------------------ vidéo et image en grand */
 /* le morceau en cours : une carte posée dans le pied de page, à droite ; elle défile avec lui et la page ne bouge pas (200 px est le minimum permis par YouTube) */
-.video{flex:none;width:13.5rem;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-radius:10px;overflow:hidden}
+.video{flex:none;width:13.5rem;display:grid;border-radius:10px;overflow:hidden}
 .video-ecran{grid-column:1/-1;height:12.75rem;min-height:200px;background:#000;border-radius:10px;overflow:hidden}
 .video-ecran iframe{width:100%;height:100%;border:0;display:block}
-.video-titre{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;background:none;border:0;text-align:left;padding:.45rem 0 .5rem .75rem;line-height:1.25;font-size:1rem;min-height:3.25rem;outline-offset:-4px!important}
+.video-titre{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;background:none;border:0;text-align:left;padding:.45rem .25rem .5rem;line-height:1.25;font-size:1rem;min-height:3.25rem;outline-offset:-4px!important}
 .video-titre b,.video-titre small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .video-titre b{grid-column:1/-1}
 .video-titre small{font-size:1rem}
 .video-changer{font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .video-titre:hover .video-changer{text-decoration-thickness:2px}
-.video-fermer{display:grid;place-items:center;width:2.75rem;height:2.75rem;background:none;border:0;border-radius:8px;outline-offset:-4px!important}
-.video-fermer:hover{background:color-mix(in oklab,var(--papier) 18%,transparent)}
 .en-video .pied{padding-block:1.2rem}
 @media (max-width:699px){.en-video .pied{flex-direction:column;align-items:stretch;padding-block:2.2rem}.video{align-self:flex-end}}
 .loupe{border:0;padding:1.2rem;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:none;color:var(--papier);grid-template-rows:minmax(0,1fr) auto auto;gap:1rem;place-items:center;overflow:hidden;--fonce:var(--papier);--clair:var(--plume)}

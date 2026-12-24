@@ -159,7 +159,7 @@ const musique = {
     $$(".morceau").forEach(e => e.setAttribute("aria-pressed", e.dataset.yt === yt.id));
     $(".bouton-boucle span").textContent = this.joue ? "Couper la boucle" : "Boucle originale"; $(".reglages-boucle").textContent = `« ${b.sontitre} », composée pour cette page. Elle change avec les pages et les pochettes réagissent au son.`;
   },
-  page(d) { this.infos = d; if (yt.id) racine.classList.add("en-video"); this.voir(); if (this.joue) this.demarrer(d); }
+  page(d) { this.infos = d; if (yt.cadre) racine.classList.add("en-video"); yt.proposer(d); this.voir(); if (this.joue) this.demarrer(d); }
 };
 if (lecteur) {
   lecteur.hidden = false; const plus = $(".lecteur-plus"), panneau = $(".reglages"), v = $(".volume input"); v.value = musique.volume;
@@ -175,33 +175,53 @@ if (lecteur) {
   change.addEventListener("click", () => { const o = panneau.hidden; panneau.classList.toggle("decale", o); ouvrir(o); if (o) $(".morceau[aria-pressed=true]")?.focus({ preventScroll: true }); });
 }
 
-/* ------------------------------ vidéos YouTube : toujours visibles, chargées au clic, jamais deux sons à la fois */
+/* ------------------------------ vidéos YouTube : toujours visibles, jamais deux sons à la fois */
+/* Le lecteur du pied de page se charge dès l'arrivée, en pause : au clic il n'y a plus qu'à lancer la lecture, et changer de morceau ne le recrée pas. */
 const cadreVideo = $(".video"), YT = "https://www.youtube-nocookie.com";
-/* dialogue avec la vidéo du coin : savoir si elle joue, et régler son volume (messages prévus par YouTube, sans script tiers) */
 const yt = {
-  id: "", joue: false, cadre: null, appel: 0,
+  id: "", joue: false, cadre: null, appel: 0, pret: false, charge: "", dernier: null, coupe: 0, garde: 0, choix: 0,   /* id : le morceau voulu ; charge : celui posé dans le lecteur */
   dire(func, args = []) { this.cadre?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), YT); },
-  ecouter() { clearInterval(this.appel); let n = 0; this.appel = setInterval(() => { if (!this.cadre || ++n > 40) return clearInterval(this.appel); this.cadre.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YT); }, 250); },
-  etat(j) { if (j === this.joue) return; this.joue = j; musique.voir(); relancer(); if (scene) scene.reveiller(); }
+  ecouter() { clearInterval(this.appel); let n = 0; this.appel = setInterval(() => { if (!this.cadre || ++n > 80) return clearInterval(this.appel); this.cadre.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YT); }, 120); },
+  etat(j) { if (j === this.joue) return; this.joue = j; musique.voir(); relancer(); if (scene) scene.reveiller(); },
+  creer(d, lancer) {
+    this.pret = false; this.dernier = null; this.charge = d.yt; this.cadre = lecteurYT(d.yt, `${d.morceau} · ${d.artiste}, instrumentale`, true, lancer); this.cadre.addEventListener("load", () => this.ecouter());
+    $(".video-ecran").replaceChildren(this.cadre); cadreVideo.hidden = false; this.nommer(d); racine.classList.add("en-video"); relancer();
+  },
+  nommer(d) {
+    const b = document.createElement("b"), s = document.createElement("small"), c = document.createElement("span"); b.textContent = d.morceau; s.textContent = d.artiste; c.className = "video-changer"; c.textContent = "Changer";
+    $(".video-titre").replaceChildren(b, s, c); $(".video-titre").title = `Vidéo YouTube de ${d.chaine}. Choisir un autre morceau`; if (this.cadre) this.cadre.title = `Vidéo YouTube : ${d.morceau} · ${d.artiste}, instrumentale`;
+  },
+  /* rien ne joue : le morceau de la page (ou de la pochette de devant) se tient prêt */
+  proposer(d) { clearTimeout(this.choix); this.choix = setTimeout(() => { if (this.id || !this.pret || this.charge === d.yt) return; this.charge = d.yt; this.nommer(d); this.dire("cueVideoById", [d.yt]); }, 450); }
 };
 addEventListener("message", e => {
   if (e.origin !== YT || !yt.cadre || e.source !== yt.cadre.contentWindow) return; let m; try { m = JSON.parse(e.data); } catch { return; }
-  if (yt.appel) { clearInterval(yt.appel); yt.appel = 0; yt.dire("setVolume", [musique.volume]); }
-  const s = m.event === "onStateChange" ? m.info : m.info?.playerState; if (s === 1) yt.etat(true); else if (s === 0 || s === 2) yt.etat(false);
+  if (yt.appel) { clearInterval(yt.appel); yt.appel = 0; }
+  if (!yt.pret) { yt.pret = true; yt.dire("setVolume", [musique.volume]); if (yt.id) yt.dire("playVideo"); else if (musique.infos) yt.proposer(musique.infos); }
+  const s = m.event === "onStateChange" ? m.info : m.info?.playerState; if (s === undefined) return; yt.dernier = s;
+  if (s === 1) {
+    if (!yt.id) { if (performance.now() - yt.coupe < 1200) return; yt.id = yt.charge; musique.arreter(); fermerFilm(); musique.voir(); }   /* lecture lancée depuis la vidéo elle-même */
+    yt.etat(true);
+  } else if (s === 0 || s === 2) { if (s === 0) yt.id = ""; yt.etat(false); musique.voir(); }
 });
-function lecteurYT(id, titre, pilote) {
-  const f = document.createElement("iframe"); f.src = `${YT}/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1${pilote ? "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) : ""}`; f.title = "Vidéo YouTube : " + titre;
+function lecteurYT(id, titre, pilote, lancer = true) {
+  const f = document.createElement("iframe"); f.src = `${YT}/embed/${encodeURIComponent(id)}?${lancer ? "autoplay=1&" : ""}rel=0&playsinline=1${pilote ? "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) : ""}`; f.title = "Vidéo YouTube : " + titre;
   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin"; return f;
 }
-/* le pied de page s'agrandit pour la vidéo ; le reste de la page ne bouge pas */
-function amenager(ouvert) { racine.classList.toggle("en-video", ouvert); relancer(); }
 function jouerVideo(d) {
-  musique.arreter(); fermerFilm(); const titre = `${d.morceau} · ${d.artiste}, instrumentale`; yt.id = d.yt; yt.joue = false; yt.cadre = lecteurYT(d.yt, titre, true); yt.cadre.addEventListener("load", () => yt.ecouter());
-  $(".video-ecran").replaceChildren(yt.cadre); const b = document.createElement("b"), s = document.createElement("small"); b.textContent = d.morceau; s.textContent = d.artiste; const c = document.createElement("span"); c.className = "video-changer"; c.textContent = "Changer"; $(".video-titre").replaceChildren(b, s, c); $(".video-titre").title = `Vidéo YouTube de ${d.chaine}. Choisir un autre morceau`;
-  cadreVideo.hidden = false; amenager(true); musique.voir(); $(".annonce").textContent = "Vidéo YouTube ouverte : " + titre;
+  musique.arreter(); fermerFilm(); clearTimeout(yt.choix); yt.id = d.yt; yt.joue = false; yt.dernier = null;
+  if (!yt.cadre) yt.creer(d, true);
+  else {
+    yt.nommer(d); const meme = yt.charge === d.yt; yt.charge = d.yt; if (yt.pret || !meme) yt.dire(meme ? "playVideo" : "loadVideoById", meme ? [] : [d.yt]);
+    if (!yt.pret && !meme) yt.creer(d, true);
+  }
+  /* aucun signe du lecteur : on le recrée, lecture comprise */
+  clearTimeout(yt.garde); yt.garde = setTimeout(() => { if (yt.id === d.yt && yt.dernier === null) yt.creer(d, true); }, 5000);
+  musique.voir(); relancer(); $(".annonce").textContent = `Vidéo YouTube lancée : ${d.morceau} · ${d.artiste}, instrumentale`;
 }
-function fermerVideo() { if (!cadreVideo || cadreVideo.hidden) return; cadreVideo.hidden = true; clearInterval(yt.appel); yt.id = ""; yt.cadre = null; yt.joue = false; $(".video-ecran").replaceChildren(); amenager(false); musique.voir(); relancer(); }
-$(".video-fermer")?.addEventListener("click", () => { fermerVideo(); $(".lecteur-touche").focus({ preventScroll: true }); });
+function fermerVideo() { if (!yt.id) return; clearTimeout(yt.garde); yt.id = ""; yt.joue = false; yt.coupe = performance.now(); if (yt.pret) yt.dire("pauseVideo"); else yt.creer(musique.infos, false); musique.voir(); relancer(); if (musique.infos) yt.proposer(musique.infos); }
+/* le lecteur se prépare une fois la page affichée ; pas en mode économie de données */
+function preparerVideo() { if (cadreVideo && !yt.cadre && musique.infos && !navigator.connection?.saveData) yt.creer(musique.infos, false); }
 let film = null;
 function fermerFilm() { if (film) film.cadre.replaceChildren(film.lien); film = null; }
 
@@ -245,7 +265,7 @@ class Accueil {
     if (scene) { scene.rotCible = u / this.n * Math.PI * 2; if (premier || calme()) scene.rot = scene.rotCible; scene.reveiller(); }
     if (i !== this.i) {
       this.i = i; const d = this.items[i].dataset; habiller(d.palette, d.champ); const nom = $(".choix-titre", this.el), desc = $(".choix-desc", this.el);
-      nom.textContent = d.nom; desc.textContent = d.desc; $("span", this.ouvrir).textContent = d.action; musique.infos = Object.assign({}, $("main").dataset, d); musique.voir(); $(".choix-son b", this.el).textContent = d.morceau; $(".choix-son span", this.el).textContent = d.artiste; this.ouvrir.href = $("a", this.items[i]).getAttribute("href");
+      nom.textContent = d.nom; desc.textContent = d.desc; $("span", this.ouvrir).textContent = d.action; musique.infos = Object.assign({}, $("main").dataset, d); yt.proposer(musique.infos); musique.voir(); $(".choix-son b", this.el).textContent = d.morceau; $(".choix-son span", this.el).textContent = d.artiste; this.ouvrir.href = $("a", this.items[i]).getAttribute("href");
       if (!premier && !calme()) for (const x of [nom, desc]) x.animate([{ clipPath: "inset(0 0 100% 0)", translate: "0 .5em" }, { clipPath: "inset(-10% 0 -20% 0)", translate: "0 0" }], { duration: 520, easing: "cubic-bezier(.16,1,.3,1)" });
       $(".choix-prec", this.el).disabled = i === 0; $(".choix-suiv", this.el).disabled = i === this.n - 1; charger(new URL(this.ouvrir.href, location.href).href);
     }
@@ -383,12 +403,13 @@ let enConcert = racine.classList.contains("au-concert") ? 1 : 0;   /* 1 : devant
       if (scene && accueil && !calme()) scene.rot = scene.rotCible - 1.9;   /* l'anneau de pochettes arrive en tournant */
       if (scene) { scene.pause = false; scene.reveiller(); } const m = $("main"); m.classList.add("arrive"); setTimeout(() => m.classList.remove("arrive"), 1600); m.focus({ preventScroll: true }); relancer();
     };
-    const commencer = async () => {
-      if (enConcert !== 1) return; enConcert = 2; if (calme()) return finir();
+    const commencer = async geste => {
+      if (enConcert !== 1) return; enConcert = 2; if (navigator.userActivation?.hasBeenActive ?? !geste) jouerVideo(musique.infos);   /* le concert commence en musique (un simple défilement n'autorise pas le son) */
+      if (calme()) return finir();
       if (scene) { scene.pause = false; scene.reveiller(); } c.classList.add("joue"); await attendre(1350); c.classList.add("ouvre"); await attendre(720); finir();
     };
     /* faire défiler, glisser ou appuyer sur une flèche commence aussi le concert */
-    let y0 = 0; const molette = e => { if (e.deltaY > 0 && !e.ctrlKey) commencer(); }, pose = e => (y0 = e.touches[0].clientY), glisse = e => { if (e.touches.length === 1 && y0 - e.touches[0].clientY > 40) commencer(); };
+    let y0 = 0; const molette = e => { if (e.deltaY > 0 && !e.ctrlKey) commencer(true); }, pose = e => (y0 = e.touches[0].clientY), glisse = e => { if (e.touches.length === 1 && y0 - e.touches[0].clientY > 40) commencer(true); };
     const touche = e => { if (["ArrowDown", "ArrowRight", "PageDown", "Escape"].includes(e.key)) { e.preventDefault(); commencer(); } };
     addEventListener("wheel", molette, { passive: true }); addEventListener("touchstart", pose, { passive: true }); addEventListener("touchmove", glisse, { passive: true }); addEventListener("keydown", touche);
     $(".concert-bouton", c).addEventListener("click", e => { e.preventDefault(); commencer(); });
@@ -398,7 +419,7 @@ let enConcert = racine.classList.contains("au-concert") ? 1 : 0;   /* 1 : devant
 /* les titres attendent leur police (sinon les largeurs mesurées seraient fausses) */
 const polices = Promise.race([Promise.all([document.fonts.load("900 100px Anybody", "Valentin é"), document.fonts.load("400 18px Atkinson")]).catch(() => {}), attendre(2500)]);
 polices.then(async () => {
-  installer(null, true); racine.classList.add("pret"); if (history.state?.y || location.hash) placerPage(location, history.state?.y); teinterBarre();
+  installer(null, true); racine.classList.add("pret"); if (history.state?.y || location.hash) placerPage(location, history.state?.y); teinterBarre(); if (document.readyState === "complete") preparerVideo(); else addEventListener("load", () => setTimeout(preparerVideo, 150), { once: true });
   if (new URLSearchParams(location.search).has("sans3d")) { plat(); return; }
   try {
     const { default: Scene } = await import(document.querySelector("script[data-scene]").dataset.scene);

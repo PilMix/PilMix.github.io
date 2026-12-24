@@ -292,7 +292,7 @@ PALETTES = {
     "parcours":      dict(v1="#6b2fa0", v2="#f06aa6", v3="#1a0b24", v4="rgba(0,0,0,.3)", titre="Parcours & CV"),   # Graduation
     "realisations":  dict(v1="#f2b33d", v2="#2f5fb3", v3="#ffffff", v4="rgba(0,0,0,.2)", titre="Réalisations"),   # Astroworld
     "ia":            dict(v1="#7d1a1d", v2="#c9c3bd", v3="#0c0c0d", v4="rgba(0,0,0,.35)", titre="IA & projets"),  # Hurry Up Tomorrow
-    "apprentissage": dict(v1="#1d3654", v2="#9cc3e6", v3="#0c0c0d", v4="rgba(0,0,0,.32)", titre="Apprentissage"),  # Dawn FM
+    "apprentissage": dict(v1="#1a0d0a", v2="#e2431e", v3="#0c0c0d", v4="rgba(0,0,0,.32)", titre="Apprentissage"),  # Life of a Don
     "passions":      dict(v1="#f28dbb", v2="#3a0f24", v3="#fde8f1", v4="rgba(0,0,0,.18)", titre="Passions"),      # Pink Tape
     "contact":       dict(v1="#e3262b", v2="#0c0c0d", v3="#f3f2ee", v4="rgba(0,0,0,.3)", titre="Contact"),        # Whole Lotta Red
     "introuvable":   dict(v1="#0a0a0b", v2="#f3f2ee", v3="#b81419", v4="#262324", titre="Sillon rayé"),
@@ -307,7 +307,7 @@ MUSIQUES = {
     "parcours":      ("-FJoTupdY58", "I Wonder", "Kanye West", "Ace"),
     "realisations":  ("BLl8FzWa0ag", "ASTROTHUNDER", "Travis Scott", "untit!ed beats"),
     "ia":            ("LiXIoqGXfh8", "Timeless", "The Weeknd", "The Weeknd - Topic"),
-    "apprentissage": ("BOtuzmEei7w", "Take My Breath", "The Weeknd", "TheWeekndVEVO"),
+    "apprentissage": ("F21p4NMBLoA", "Drugs N Hella Melodies", "Don Toliver", "Rockstar Beats"),
     "passions":      ("ISXMByV8q8k", "x2", "Lil Uzi Vert", "und3rwrld4"),
     "contact":       ("rDOPUUTplRI", "ILoveUIHateU", "Playboi Carti", "cashnitro"),
 }
@@ -427,8 +427,8 @@ def _barres_niveaux():
     out = []
     for i, niv in enumerate((.55, .7, .62, .85, .5, .75)):
         x = 14 + i * 13
-        out.append(f'<rect x="{x}" y="40" width="8" height="46" rx="1.5" fill="#2c4a6e"/>'
-                   f'<rect x="{x}" y="{86 - 46 * niv:.1f}" width="8" height="{46 * niv:.1f}" rx="1.5" fill="#9cc3e6"/>')
+        out.append(f'<rect x="{x}" y="40" width="8" height="46" rx="1.5" fill="#4a1a10"/>'
+                   f'<rect x="{x}" y="{86 - 46 * niv:.1f}" width="8" height="{46 * niv:.1f}" rx="1.5" fill="#e2431e"/>')
     return "".join(out)
 
 
@@ -468,9 +468,9 @@ POCHETTES = {
         '<rect x="20" y="83" width="5" height="2.4" fill="#f2b33d"/>'),
     "ia": ("#eeeae6", "Hurry Up Tomorrow", "The Weeknd",
         '<rect width="100" height="100" fill="#7d1a1d"/>' + _reseau()),
-    "apprentissage": ("#eef1f3", "Dawn FM", "The Weeknd",
-        '<rect width="100" height="100" fill="#1d3654"/>' + _barres_niveaux()
-        + '<line x1="10" y1="90" x2="90" y2="90" stroke="#eef1f3" stroke-width="1.4"/>'),
+    "apprentissage": ("#f3e3c0", "Life of a Don", "Don Toliver",
+        '<rect width="100" height="100" fill="#1a0d0a"/>' + _barres_niveaux()
+        + '<line x1="10" y1="90" x2="90" y2="90" stroke="#f3e3c0" stroke-width="1.4"/>'),
     "parcours": ("#ffffff", "Graduation", "Kanye West",
         '<rect width="100" height="100" fill="#6b2fa0"/>'
         '<line x1="18" y1="38" x2="18" y2="90" stroke="#f7c948" stroke-width="1.6" stroke-dasharray="2 3"/>'

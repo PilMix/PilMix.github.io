@@ -69,10 +69,10 @@ vec3 art(vec2 u){ vec2 p=vec2(u.x,1.-u.y)*100.; vec3 c=${X("#7d1a1d")}, L=${X("#
   pose(c,W,d-.9,1.); if(g!=20.) pose(c,mix(${X("#5e1214")},W,.6*b),d+.9,1.); return c; }`,
   /* six compétences, chacune avec sa jauge */
   apprentissage: OUTILS + `
-vec3 art(vec2 u){ vec2 p=vec2(u.x,1.-u.y)*100.; vec3 c=${X("#1d3654")}; float i=clamp(floor((p.x-11.5)/13.),0.,5.), x=14.+13.*i;
+vec3 art(vec2 u){ vec2 p=vec2(u.x,1.-u.y)*100.; vec3 c=${X("#1a0d0a")}; float i=clamp(floor((p.x-11.5)/13.),0.,5.), x=14.+13.*i;
   float n=i<1.?.55:(i<2.?.7:(i<3.?.62:(i<4.?.85:(i<5.?.5:.75)))); float s=z(i,7.); n=clamp(mix(n+.014*sin(t*1.1+i*1.7),.12+s,smoothstep(0.,.18,b+m)),.06,1.);
-  pose(c,${X("#2c4a6e")},boite(p,vec2(x,40.),vec2(8.,46.),1.5),1.); pose(c,${X("#9cc3e6")},boite(p,vec2(x,86.-46.*n),vec2(8.,46.*n),1.5),1.);
-  pose(c,${X("#eef1f3")},max(abs(p.y-90.)-.7,abs(p.x-50.)-40.),1.); return c; }`,
+  pose(c,${X("#4a1a10")},boite(p,vec2(x,40.),vec2(8.,46.),1.5),1.); pose(c,${X("#e2431e")},boite(p,vec2(x,86.-46.*n),vec2(8.,46.*n),1.5),1.);
+  pose(c,${X("#f3e3c0")},max(abs(p.y-90.)-.7,abs(p.x-50.)-40.),1.); return c; }`,
   /* le chemin en pointillés et le CV */
   parcours: OUTILS + `
 vec3 art(vec2 u){ vec2 p=vec2(u.x,1.-u.y)*100.; vec3 c=${X("#6b2fa0")}, V=c, J=${X("#f7c948")}, R=${X("#f06aa6")};

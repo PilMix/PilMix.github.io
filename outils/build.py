@@ -93,11 +93,12 @@ def palette(h, L, c, h2, L2=None, h3=None):
     return p
 
 
-def palette_cover(cle, a1, a2):
-    """Couleurs d'une cover du site en ligne (outils/build.py, POCHETTES) : le fond et le texte sont repris tels quels."""
+def palette_cover(cle, a1, a2, teinte=None):
+    """Couleurs d'une cover du site (outils/base.py, POCHETTES) : le fond et le texte sont repris tels quels.
+    teinte : couleur dont dérivent les pages de lecture, quand le fond est presque noir."""
     encre, art = B.POCHETTES[cle][0], B.POCHETTES[cle][3]
     champ = re.search(r'fill="(#[0-9a-f]{6})"', art).group(1)
-    _, c, h = vers_oklch(*[int(champ[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    _, c, h = vers_oklch(*[int((teinte or champ)[i:i + 2], 16) / 255 for i in (1, 3, 5)])
     k, jaune = min(1, c / .09), 70 < h < 120
     p = dict(champ=champ, encre=encre, papier=coul(.955, k * (.07 if jaune else .034), h), papier2=coul(.905, k * (.11 if jaune else .058), h),
              plume=coul(.23, .05 * k, h), plume2=coul(.42, .06 * k, h), lien=coul(.45, .19 * k, h), a1=a1, a2=a2)
@@ -112,7 +113,7 @@ ALBUMS = {
     "presentation": palette_cover("accueil", "#d6d6d2", "#9b9b98"),       # A Great Chaos
     "realisations": palette_cover("realisations", "#2f5fb3", "#ffffff"),  # Astroworld
     "ia": palette_cover("ia", "#c9c3bd", "#eeeae6"),                      # Hurry Up Tomorrow
-    "apprentissage": palette_cover("apprentissage", "#9cc3e6", "#eef1f3"),  # Dawn FM
+    "apprentissage": palette_cover("apprentissage", "#e2431e", "#f3e3c0", "#d99a5f"),  # Life of a Don
     "parcours": palette_cover("parcours", "#f06aa6", "#f7c948"),          # Graduation
     "passions": palette_cover("passions", "#3a0f24", "#fde8f1"),          # Pink Tape
     "contact": palette_cover("contact", "#0c0c0d", "#ffffff"),            # Whole Lotta Red
@@ -358,7 +359,7 @@ def page(chemin, titre, desc, corps, cle, pal, r="", actif=None, son=None, class
     <div class="reglages" id="reglages" hidden>
       <p class="reglages-titre" id="titre-morceaux">Choisir un morceau</p>
       <ul class="morceaux" aria-labelledby="titre-morceaux">{morceaux(r)}</ul>
-      <p class="reglages-source">Instrumentales sur YouTube, chargées au clic. La vidéo est dans le pied de page.</p>
+      <p class="reglages-source">Instrumentales sur YouTube. La vidéo est dans le pied de page.</p>
       <label class="volume">Volume <input type="range" min="0" max="100" value="60"></label>
       <button type="button" class="bouton bouton-boucle">{icone('lecture')} <span>Boucle originale</span></button>
       <p class="reglages-boucle"></p>
@@ -375,7 +376,7 @@ def page(chemin, titre, desc, corps, cle, pal, r="", actif=None, son=None, class
   <p class="pied-liens"><a href="mailto:{ID['email']}">{icone('mail')} {ID['email']}</a> <a href="{ID['linkedin']}" rel="me noopener" target="_blank">{icone('linkedin')} LinkedIn</a> <a href="{ID['github']}" rel="me noopener" target="_blank">{icone('github')} GitHub</a> <a href="{r}{ID['cv']}" download>{icone('pdf')} CV en PDF</a></p>
   <p class="pied-mention">{ID['nom']} · décembre 2026 · {ID['iut']}</p>
   </div>
-  <aside class="video" aria-label="Musique en cours" hidden><div class="video-ecran"></div><button type="button" class="video-titre" aria-controls="reglages" aria-expanded="false"></button><button type="button" class="video-fermer" aria-label="Fermer la vidéo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></aside>
+  <aside class="video" aria-label="Musique en cours" hidden><div class="video-ecran"></div><button type="button" class="video-titre" aria-controls="reglages" aria-expanded="false"></button></aside>
 </footer>
 <div class="annonce" role="status" aria-live="polite"></div>
 </body>
