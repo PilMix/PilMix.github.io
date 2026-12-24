@@ -64,26 +64,26 @@ class Titre {
     this.lignes.forEach(l => (l.w = l.lettres.map(() => 100))); this.dessiner(performance.now(), true);
   }
   dessiner(ici, force) {
-    const age = (ici - this.naissance) / 1000, son = musique.anime() ? 1 : 0, s = musique.bandes; let vivant = false; let n = 0; const total = this.lignes.reduce((a, l) => a + l.lettres.length, 0);
+    const ampleur = this.nom ? .32 : 1, age = (ici - this.naissance) / 1000, son = musique.anime() ? 1 : 0, s = musique.bandes; let vivant = false; let n = 0; const total = this.lignes.reduce((a, l) => a + l.lettres.length, 0);
     const elan = calme() ? 0 : Math.max(0, 1 - age / 2.2);   /* une vague à l'arrivée, puis le calme */
     for (const l of this.lignes) {
       const r = l.lettres.map((_, i) => {
         const k = n++ / Math.max(1, total - 1); let v = .5 + (this.nom ? .16 * Math.sin(i * 1.9 + 1) : 0);
-        if (elan) v += Math.sin(k * 9 - age * 6) * .6 * elan * elan;
-        if (son && !calme()) v = .10 + 1.25 * Math.pow((s[Math.floor(k * 25)] || 0) / 255, 1.15);
+        if (elan) v += Math.sin(k * 9 - age * 6) * .6 * elan * elan * ampleur;
+        if (son && !calme()) { const a = .10 + 1.25 * Math.pow((s[Math.floor(k * 25)] || 0) / 255, 1.15); v = this.nom ? v + (a - .5) * ampleur : a; }
         return v;
       });
       if (pointeur.actif && !calme() && !son) {
         if (l.repere !== repere) { l.repere = repere; l.r = l.d.getBoundingClientRect(); l.c = l.lettres.map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }); }
         const b = l.r, dy = Math.abs(pointeur.y - (b.top + b.height / 2)) / b.height;
-        if (dy < 1.3) { const f = Math.pow(1 - dy / 1.3, 1) * .85, L = b.width / l.lettres.length; l.c.forEach((c, i) => { const d = (pointeur.x - c) / (L * 1.6); r[i] += f * Math.exp(-d * d) - f * .16; }); }
+        if (dy < 1.3) { const f = Math.pow(1 - dy / 1.3, 1) * .85 * (this.nom ? .5 : 1), L = b.width / l.lettres.length; l.c.forEach((c, i) => { const d = (pointeur.x - c) / (L * 1.6); r[i] += f * Math.exp(-d * d) - f * .16; }); }
       }
       /* décalage commun pour que la ligne garde sa longueur */
       const largeur = q => borne(q, .1, 1);
       const adv = (a, q) => (q < .5 ? a[0] + (a[1] - a[0]) * q * 2 : a[1] + (a[2] - a[1]) * (q - .5) * 2);
       let bas = -2, haut = 2; for (let z = 0; z < 16; z++) { const m = (bas + haut) / 2; let t = 0; r.forEach((v, i) => (t += adv(l.av[i], largeur(v + m)))); if (t > l.but) haut = m; else bas = m; }
       r.forEach((v, i) => {
-        const but = 50 + 100 * largeur(v + bas), w = force ? but : l.w[i] + (but - l.w[i]) * (son ? .3 : .2); if (Math.abs(but - w) > .25) vivant = true;
+        const but = 50 + 100 * largeur(v + bas), w = force ? but : l.w[i] + (but - l.w[i]) * (this.nom ? .12 : son ? .3 : .2); if (Math.abs(but - w) > .25) vivant = true;
         const pas = Math.round(w * 2) / 2; if (force || pas !== l.mis?.[i]) { l.lettres[i].style.fontStretch = pas + "%"; (l.mis ||= [])[i] = pas; } l.w[i] = w;
       });
     }
@@ -109,7 +109,7 @@ const lecteur = $(".lecteur");
 const musique = {
   ctx: null, joue: false, piste: null, tampons: {}, bandes: new Uint8Array(32), depart: 0, volume: +(memoire.lire("volume") ?? 60),
   actif() { return this.joue && !!this.piste; },
-  anime() { return this.actif() || yt.joue; },
+  anime() { return this.actif() || carte.joue; },
   infos: null,
   preparer() {
     if (this.ctx) return; const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C();
@@ -142,7 +142,7 @@ const musique = {
     if (!this.joue) return; this.joue = false; this.demande = null; if (this.ctx) { const g = this.sortie.gain, t = this.ctx.currentTime, p = this.piste; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .35); if (p) p.s.stop(t + .4); } this.piste = null; this.bandes.fill(0); this.voir(); relancer();
   },
   lire() {
-    if (!this.actif() && yt.joue) {   /* YouTube ne donne pas accès au son : un balancement calme, purement décoratif */
+    if (!this.actif() && carte.joue) {   /* SoundCloud et YouTube ne donnent pas accès au son : un balancement calme, purement décoratif */
       const t = performance.now() / 1000, k = Math.exp(-5 * (t * 1.17 % 1)), c = Math.exp(-7 * (t * 2.34 % 1)); if (calme()) { this.bandes.fill(0); return false; }
       for (let i = 0; i < 32; i++) this.bandes[i] = i < 6 ? 60 + 120 * k * (1 - i * .08) : i < 18 ? 70 + 55 * Math.sin(t * 1.9 + i * .9) * Math.sin(t * .7 + i * 2.1) + 25 * k : 45 + 60 * c * (.5 + .5 * Math.sin(i * 2.7 + t));
       return true;
@@ -154,74 +154,109 @@ const musique = {
   voyants() { if (!lecteur) return; const b = this.bandes; $$(".lecteur-eq i").forEach((e, i) => (e.style.transform = `scaleY(${(this.anime() ? .15 + .85 * b[2 + i * 7] / 255 : .15).toFixed(2)})`)); },
   etat(x) { const e = $(".reglages-etat"); if (e) e.textContent = x; },
   voir() {
-    if (!lecteur) return; const t = $(".lecteur-touche"), d = this.infos || {}, on = this.joue || !!yt.id, b = (this.joue && this.demande) || d; $(".lecteur-mot").textContent = on ? "Couper" : "Écouter"; racine.classList.toggle("en-musique", this.joue || yt.joue);
+    if (!lecteur) return; const t = $(".lecteur-touche"), d = this.infos || {}, on = this.joue || !!carte.id, b = (this.joue && this.demande) || d; $(".lecteur-mot").textContent = on ? "Couper" : "Écouter"; racine.classList.toggle("en-musique", this.joue || carte.joue);
     t.setAttribute("aria-label", on ? "Couper la musique" : `Écouter « ${d.morceau} », ${d.artiste}`);
-    $$(".morceau").forEach(e => e.setAttribute("aria-pressed", e.dataset.yt === yt.id));
+    $$(".morceau").forEach(e => e.setAttribute("aria-pressed", carte.cle(e.dataset) === carte.id));
     $(".bouton-boucle span").textContent = this.joue ? "Couper la boucle" : "Boucle originale"; $(".reglages-boucle").textContent = `« ${b.sontitre} », composée pour cette page. Elle change avec les pages et les pochettes réagissent au son.`;
   },
-  page(d) { this.infos = d; if (yt.cadre) racine.classList.add("en-video"); yt.proposer(d); this.voir(); if (this.joue) this.demarrer(d); }
+  page(d) { this.infos = d; if (carte.devant) racine.classList.add("en-video"); if (carte.envie && carte.mode === "page" && carte.cle(d) !== carte.id) jouerVideo(d); else carte.proposer(d); this.voir(); if (this.joue) this.demarrer(d); }   /* musique allumée : chaque page lance son morceau, sauf en playlist */
 };
 if (lecteur) {
   lecteur.hidden = false; const plus = $(".lecteur-plus"), panneau = $(".reglages"), v = $(".volume input"); v.value = musique.volume;
-  const change = $(".video-titre"), ouvrir = o => { panneau.hidden = !o; plus.setAttribute("aria-expanded", o); change.setAttribute("aria-expanded", o); }; musique.montrer = () => ouvrir(true);
-  $(".lecteur-touche").addEventListener("click", () => { if (musique.joue) musique.arreter(); else if (yt.id) fermerVideo(); else jouerVideo(musique.infos); });
+  const change = $(".video-titre"), ouvrir = o => { panneau.hidden = !o; if (o) toutPreparer(); plus.setAttribute("aria-expanded", o); change.setAttribute("aria-expanded", o); }; musique.montrer = () => ouvrir(true);
+  const toutPreparer = () => { if (!economie()) $$(".morceau").forEach((e, i) => setTimeout(() => carte.preparer(e.dataset), i * 120)); };   /* la liste s'ouvre : chaque morceau se tient prêt */
+  $(".lecteur-touche").addEventListener("click", () => { if (musique.joue) musique.arreter(); else if (carte.id) fermerVideo(); else jouerVideo(musique.infos); });
   $(".bouton-boucle").addEventListener("click", () => (musique.joue ? musique.arreter() : musique.demarrer(musique.infos)));
   plus.addEventListener("click", () => { panneau.classList.remove("decale"); ouvrir(panneau.hidden); });
   document.addEventListener("pointerdown", e => { if (!panneau.hidden && !lecteur.contains(e.target) && !cadreVideo.contains(e.target)) ouvrir(false); });
   lecteur.addEventListener("keydown", e => { if (e.key === "Escape" && !panneau.hidden) { ouvrir(false); plus.focus(); } });
-  v.addEventListener("input", () => { musique.volume = +v.value; v.style.setProperty("--v", v.value + "%"); memoire.ecrire("volume", v.value); if (musique.joue && musique.ctx) musique.monter(); yt.dire("setVolume", [+v.value]); }); v.style.setProperty("--v", v.value + "%");
+  v.addEventListener("input", () => { musique.volume = +v.value; v.style.setProperty("--v", v.value + "%"); memoire.ecrire("volume", v.value); if (musique.joue && musique.ctx) musique.monter(); carte.volume(+v.value); }); v.style.setProperty("--v", v.value + "%");
   /* le choix du morceau : le panneau reste ouvert pour en essayer plusieurs, un second clic coupe */
-  $$(".morceau").forEach(e => e.addEventListener("click", () => (yt.id === e.dataset.yt ? fermerVideo() : jouerVideo({ ...e.dataset }))));
+  $$(".morceau").forEach(e => e.addEventListener("click", () => (carte.id === carte.cle(e.dataset) ? fermerVideo() : jouerVideo({ ...e.dataset }))));
+  const aide = { page: "Chaque page lance son morceau.", ordre: "Les morceaux s'enchaînent dans l'ordre, d'une page à l'autre.", hasard: "Les morceaux s'enchaînent au hasard, d'une page à l'autre." };
+  const mode = m => { carte.mode = m; carte.reste = []; $(".modes-aide").textContent = aide[m]; $(".bouton-suivant").hidden = m === "page"; $$(".modes input").forEach(e => (e.checked = e.value === m)); };
+  $$(".modes input").forEach(e => e.addEventListener("change", () => { mode(e.value); memoire.ecrire("lecture", e.value); if (e.value === "page" && carte.envie && carte.cle(musique.infos) !== carte.id) jouerVideo(musique.infos); }));
+  $(".bouton-suivant").addEventListener("click", () => carte.suivant()); setTimeout(() => mode(carte.mode));
   change.addEventListener("click", () => { const o = panneau.hidden; panneau.classList.toggle("decale", o); ouvrir(o); if (o) $(".morceau[aria-pressed=true]")?.focus({ preventScroll: true }); });
 }
 
-/* ------------------------------ vidéos YouTube : toujours visibles, jamais deux sons à la fois */
-/* Le lecteur du pied de page se charge dès l'arrivée, en pause : au clic il n'y a plus qu'à lancer la lecture, et changer de morceau ne le recrée pas. */
-const cadreVideo = $(".video"), YT = "https://www.youtube-nocookie.com";
-const yt = {
-  id: "", joue: false, cadre: null, appel: 0, pret: false, charge: "", dernier: null, coupe: 0, garde: 0, choix: 0,   /* id : le morceau voulu ; charge : celui posé dans le lecteur */
-  dire(func, args = []) { this.cadre?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), YT); },
-  ecouter() { clearInterval(this.appel); let n = 0; this.appel = setInterval(() => { if (!this.cadre || ++n > 80) return clearInterval(this.appel); this.cadre.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YT); }, 120); },
-  etat(j) { if (j === this.joue) return; this.joue = j; musique.voir(); relancer(); if (scene) scene.reveiller(); },
-  creer(d, lancer) {
-    this.pret = false; this.dernier = null; this.charge = d.yt; this.cadre = lecteurYT(d.yt, `${d.morceau} · ${d.artiste}, instrumentale`, true, lancer); this.cadre.addEventListener("load", () => this.ecouter());
-    $(".video-ecran").replaceChildren(this.cadre); cadreVideo.hidden = false; this.nommer(d); racine.classList.add("en-video"); relancer();
+/* ------------------------------ le morceau en cours : un petit lecteur SoundCloud (ou YouTube), toujours visible dans le pied de page */
+/* Chaque morceau a son lecteur, préparé en pause : celui de la page dès l'arrivée, les autres à l'ouverture de la liste. Au clic, il n'y a plus qu'à lire.
+   Dialogue par messages, sans script tiers. Si SoundCloud n'a plus le morceau, la vidéo YouTube prend le relais. */
+const cadreVideo = $(".video"), YT = "https://www.youtube-nocookie.com", SC = "https://w.soundcloud.com";
+const carte = {
+  mode: ["ordre", "hasard"].includes(memoire.lire("lecture")) ? memoire.lire("lecture") : "page", reste: [], id: "", envie: false, joue: false, devant: null, tous: new Map(), perdus: new Set(), coupe: 0, choix: 0, garde: 0,   /* mode : un son par page, ou une playlist (dans l'ordre, au hasard) ; envie : la musique est allumée (elle suit les pages) ; id : la clé du morceau voulu ; devant : le lecteur affiché */
+  cle(d) { return d.sc && !this.perdus.has(d.sc) ? d.sc : d.yt; },
+  dire(c, m, v) {
+    if (!c.pret) return; const w = c.f.contentWindow;
+    if (c.sc) w?.postMessage(JSON.stringify(v === undefined ? { method: m } : { method: m, value: v }), SC);
+    else w?.postMessage(JSON.stringify({ event: "command", func: { play: "playVideo", pause: "pauseVideo", setVolume: "setVolume", seekTo: "seekTo" }[m], args: v === undefined ? [] : m === "seekTo" ? [v, true] : [v] }), YT);
   },
-  nommer(d) {
-    const b = document.createElement("b"), s = document.createElement("small"), c = document.createElement("span"); b.textContent = d.morceau; s.textContent = d.artiste; c.className = "video-changer"; c.textContent = "Changer";
-    $(".video-titre").replaceChildren(b, s, c); $(".video-titre").title = `Vidéo YouTube de ${d.chaine}. Choisir un autre morceau`; if (this.cadre) this.cadre.title = `Vidéo YouTube : ${d.morceau} · ${d.artiste}, instrumentale`;
+  volume(v) { this.tous.forEach(c => this.dire(c, "setVolume", v)); },
+  preparer(d) {
+    const k = this.cle(d); let c = this.tous.get(k); if (c) return c;
+    const titre = `${d.morceau} · ${d.artiste}, instrumentale`; c = { k, d: { ...d }, sc: k === d.sc, pret: false, appel: 0 };
+    if (c.sc) { const f = c.f = document.createElement("iframe"); f.src = `${SC}/player/?url=${encodeURIComponent("https://soundcloud.com/" + k)}&color=%231a1a1b&auto_play=false&visual=false&show_comments=false&hide_related=true&show_teaser=false`; f.title = "Lecteur SoundCloud : " + titre; f.allow = "autoplay; encrypted-media"; f.addEventListener("load", () => setTimeout(() => { if (!c.pret) this.perdu(c); }, 4000)); }   /* chargé mais muet : bloqué ou en panne */
+    else { c.f = lecteurYT(k, titre, true, false); c.f.addEventListener("load", () => { let n = 0; clearInterval(c.appel); c.appel = setInterval(() => { if (c.pret || ++n > 80) return clearInterval(c.appel); c.f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YT); }, 120); }); }
+    c.f.className = "attente"; c.f.tabIndex = -1; this.tous.set(k, c); $(".video-ecran").append(c.f); return c;
+  },
+  montrer(d) {
+    const c = this.preparer(d); if (this.devant === c) return c; this.devant = c;
+    this.tous.forEach(x => { x.f.classList.toggle("attente", x !== c); x.f.tabIndex = x === c ? 0 : -1; }); cadreVideo.classList.toggle("youtube", !c.sc);
+    const b = document.createElement("b"), s = document.createElement("small"), m = document.createElement("span"); b.textContent = d.morceau; s.textContent = d.artiste; m.className = "video-changer"; m.textContent = "Changer";
+    $(".video-titre").replaceChildren(b, s, m); $(".video-titre").title = "Choisir un autre morceau"; cadreVideo.hidden = false; racine.classList.add("en-video"); relancer(); return c;
   },
   /* rien ne joue : le morceau de la page (ou de la pochette de devant) se tient prêt */
-  proposer(d) { clearTimeout(this.choix); this.choix = setTimeout(() => { if (this.id || !this.pret || this.charge === d.yt) return; this.charge = d.yt; this.nommer(d); this.dire("cueVideoById", [d.yt]); }, 450); }
+  proposer(d) { clearTimeout(this.choix); this.choix = setTimeout(() => { if (!this.id && this.devant && !economie()) this.montrer(d); }, 350); },
+  etat(j) { if (j === this.joue) return; this.joue = j; musique.voir(); relancer(); if (scene) scene.reveiller(); },
+  arrive(c) { if (c.pret) return; c.pret = true; this.dire(c, "setVolume", musique.volume); if (this.id === c.k) this.dire(c, "play"); },
+  lit(c) {
+    if (this.id !== c.k) {   /* lecture lancée depuis le lecteur lui-même, ou un reste de lecture après « Couper » */
+      if (c !== this.devant || performance.now() - this.coupe < 1200) { if (c !== this.devant) this.dire(c, "pause"); return; }
+      this.id = c.k; musique.arreter(); fermerFilm(); musique.voir();
+    }
+    clearTimeout(this.garde); c.lu = true; this.envie = true; this.etat(true); this.avance();
+  },
+  /* arrêt fait dans le lecteur : on laisse passer les pauses très courtes */
+  arrete(c, fin) { c.pause = performance.now(); if (this.id !== c.k) return; c.lu = false; setTimeout(() => { if (this.id !== c.k || c.lu) return; if (!fin && (c.sc || c.s === 2)) this.envie = false; if (fin && this.envie) return this.suivant(); if (fin || c.sc) this.id = ""; this.etat(false); musique.voir(); }, fin ? 0 : 400); },
+  /* fin d'un morceau, ou bouton « Morceau suivant ». Par page : le morceau de la page reprend. Au hasard : les sept passent avant qu'un seul revienne. */
+  suivant() {
+    if (this.mode === "page") return jouerVideo(musique.infos, true);
+    const t = $$(".morceau").map(e => ({ ...e.dataset })), ici = t.findIndex(d => this.cle(d) === (this.id || this.devant?.k)); let n = (ici + 1) % t.length;
+    if (this.mode === "hasard") { this.reste = this.reste.filter(i => i !== ici); if (!this.reste.length) this.reste = t.map((_, i) => i).filter(i => i !== ici); n = this.reste.splice(Math.floor(Math.random() * this.reste.length), 1)[0]; }
+    jouerVideo(t[n], true);
+  },
+  /* la musique joue : les morceaux des autres pages se préparent, un par un, pour partir sans attente */
+  avance() { if (this.pretes || economie()) return; this.pretes = true; $$(".morceau").forEach((e, i) => setTimeout(() => this.preparer(e.dataset), 3500 + i * 900)); },
+  perdu(c) {
+    if (!c.sc || this.perdus.has(c.k)) return; this.perdus.add(c.k); const voulu = this.id === c.k, vu = this.devant === c; this.tous.delete(c.k); c.f.remove(); if (vu) this.devant = null; if (voulu) jouerVideo(c.d); else if (vu) this.montrer(c.d);
+  }
 };
+const economie = () => !!navigator.connection?.saveData;
 addEventListener("message", e => {
-  if (e.origin !== YT || !yt.cadre || e.source !== yt.cadre.contentWindow) return; let m; try { m = JSON.parse(e.data); } catch { return; }
-  if (yt.appel) { clearInterval(yt.appel); yt.appel = 0; }
-  if (!yt.pret) { yt.pret = true; yt.dire("setVolume", [musique.volume]); if (yt.id) yt.dire("playVideo"); else if (musique.infos) yt.proposer(musique.infos); }
-  const s = m.event === "onStateChange" ? m.info : m.info?.playerState; if (s === undefined) return; yt.dernier = s;
-  if (s === 1) {
-    if (!yt.id) { if (performance.now() - yt.coupe < 1200) return; yt.id = yt.charge; musique.arreter(); fermerFilm(); musique.voir(); }   /* lecture lancée depuis la vidéo elle-même */
-    yt.etat(true);
-  } else if (s === 0 || s === 2) { if (s === 0) yt.id = ""; yt.etat(false); musique.voir(); }
+  if (e.origin !== YT && e.origin !== SC) return; let c; for (const x of carte.tous.values()) if (x.f.contentWindow === e.source) c = x; if (!c) return; let m; try { m = JSON.parse(e.data); } catch { return; }
+  if (c.sc) {
+    if (m.method === "ready") { if (!c.pret) { carte.arrive(c); ["playProgress", "pause", "finish", "error"].forEach(x => carte.dire(c, "addEventListener", x)); } }
+    else if (m.method === "playProgress") { if (m.value?.currentPosition > 0 && !(performance.now() - c.pause < 350) && (!c.lu || carte.id !== c.k)) carte.lit(c); }
+    else if (m.method === "pause") carte.arrete(c); else if (m.method === "finish") carte.arrete(c, true); else if (m.method === "error") carte.perdu(c);
+    return;
+  }
+  carte.arrive(c); const s = m.event === "onStateChange" ? m.info : m.info?.playerState; if (s !== undefined) c.s = s; if (s === 1) carte.lit(c); else if (s === 2) carte.arrete(c); else if (s === 0) carte.arrete(c, true);
 });
 function lecteurYT(id, titre, pilote, lancer = true) {
   const f = document.createElement("iframe"); f.src = `${YT}/embed/${encodeURIComponent(id)}?${lancer ? "autoplay=1&" : ""}rel=0&playsinline=1${pilote ? "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) : ""}`; f.title = "Vidéo YouTube : " + titre;
   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin"; return f;
 }
-function jouerVideo(d) {
-  musique.arreter(); fermerFilm(); clearTimeout(yt.choix); yt.id = d.yt; yt.joue = false; yt.dernier = null;
-  if (!yt.cadre) yt.creer(d, true);
-  else {
-    yt.nommer(d); const meme = yt.charge === d.yt; yt.charge = d.yt; if (yt.pret || !meme) yt.dire(meme ? "playVideo" : "loadVideoById", meme ? [] : [d.yt]);
-    if (!yt.pret && !meme) yt.creer(d, true);
-  }
-  /* aucun signe du lecteur : on le recrée, lecture comprise */
-  clearTimeout(yt.garde); yt.garde = setTimeout(() => { if (yt.id === d.yt && yt.dernier === null) yt.creer(d, true); }, 5000);
-  musique.voir(); relancer(); $(".annonce").textContent = `Vidéo YouTube lancée : ${d.morceau} · ${d.artiste}, instrumentale`;
+function jouerVideo(d, debut) {   /* debut : reprendre le morceau à zéro */
+  musique.arreter(); fermerFilm(); clearTimeout(carte.choix); const avant = carte.tous.get(carte.id); carte.id = carte.cle(d); if (avant && avant.k !== carte.id) { avant.lu = false; carte.dire(avant, "pause"); }
+  const c = carte.montrer(d); carte.envie = true; carte.joue = false; c.lu = false; if (debut) carte.dire(c, "seekTo", 0); carte.dire(c, "play");
+  /* SoundCloud ne répond pas du tout : la vidéo YouTube prend le relais */
+  clearTimeout(carte.garde); carte.garde = setTimeout(() => { if (carte.id === c.k && !c.pret) carte.perdu(c); }, 9000);
+  musique.voir(); relancer(); $(".annonce").textContent = `Musique lancée : ${d.morceau} · ${d.artiste}, instrumentale`;
 }
-function fermerVideo() { if (!yt.id) return; clearTimeout(yt.garde); yt.id = ""; yt.joue = false; yt.coupe = performance.now(); if (yt.pret) yt.dire("pauseVideo"); else yt.creer(musique.infos, false); musique.voir(); relancer(); if (musique.infos) yt.proposer(musique.infos); }
+function fermerVideo() { carte.envie = false; const c = carte.tous.get(carte.id); if (!c) return; clearTimeout(carte.garde); carte.id = ""; c.lu = false; carte.joue = false; carte.coupe = performance.now(); carte.dire(c, "pause"); musique.voir(); relancer(); if (musique.infos) carte.proposer(musique.infos); }
 /* le lecteur se prépare une fois la page affichée ; pas en mode économie de données */
-function preparerVideo() { if (cadreVideo && !yt.cadre && musique.infos && !navigator.connection?.saveData) yt.creer(musique.infos, false); }
+function preparerVideo() { if (cadreVideo && !carte.devant && musique.infos && !economie()) carte.montrer(musique.infos); }
 let film = null;
 function fermerFilm() { if (film) film.cadre.replaceChildren(film.lien); film = null; }
 
@@ -229,7 +264,7 @@ function fermerFilm() { if (film) film.cadre.replaceChildren(film.lien); film = 
 class Accueil {
   constructor(el) {
     this.el = el; this.items = $$(".albums li", el); this.n = this.items.length; this.i = -1; this.ouvrir = $(".choix-ouvrir", el);
-    $(".choix-son", el).addEventListener("click", () => (yt.id === musique.infos.yt ? fermerVideo() : jouerVideo(musique.infos)));
+    $(".choix-son", el).addEventListener("click", () => (carte.id === carte.cle(musique.infos) ? fermerVideo() : jouerVideo(musique.infos)));
     this.placer(); this.suivre = () => this.defiler(); addEventListener("scroll", this.suivre, { passive: true }); this.defiler(true);
     $(".choix-prec", el).addEventListener("click", () => this.vers(this.i - 1)); $(".choix-suiv", el).addEventListener("click", () => this.vers(this.i + 1));
     this.items.forEach((li, i) => $("a", li).addEventListener("focus", e => { if (e.target.matches(":focus-visible")) this.vers(i, true); }));
@@ -265,7 +300,7 @@ class Accueil {
     if (scene) { scene.rotCible = u / this.n * Math.PI * 2; if (premier || calme()) scene.rot = scene.rotCible; scene.reveiller(); }
     if (i !== this.i) {
       this.i = i; const d = this.items[i].dataset; habiller(d.palette, d.champ); const nom = $(".choix-titre", this.el), desc = $(".choix-desc", this.el);
-      nom.textContent = d.nom; desc.textContent = d.desc; $("span", this.ouvrir).textContent = d.action; musique.infos = Object.assign({}, $("main").dataset, d); yt.proposer(musique.infos); musique.voir(); $(".choix-son b", this.el).textContent = d.morceau; $(".choix-son span", this.el).textContent = d.artiste; this.ouvrir.href = $("a", this.items[i]).getAttribute("href");
+      nom.textContent = d.nom; desc.textContent = d.desc; $("span", this.ouvrir).textContent = d.action; musique.infos = Object.assign({}, $("main").dataset, d); carte.proposer(musique.infos); musique.voir(); $(".choix-son b", this.el).textContent = d.morceau; $(".choix-son span", this.el).textContent = d.artiste; this.ouvrir.href = $("a", this.items[i]).getAttribute("href");
       if (!premier && !calme()) for (const x of [nom, desc]) x.animate([{ clipPath: "inset(0 0 100% 0)", translate: "0 .5em" }, { clipPath: "inset(-10% 0 -20% 0)", translate: "0 0" }], { duration: 520, easing: "cubic-bezier(.16,1,.3,1)" });
       $(".choix-prec", this.el).disabled = i === 0; $(".choix-suiv", this.el).disabled = i === this.n - 1; charger(new URL(this.ouvrir.href, location.href).href);
     }

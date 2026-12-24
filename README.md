@@ -19,7 +19,7 @@ Une zone écrite `[[comme ceci]]` apparaît surlignée en jaune sur le site : c'
 
 ## Organisation
 
-- `outils/contenu.py` : les textes. `outils/base.py` : textes de l'interface, couleurs des pochettes, musiques YouTube.
+- `outils/contenu.py` : les textes. `outils/base.py` : textes de l'interface, couleurs des pochettes, musiques (`SOUNDCLOUD`, et `MUSIQUES` pour YouTube en secours).
 - `outils/build.py` : génère les 37 pages. `outils/dessins.py` : la scène de concert de la page d'arrivée.
 - `outils/boucles.py` : fabrique les sept boucles de `assets/son/`. Pour mettre un autre morceau : bloc `SONS` de `build.py`.
 - `assets/js/app.js` : navigation sans rechargement, lecteur, concert. `assets/js/scene.js` : les pochettes en 3D (three.js, licence MIT).

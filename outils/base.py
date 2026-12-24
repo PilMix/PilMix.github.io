@@ -312,6 +312,14 @@ MUSIQUES = {
     "contact":       ("rDOPUUTplRI", "ILoveUIHateU", "Playboi Carti", "cashnitro"),
 }
 
+# Le même morceau sur SoundCloud (adresse après soundcloud.com/). Sans adresse, ou si le morceau disparaît, la vidéo YouTube prend le relais.
+SOUNDCLOUD = {
+    "accueil": "rhys-jenkins-556275090/ken-carson-i-need-u-instrumental",
+    "realisations": "b-u-n-n-724684642/travis-scott-astrothunder",
+    "passions": "lord_xtg/lil-uzi-vert-x2-instrumental",
+    "contact": "vince-paul-329088795/playboi-carti-iloveuihateu-instrumental",
+}
+
 
 # touche START/STOP du socle : position dans le viewBox de la platine (x, y, largeur, hauteur)
 def bouton_platine():

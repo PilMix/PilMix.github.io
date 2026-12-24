@@ -69,6 +69,16 @@ main:focus{outline:none}
 .reglages{--fonce:var(--plume);--clair:var(--papier);position:absolute;right:0;top:calc(100% + .7rem);width:min(21rem,calc(100vw - 2 * var(--marge)));padding:1.2rem;border-radius:14px;background:var(--papier);color:var(--plume);font-weight:400;font-size:1rem;line-height:1.45;box-shadow:0 1rem 2.6rem -.6rem color-mix(in oklab,var(--plume) 45%,transparent)}
 .reglages{max-height:calc(100svh - var(--haut) - 1.6rem);overflow:auto;overscroll-behavior:contain}
 .reglages-titre{font:800 1.25rem/1.15 var(--display);margin-bottom:.6rem}
+.modes{border:0;margin:0;padding:0;display:flex;gap:.35rem}
+.modes legend{padding:0;float:left;width:100%}.modes{flex-wrap:wrap}
+.modes label{flex:1 1 auto;position:relative;cursor:pointer}
+.modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.modes span{display:grid;place-items:center;min-height:2.75rem;padding:.3rem .6rem;border:2px solid var(--plume);border-radius:99px;font-weight:600}
+.modes label:hover span{background:var(--papier2)}
+.modes input:checked+span{background:var(--plume);color:var(--papier)}
+.modes input:focus-visible+span{outline:3px solid var(--lien);outline-offset:2px}
+.modes-aide{color:var(--plume2);margin:.5rem 0 1.1rem}
+.bouton-suivant{margin-top:.7rem}.bouton-suivant[hidden]{display:none}
 .morceaux{list-style:none;margin:0 -.5rem;padding:0;display:grid;gap:2px}
 .morceau{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:center;width:100%;padding:.3rem .5rem;border:0;border-radius:9px;background:none;color:inherit;text-align:left;line-height:1.2}
 .morceau img{width:2.5rem;height:2.5rem;border-radius:3px;display:block}
@@ -371,9 +381,11 @@ figcaption small{display:block;color:var(--plume2);font-size:1rem}
 
 /* ------------------------------------------------ vidéo et image en grand */
 /* le morceau en cours : une carte posée dans le pied de page, à droite ; elle défile avec lui et la page ne bouge pas (200 px est le minimum permis par YouTube) */
-.video{flex:none;width:13.5rem;display:grid;border-radius:10px;overflow:hidden}
-.video-ecran{grid-column:1/-1;height:12.75rem;min-height:200px;background:#000;border-radius:10px;overflow:hidden}
-.video-ecran iframe{width:100%;height:100%;border:0;display:block}
+.video{flex:none;width:18.75rem;max-width:100%;display:grid;border-radius:10px;overflow:hidden}
+.video-ecran{grid-column:1/-1;height:166px;background:#f2f2f2;border-radius:10px;overflow:hidden;position:relative}
+.video.youtube .video-ecran{height:200px;background:#000}
+.video-ecran iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.video-ecran .attente{visibility:hidden}
 .video-titre{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;background:none;border:0;text-align:left;padding:.45rem .25rem .5rem;line-height:1.25;font-size:1rem;min-height:3.25rem;outline-offset:-4px!important}
 .video-titre b,.video-titre small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .video-titre b{grid-column:1/-1}
@@ -543,7 +555,7 @@ main.arrive .scene-qui,main.arrive .choix-titre,main.arrive .choix-desc,main.arr
   .lecteur-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 /* ouvert depuis la vidéo, le panneau se met à côté d'elle */
-@media (min-width:700px){.reglages.decale{right:15.6rem}}
+@media (min-width:700px){.reglages.decale{right:20.9rem}}
 @media (min-width:1241px) and (max-width:1279px){.lecteur-eq{display:none}}
 @media (min-width:1241px) and (max-width:1340px){.barre{gap:.4rem}.barre .menu a{padding-inline:.5rem}}
 /* fenêtre très basse (téléphone couché, fort agrandissement) */

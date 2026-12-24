@@ -282,8 +282,9 @@ def suite(cle, r="", prec=None):
 def infos_son(son):
     """La musique d'une cover : l'instrumentale YouTube du site, et la boucle originale."""
     f, st, marge, boucle = SONS[son]
-    yt, morceau, artiste, chaine = B.MUSIQUES["accueil" if son == "presentation" else son]
-    return dict(son=son, fichier=f, sontitre=st, marge=marge or "", boucle=boucle or "", yt=yt, morceau=morceau, artiste=artiste, chaine=chaine)
+    page = "accueil" if son == "presentation" else son
+    yt, morceau, artiste, chaine = B.MUSIQUES[page]
+    return dict(son=son, fichier=f, sontitre=st, marge=marge or "", boucle=boucle or "", sc=B.SOUNDCLOUD.get(page, ""), yt=yt, morceau=morceau, artiste=artiste, chaine=chaine)
 
 
 def donnees(d):
@@ -295,7 +296,7 @@ def morceaux(r):
     li = ""
     for cle in PAGE:
         d = infos_son(cle)
-        li += (f'<li><button type="button" class="morceau" aria-pressed="false" {donnees({k: d[k] for k in ("yt", "morceau", "artiste", "chaine")})}><img src="{r}assets/pochettes/{cle}.webp" alt="" width="44" height="44" loading="lazy">'
+        li += (f'<li><button type="button" class="morceau" aria-pressed="false" {donnees({k: d[k] for k in ("sc", "yt", "morceau", "artiste", "chaine")})}><img src="{r}assets/pochettes/{cle}.webp" alt="" width="44" height="44" loading="lazy">'
                f'<span><b>{html.escape(d["morceau"])}</b> <small>{html.escape(d["artiste"])}</small></span><i class="morceau-eq" aria-hidden="true"></i></button></li>')
     return li
 
@@ -357,9 +358,14 @@ def page(chemin, titre, desc, corps, cle, pal, r="", actif=None, son=None, class
     <button type="button" class="lecteur-touche"><span class="lecteur-disque" aria-hidden="true"></span><span class="lecteur-mot">Écouter</span><span class="lecteur-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <button type="button" class="lecteur-plus" aria-expanded="false" aria-controls="reglages" aria-label="Choisir un morceau, régler le volume" title="Choisir un morceau"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
     <div class="reglages" id="reglages" hidden>
+      <fieldset class="modes"><legend class="reglages-titre">Lecture</legend>
+        <label><input type="radio" name="mode" value="page" checked><span>Par page</span></label><label><input type="radio" name="mode" value="ordre"><span>Playlist</span></label><label><input type="radio" name="mode" value="hasard"><span>Aléatoire</span></label>
+      </fieldset>
+      <p class="modes-aide" aria-live="polite">Chaque page lance son morceau.</p>
       <p class="reglages-titre" id="titre-morceaux">Choisir un morceau</p>
       <ul class="morceaux" aria-labelledby="titre-morceaux">{morceaux(r)}</ul>
-      <p class="reglages-source">Instrumentales sur YouTube. La vidéo est dans le pied de page.</p>
+      <button type="button" class="bouton bouton-suivant" hidden>Morceau suivant {icone('fleche')}</button>
+      <p class="reglages-source">Instrumentales sur SoundCloud et YouTube. Le lecteur est dans le pied de page.</p>
       <label class="volume">Volume <input type="range" min="0" max="100" value="60"></label>
       <button type="button" class="bouton bouton-boucle">{icone('lecture')} <span>Boucle originale</span></button>
       <p class="reglages-boucle"></p>
