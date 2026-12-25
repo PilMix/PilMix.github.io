@@ -493,7 +493,7 @@ POCHETTES = {
         '<g fill="#3a0f24">'
         # deux croches (musique)
         '<ellipse cx="20" cy="57" rx="4.6" ry="3.6" transform="rotate(-20 20 57)"/><ellipse cx="36" cy="53" rx="4.6" ry="3.6" transform="rotate(-20 36 53)"/>'
-        '<rect x="23.2" y="37" width="1.9" height="20"/><rect x="39.2" y="33" width="1.9" height="20"/><polygon points="23.2,37 41.1,33 41.1,38 23.2,42"/>'
+        '<path d="M22.5 37L40.5 32.5V52.4H38.5V38L24.5 41.5V56.4H22.5Z"/>'
         # manette (jeux vidéo)
         '<rect x="56" y="38" width="34" height="18" rx="9"/></g>'
         '<g fill="#f28dbb"><rect x="61.5" y="45.8" width="8" height="2.4"/><rect x="64.3" y="43" width="2.4" height="8"/>'

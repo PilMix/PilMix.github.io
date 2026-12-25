@@ -154,6 +154,25 @@ CIRES = {
 FONDS = {"code-game-jam-2026": (240, .31, .075)}   # le ciel de nuit de la jaquette (teinte, clarté, saturation)
 
 
+def texte_en_rond(texte, rayon, corps):
+    """Texte tracé lettre par lettre autour de (100, 100) : même rendu dans tous les navigateurs."""
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+    f = instantiateVariableFont(TTFont(SITE / "assets/fonts/anybody-latin.woff2"), {"wght": 900, "wdth": 88})
+    lettres, table, chasse = f.getGlyphSet(), f.getBestCmap(), f["hmtx"]
+    noms, tour = [table[ord(c)] for c in texte], 2 * math.pi * rayon
+    k = min(corps / f["head"].unitsPerEm, tour / sum(chasse[n][0] for n in noms))
+    jeu, x, sortie = (tour - k * sum(chasse[n][0] for n in noms)) / len(noms), 0, ""
+    for n in noms:
+        plume, l = SVGPathPen(lettres, ntos=lambda v: str(round(v))), chasse[n][0]
+        lettres[n].draw(plume)
+        if plume.getCommands():
+            sortie += f'<path transform="rotate({(x + k * l / 2) / rayon * 180 / math.pi:.2f} 100 100) translate({100 - k * l / 2:.2f} {100 - rayon}) scale({k:.5f} {-k:.5f})" d="{plume.getCommands()}"/>'
+        x += k * l + jeu
+    return sortie
+
+
 def palettes_projets():
     out, precedente = {}, None
     for i, r in enumerate(C.REALISATIONS):
@@ -321,12 +340,12 @@ def concert():
     """La première chose qu'on voit, posée par-dessus l'accueil : une pochette de 45 tours trouée, le disque qui tourne dedans,
     et des ondes de couleur qui en partent (dessinées par app.js). « Commencer le concert » : la pochette rejoint
     sa place, se retourne, et les autres se déploient."""
-    tour = "Valentin Boubil · Portfolio BUT Informatique · "
+    tour = texte_en_rond("VALENTIN BOUBIL · PORTFOLIO BUT INFORMATIQUE · ", 46, 13)
     return f"""<section class="concert" aria-label="Le concert">
 <script>(h=>{{const n=performance.getEntriesByType("navigation")[0];if(location.hash||n&&n.type=="back_forward")document.currentScript.parentNode.remove();else h.add("au-concert")}})(document.documentElement.classList)</script>
 <canvas class="concert-ondes" aria-hidden="true"></canvas>
 <div class="concert-pochette"><div class="concert-objet">
-<div class="concert-vinyle" aria-hidden="true"><svg viewBox="0 0 200 200"><path id="tour" d="M100 54a46 46 0 1 1-.01 0" fill="none"/><text><textPath href="#tour" textLength="286">{tour}</textPath></text></svg></div>
+<div class="concert-vinyle" aria-hidden="true"><svg viewBox="0 0 200 200">{tour}</svg></div>
 <div class="concert-face"><p class="concert-nom"><span>Valentin</span> <span>Boubil</span></p></div>
 <img class="concert-film" src="assets/img/concert-film.webp" alt="" width="900" height="900">
 </div></div>

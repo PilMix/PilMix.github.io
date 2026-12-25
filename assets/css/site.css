@@ -300,7 +300,7 @@ figcaption small{display:block;color:var(--plume2);font-size:1rem}
 .lexique>div{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.2rem 2rem}
 .lexique dt{font:750 1.1rem/1.4 var(--display);font-stretch:88%}
 .lexique dd,.code figcaption{overflow-wrap:anywhere}
-.cv{display:grid;grid-template-columns:1fr minmax(0,17rem);gap:2.5rem;align-items:start}
+.cv{display:grid;grid-template-columns:minmax(0,46rem) minmax(0,17rem);gap:2.5rem 4rem;align-items:start}
 .cv .actions{margin-top:1.4rem}
 .cv-apercu{display:block;rotate:1.6deg;transition:rotate .5s var(--sort);box-shadow:0 1.4rem 2.6rem -1.2rem #0008}
 .cv-apercu:hover{rotate:0deg}
@@ -415,7 +415,7 @@ figcaption small{display:block;color:var(--plume2);font-size:1rem}
 .concert-vinyle{position:absolute;inset:25%;border-radius:50%;background:radial-gradient(circle closest-side,#141213 0 7%,#f2b33d 8% 65%,#0c0b0c 66%,transparent 67%),repeating-radial-gradient(circle,#1b191a 0 .45cqw,#312d2e .6cqw .9cqw)}
 .concert-vinyle::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 6%,#fff5 11%,#fff0 17% 55%,#fff3 61%,#fff0 68%);mask:radial-gradient(circle closest-side,#0000 66%,#000 67%)}
 .concert-vinyle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.concert-vinyle text{font:900 13px var(--display);font-stretch:88%;fill:#141213;text-transform:uppercase}
+.concert-vinyle path{fill:#141213}
 .concert-face{position:absolute;inset:0;border-radius:.4cqw;background:var(--blanc);mask:radial-gradient(circle closest-side,#0000 41.8%,#000 42.1%)}
 .concert-film{position:absolute;inset:0;width:100%;height:100%;display:block;mask:radial-gradient(circle closest-side,#0000 41.8%,#000 42.1%)}
 /* l'ombre du carton sur le disque */

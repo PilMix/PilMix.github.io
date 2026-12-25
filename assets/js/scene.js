@@ -94,8 +94,8 @@ vec3 art(vec2 u){ vec2 p=vec2(u.x,1.-u.y)*100.; vec3 c=${X("#6b2fa0")}, V=c, J=$
   passions: OUTILS + `
 vec2 saut(vec2 p, float i){ p.y+=.45*sin(t*1.1+i*1.7)+5.*z(i*2.,11.); return p; }
 vec3 art(vec2 u){ vec2 p=vec2(u.x,1.-u.y)*100., q; vec3 c=${X("#f28dbb")}, F=c, N=${X("#3a0f24")};
-  if(p.y<64.&&p.x<50.){ q=saut(p,0.); pose(c,N,ovale(tourne(q,vec2(20.,57.),-.349)-vec2(20.,57.),vec2(4.6,3.6)),1.); pose(c,N,ovale(tourne(q,vec2(36.,53.),-.349)-vec2(36.,53.),vec2(4.6,3.6)),1.);
-    pose(c,N,boite(q,vec2(23.2,37.),vec2(1.9,20.),0.),1.); pose(c,N,boite(q,vec2(39.2,33.),vec2(1.9,20.),0.),1.); pose(c,N,max(abs(q.y-39.5+(q.x-23.2)*.2235)-2.5,abs(q.x-32.15)-8.95),1.); }
+  if(p.y<64.&&p.x<50.){ q=saut(p,0.); float n=min(ovale(tourne(q,vec2(20.,57.),-.349)-vec2(20.,57.),vec2(4.6,3.6)),ovale(tourne(q,vec2(36.,53.),-.349)-vec2(36.,53.),vec2(4.6,3.6)));
+    float a=(q.y-37.+(q.x-22.5)*.25)*.97; n=min(n,max(-a,min(max(a-4.9,abs(q.x-31.5)-9.),min(max(abs(q.x-23.5)-1.,q.y-56.4),max(abs(q.x-39.5)-1.,q.y-52.4))))); pose(c,N,n,1.); }
   if(p.y<60.&&p.x>50.){ q=saut(p,1.); pose(c,N,boite(q,vec2(56.,38.),vec2(34.,18.),9.),1.); pose(c,F,boite(q,vec2(61.5,45.8),vec2(8.,2.4),0.),1.); pose(c,F,boite(q,vec2(64.3,43.),vec2(2.4,8.),0.),1.);
     pose(c,F,length(q-vec2(80.,44.5))-1.8-z(9.,12.),1.); pose(c,F,length(q-vec2(84.5,49.))-1.8-z(10.,12.),1.); }
   if(p.y>58.&&p.x<50.){ q=tourne(saut(p,2.),vec2(27.,80.),t*.25+b); vec2 o=q-vec2(27.,80.); float d=length(o); pose(c,N,d-10.,1.);
@@ -299,7 +299,7 @@ export default class Scene {
     if (o.mode === "tete" || o.mode === "suite") {
       const el = this.emplacements && this.emplacements[o.mode]; if (!el) return o.pos;
       const r = this.rect(el), S = Math.min(r.h * .94, r.l / 1.40), sx = this.souris.x, sy = this.souris.y, d = .43;
-      const f = o.mode === "suite" ? (o.survol ? 1 : .55) : 1;
+      const f = o.mode === "suite" ? .55 + .45 * (o.sorti || 0) : 1;   /* au survol, le disque sort en douceur */
       return { x: r.x - S * .2 * f, y: r.y + Math.sin(t * .7) * 3 * C, z: 0, s: S, rx: -.06 - sy * .10 * C, ry: .2 + sx * .20 * C, rz: -.045, d: d * f, pli: 0 };
     }
     if (o.mode === "sortie") return Object.assign({}, o.pos, o.fin);
@@ -327,23 +327,24 @@ export default class Scene {
       const o = this.objet(cle); if (o.mode === "anneau") return;
       const visible = o.groupe.visible && o.mode !== "sortie" && !o.hors;
       if (dejaLa === undefined) { o.mode = "anneau"; o.t = 1; o.groupe.visible = true; o.pos = this.cibleDe(o); }
-      else { if (!visible) { const a = i / this.ordre.length * TAU - this.rot; Object.assign(o.pos, { x: Math.sin(a) * this.L * 1.1, y: -this.H * .2, z: -this.H * 2.2 * (1 - Math.cos(a)) - 500, s: geo.S * .8, rx: 0, ry: a, rz: .3, d: 0, pli: 0 }); } this.aller(o, "anneau", { duree: visible ? 1.2 : 1.35, retard: visible ? 0 : i * .035, arc: visible ? .18 : 0 }); }
+      else { if (!visible) { const a = i / this.ordre.length * TAU - this.rot; const z = geo.R * (Math.cos(a) - 1); Object.assign(o.pos, { x: (Math.sin(a) < 0 ? -1 : 1) * (this.L / 2 + geo.S) * (this.D - z) / this.D, y: geo.y, z, s: geo.S * .9, rx: 0, ry: a, rz: .2, d: 0, pli: 0 }); } this.aller(o, "anneau", { duree: visible ? 1.2 : 1.35, retard: visible ? 0 : i * .035, arc: visible ? .18 : 0 }); }
     });
     this.reveiller();
   }
-  partir(o, sens = -1) {
+  /* une pochette quittée tombe derrière la page, jusque sous l'écran */
+  partir(o) {
     if (!o.groupe.visible || o.mode === "sortie") return;
     if (o.hors) { o.groupe.visible = o.hors = false; o.mode = "repos"; return; }
-    const p = o.pos; this.aller(o, "sortie", { duree: .75, fin: { x: p.x + sens * this.L * .55, y: p.y + this.H * .25, z: -500, rz: p.rz - sens * .5, ry: p.ry - sens * 1.2, d: 0, s: p.s * .8 }, de: Object.assign({}, p) });
+    const p = o.pos, z = Math.min(p.z, 0) - 160; this.aller(o, "sortie", { duree: .8, fin: { x: p.x, y: -(this.H / 2 + p.s) * (this.D - z) / this.D, z, rx: p.rx - .35, rz: p.rz - .3, ry: p.ry, d: p.d }, de: Object.assign({}, p) });
   }
   /* nouvelle page : la pochette `cle` rejoint l'en-tête ; `origine` est l'élément cliqué, s'il existe */
   page(cle, emplacements, origine) {
     const vientDAnneau = this.etat === "anneau"; this.etat = "page"; this.emplacements = emplacements; const o = this.objet(cle);
-    this.ancrer(null); this.ordonner = null;
+    this.ancrer(null); this.ordonner = null; this.yVu = scrollY;
     let i = 0;
     for (const k in this.objets) {
       const x = this.objets[k]; if (x === o || !x.groupe.visible) continue;
-      if (vientDAnneau && x.mode === "anneau") { const p = x.pos, s = p.x >= 0 ? 1 : -1; this.aller(x, "sortie", { duree: .68 + .02 * i++, fin: { x: p.x + s * this.L * .75, y: p.y - this.H * .15, z: p.z + 200, ry: p.ry + s * 1.6, rz: -s * .35, d: 0 }, de: Object.assign({}, p) }); }
+      if (vientDAnneau && x.mode === "anneau") { const p = x.pos, s = p.x >= 0 ? 1 : -1; this.aller(x, "sortie", { duree: .68 + .02 * i++, fin: { x: s * (this.L / 2 + p.s) * (this.D - p.z) / this.D, y: p.y - this.H * .15, ry: p.ry + s * .9, rz: -s * .35, d: 0 }, de: Object.assign({}, p) }); }
       else this.partir(x);
     }
     if (!o) return;
@@ -368,6 +369,7 @@ export default class Scene {
     if (this.ancre === y) return; this.ancre = y;
     /* en se détachant, la toile change de repère : les pochettes gardent leur place à l'écran */
     if (y === null && this.haut) for (const k in this.objets) { const o = this.objets[k]; o.pos.y -= this.haut; if (o.avant) o.avant.y -= this.haut; }
+    if (y === null) this.hautVu = 0;
     const s = this.rendu.domElement.style;
     if (y === null) { s.position = "fixed"; s.top = "0"; this.haut = 0; } else { s.position = "absolute"; s.top = y + "px"; }
   }
@@ -391,7 +393,7 @@ export default class Scene {
     const dr = this.rotCible - this.rot; this.rot += dr * (1 - Math.exp(-dt * 9)); this.vRot = dr;
 
     let vol = this.etat === "anneau" && this.tAnneau < 2;
-    for (const k in this.objets) if (this.objets[k].groupe.visible && this.objets[k].t < 1) vol = true;
+    for (const k in this.objets) if (this.objets[k].groupe.visible && this.objets[k].t < 1 && this.objets[k].mode !== "suite") vol = true;   /* la pochette de fin de page s'anime posée dans la page */
     const voyage = vol || this.etat === "anneau" || this.tAnneau < 2;
     this.vif = vol || son || Math.abs(dr) > .0005 || Math.abs(this.souris.x - this.sourisCible.x) + Math.abs(this.souris.y - this.sourisCible.y) > .004; this.tour3 = (this.tour3 || 0) + 1;
     /* sous l'anneau, la toile défile avec la page */
@@ -408,12 +410,18 @@ export default class Scene {
         this.haut = (this.ancre || 0) - y; /* position de la toile dans la fenêtre */
       }
     }
+    /* une animation en cours suit la page : son point de départ défile avec elle */
+    const glisse = scrollY - (this.yVu ?? scrollY) + this.haut - (this.hautVu || 0); this.yVu = scrollY; this.hautVu = this.haut;
+    for (const k in this.objets) {
+      const o = this.objets[k]; if (o.t < 1 && o.avant && (o.mode === "suite" || o.mode === "tete")) { o.avant.y += glisse; if (o.mode === "suite") this.vif = true; }
+      const v = o.survol && o.mode === "suite" ? 1 : 0, e = v - (o.sorti || 0); if (Math.abs(e) > .001) { o.sorti = (o.sorti || 0) + e * (this.calme ? 1 : 1 - Math.exp(-dt * 6)); this.vif = true; } else o.sorti = v;
+    }
     /* une vignette qui s'envole passe devant la feuille de lecture, puis reprend sa place */
     if (this.vol && (this.vol.t >= 1 || this.vol.mode !== "tete")) { this.vol = null; document.documentElement.classList.remove("vole"); }
     const visH = r => r && r.bottom > -80 && r.top < this.H + 80;
     if (this.suivante && this.etat === "page" && this.emplacements && this.emplacements.suite) {
       const v = visH(this.emplacements.suite.getBoundingClientRect()), o = this.suivante;
-      if (v && o.mode !== "tete" && (!o.groupe.visible || o.mode === "sortie") && o.t >= 1) { o.mode = "suite"; const c = this.cibleDe(o); this.aller(o, "suite", { duree: .9, de: Object.assign({}, c, { d: 0, ry: c.ry + .7, z: -200 }) }); }
+      if (v && !voyage && o.mode !== "tete" && (!o.groupe.visible || o.mode === "sortie") && o.t >= 1) { o.mode = "suite"; const c = this.cibleDe(o); this.aller(o, "suite", { duree: .9, de: Object.assign({}, c, { d: 0, ry: c.ry + .7, z: -200 }) }); }
       if (!v && o.mode === "suite" && o.t >= 1) o.groupe.visible = false;
     }
     let bouge = (voyage && !(this.calme && this.etat === "anneau")) || son || Math.abs(dr) > .0005; let vus = 0;
