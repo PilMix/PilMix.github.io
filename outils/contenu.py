@@ -250,7 +250,7 @@ try {
     # ------------------------------------------------------------------ BUT 1
     {
         "slug": "code-game-jam-2026",
-        "vignette": "cgj26-logo.webp",
+        "vignette": "cgj26-pochette.webp",
         "cat": "academique",
         "titre": "Code Game Jam 2026",
         "sous_titre": "Click O'Clock · Jeu de fête foraine contre la montre",
@@ -278,6 +278,7 @@ try {
         "video": {"yt": "https://youtu.be/TwXc2qIeCEU", "titre": "Le trailer de Click O'Clock", "affiche": "cgj26-trailer.webp",
                   "legende": "Le trailer du jeu, monté de A à Z par mes soins sur CapCut."},
         "preuves": [
+            ("cgj26-jaquette.webp", "La jaquette du jeu, façon boîte de jeu PC, avec la bille et le dé devant la fête foraine."),
             ("cgj26-jeu.webp", "Le joueur (le dé) devant l'entrée de la fête foraine."),
             ("cgj26-horloge.webp", "L'Horloge, maîtresse du temps, sur la couverture du jeu."),
         ],
@@ -319,7 +320,11 @@ try {
             "<strong>Lien IAMSI :</strong> tenir une échéance non négociable avec une équipe, c'est un projet en accéléré.",
         ],
         "contribution": "Le world building du jeu : les décors des quatre saisons et les parcours. C'est cette partie qui a valu à l'équipe le prix du design, une vraie fierté.",
-        "preuves": [("cgj25-logo.webp", "Le visuel de <em>Vivaldi's Disorder</em> sur sa page itch.io.")],
+        "preuves": [
+            ("cgj25-menu.webp", "L'écran d'accueil de <em>Vivaldi's Disorder</em>."),
+            ("cgj25-jeu.webp", "Dans le jeu : le personnage près du feu de camp, avec un parchemin récupéré sur six."),
+            ("cgj25-logo.webp", "Le visuel de <em>Vivaldi's Disorder</em> sur sa page itch.io."),
+        ],
         "ac": [
             "C1 · Développer des interfaces utilisateurs",
             "C5 · Identifier les acteurs et les différentes phases d'un cycle de développement",

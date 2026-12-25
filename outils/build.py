@@ -141,6 +141,19 @@ def teinte_image(f):
     return max(range(36), key=lisse.__getitem__) * 10 + 5
 
 
+# couleur de chaque vinyle, prise dans l'image de sa pochette ou dans la teinte de son fond
+CIRES = {
+    "benevole-les-ardentes": "#d3a4ee", "bots-discord": "#8ed8b1", "boutique-manga-php": "#1a4f9c", "code-game-jam-2025": "#2f74ee",
+    "code-game-jam-2026": "#d6a24a", "composition-musicale": "#f083c4", "exige-gestion-entreprise": "#c6a9f4", "harpe-laser": "#8ccdf0",
+    "jeu-roblox": "#17245f", "le-stagiaire-scp": "#efc02a", "mairie-saint-gely": "#a5371c", "montage-video": "#ab2a52",
+    "rover-lunaire": "#96297f", "sae-1-01-blackjack": "#1d150b", "sae-1-03-linux": "#17111f", "sae-1-04-bdd-plongee": "#625a08",
+    "sae-1-05-escape-game": "#150708", "sae-1-06-controverse": "#1f5c2c", "sae-2-01-dominion": "#ead7a6", "sae-2-02-attracteurs": "#2c4394",
+    "sae-2-03-reseau-coworking": "#f49bc6", "sae-2-04-exploitation-bd": "#0f7479", "sae-2-05-festival": "#74b9ff", "sae-2-06-ateliers-043": "#7a4014",
+    "sae-3-01-break-the-code": "#e6b04c", "serveur-cobblemon": "#9b3126", "the-cursed-commerce": "#ffb765", "valgames": "#17253f",
+}
+FONDS = {"code-game-jam-2026": (240, .31, .075)}   # le ciel de nuit de la jaquette (teinte, clarté, saturation)
+
+
 def palettes_projets():
     out, precedente = {}, None
     for i, r in enumerate(C.REALISATIONS):
@@ -153,6 +166,9 @@ def palettes_projets():
         clair = i % 2 == 0
         L, c = (.80, .15) if clair else (.46, .19)
         out[r["slug"]] = palette(h, L, c, (h + (150 if clair else 80)) % 360, None if clair else .86)
+        if r["slug"] in FONDS:
+            out[r["slug"]] = palette(*FONDS[r["slug"]], h)
+        out[r["slug"]]["a1"] = CIRES[r["slug"]]
     return out
 
 

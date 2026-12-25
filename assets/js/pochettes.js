@@ -138,7 +138,7 @@ export default {
 "plume": "#301409",
 "plume2": "#694234",
 "lien": "#913105",
-"a1": "#0a726e",
+"a1": "#a5371c",
 "a2": "#2b0901"
 },
 "sae-3-01-break-the-code": {
@@ -153,7 +153,7 @@ export default {
 "plume": "#30121a",
 "plume2": "#693f49",
 "lien": "#9d0548",
-"a1": "#fec848",
+"a1": "#e6b04c",
 "a2": "#2b0712"
 },
 "boutique-manga-php": {
@@ -168,7 +168,7 @@ export default {
 "plume": "#0b1d34",
 "plume2": "#364e6d",
 "lien": "#0353a3",
-"a1": "#a14206",
+"a1": "#1a4f9c",
 "a2": "#021630"
 },
 "exige-gestion-entreprise": {
@@ -183,23 +183,23 @@ export default {
 "plume": "#221630",
 "plume2": "#554568",
 "lien": "#6f29a7",
-"a1": "#fdbfb9",
+"a1": "#c6a9f4",
 "a2": "#1c0d2b"
 },
 "code-game-jam-2026": {
 "titre": "Code Game Jam 2026",
-"img": "cgj26-logo.webp",
+"img": "cgj26-pochette.webp",
 "pos": "",
 "url": "realisations/code-game-jam-2026.html",
-"champ": "#58ccff",
-"encre": "#001925",
-"papier": "#e1f4fd",
-"papier2": "#bae7fe",
-"plume": "#00212e",
-"plume2": "#265368",
-"lien": "#0b5d7c",
-"a1": "#ba022f",
-"a2": "#001925"
+"champ": "#003450",
+"encre": "#f5fbff",
+"papier": "#e2f3ff",
+"papier2": "#c4e5fd",
+"plume": "#021f32",
+"plume2": "#2c516b",
+"lien": "#035b88",
+"a1": "#d6a24a",
+"a2": "#011828"
 },
 "code-game-jam-2025": {
 "titre": "Code Game Jam 2025",
@@ -213,7 +213,7 @@ export default {
 "plume": "#28142a",
 "plume2": "#5e425f",
 "lien": "#851a8d",
-"a1": "#fec1a6",
+"a1": "#2f74ee",
 "a2": "#230a25"
 },
 "sae-2-06-ateliers-043": {
@@ -228,7 +228,7 @@ export default {
 "plume": "#291901",
 "plume2": "#604825",
 "lien": "#734c02",
-"a1": "#0b6e8a",
+"a1": "#7a4014",
 "a2": "#201301"
 },
 "sae-2-05-festival": {
@@ -243,7 +243,7 @@ export default {
 "plume": "#111c34",
 "plume2": "#3d4c6e",
 "lien": "#1f47bc",
-"a1": "#feb9df",
+"a1": "#74b9ff",
 "a2": "#081431"
 },
 "sae-2-04-exploitation-bd": {
@@ -258,7 +258,7 @@ export default {
 "plume": "#201e02",
 "plume2": "#524f26",
 "lien": "#5d5803",
-"a1": "#0161bd",
+"a1": "#0f7479",
 "a2": "#191701"
 },
 "sae-2-03-reseau-coworking": {
@@ -273,7 +273,7 @@ export default {
 "plume": "#2f121e",
 "plume2": "#673f4f",
 "lien": "#9a055a",
-"a1": "#ffc573",
+"a1": "#f49bc6",
 "a2": "#2a0817"
 },
 "sae-2-02-attracteurs": {
@@ -288,7 +288,7 @@ export default {
 "plume": "#111c34",
 "plume2": "#3d4c6e",
 "lien": "#1f47bc",
-"a1": "#964d09",
+"a1": "#2c4394",
 "a2": "#081431"
 },
 "sae-2-01-dominion": {
@@ -303,7 +303,7 @@ export default {
 "plume": "#271b01",
 "plume2": "#5c4a24",
 "lien": "#6c5005",
-"a1": "#09f5b3",
+"a1": "#ead7a6",
 "a2": "#1e1400"
 },
 "sae-1-06-controverse": {
@@ -318,7 +318,7 @@ export default {
 "plume": "#122208",
 "plume2": "#3f5433",
 "lien": "#326402",
-"a1": "#5e45cd",
+"a1": "#1f5c2c",
 "a2": "#0a1b01"
 },
 "sae-1-05-escape-game": {
@@ -333,7 +333,7 @@ export default {
 "plume": "#311211",
 "plume2": "#6a403c",
 "lien": "#a20118",
-"a1": "#e3d612",
+"a1": "#150708",
 "a2": "#2c0807"
 },
 "sae-1-04-bdd-plongee": {
@@ -348,7 +348,7 @@ export default {
 "plume": "#201e02",
 "plume2": "#524f26",
 "lien": "#5d5803",
-"a1": "#0161bd",
+"a1": "#625a08",
 "a2": "#191701"
 },
 "sae-1-03-linux": {
@@ -363,7 +363,7 @@ export default {
 "plume": "#221630",
 "plume2": "#534568",
 "lien": "#6c2baa",
-"a1": "#fdbfbb",
+"a1": "#17111f",
 "a2": "#1c0e2c"
 },
 "sae-1-01-blackjack": {
@@ -378,7 +378,7 @@ export default {
 "plume": "#281a01",
 "plume2": "#5e4925",
 "lien": "#6f4f07",
-"a1": "#0d6d8f",
+"a1": "#1d150b",
 "a2": "#1f1401"
 },
 "harpe-laser": {
@@ -393,7 +393,7 @@ export default {
 "plume": "#051f33",
 "plume2": "#30506c",
 "lien": "#075a8e",
-"a1": "#fab5fe",
+"a1": "#8ccdf0",
 "a2": "#01182a"
 },
 "rover-lunaire": {
@@ -408,7 +408,7 @@ export default {
 "plume": "#2b1326",
 "plume2": "#62405a",
 "lien": "#8e107e",
-"a1": "#536f04",
+"a1": "#96297f",
 "a2": "#260921"
 },
 "le-stagiaire-scp": {
@@ -423,7 +423,7 @@ export default {
 "plume": "#241c01",
 "plume2": "#574d24",
 "lien": "#655406",
-"a1": "#16f2cb",
+"a1": "#efc02a",
 "a2": "#1c1600"
 },
 "jeu-roblox": {
@@ -438,7 +438,7 @@ export default {
 "plume": "#111c34",
 "plume2": "#3d4c6e",
 "lien": "#1f47bc",
-"a1": "#964d09",
+"a1": "#17245f",
 "a2": "#081431"
 },
 "the-cursed-commerce": {
@@ -453,7 +453,7 @@ export default {
 "plume": "#2f121e",
 "plume2": "#673f4f",
 "lien": "#9a055a",
-"a1": "#ffc573",
+"a1": "#ffb765",
 "a2": "#2a0817"
 },
 "valgames": {
@@ -468,7 +468,7 @@ export default {
 "plume": "#111c34",
 "plume2": "#3d4c6e",
 "lien": "#1f47bc",
-"a1": "#964d09",
+"a1": "#17253f",
 "a2": "#081431"
 },
 "benevole-les-ardentes": {
@@ -483,7 +483,7 @@ export default {
 "plume": "#28142a",
 "plume2": "#5e425f",
 "lien": "#851a8d",
-"a1": "#fec1a6",
+"a1": "#d3a4ee",
 "a2": "#230a25"
 },
 "serveur-cobblemon": {
@@ -498,7 +498,7 @@ export default {
 "plume": "#311211",
 "plume2": "#6a403c",
 "lien": "#a20118",
-"a1": "#097460",
+"a1": "#9b3126",
 "a2": "#2c0807"
 },
 "bots-discord": {
@@ -513,7 +513,7 @@ export default {
 "plume": "#022417",
 "plume2": "#2a5745",
 "lien": "#026548",
-"a1": "#aad7fe",
+"a1": "#8ed8b1",
 "a2": "#011c11"
 },
 "montage-video": {
@@ -528,7 +528,7 @@ export default {
 "plume": "#301215",
 "plume2": "#6a3f42",
 "lien": "#a00434",
-"a1": "#047554",
+"a1": "#ab2a52",
 "a2": "#2c070d"
 },
 "composition-musicale": {
@@ -543,7 +543,7 @@ export default {
 "plume": "#2b1326",
 "plume2": "#62405a",
 "lien": "#8e107e",
-"a1": "#ffc29a",
+"a1": "#f083c4",
 "a2": "#260921"
 }
 };
