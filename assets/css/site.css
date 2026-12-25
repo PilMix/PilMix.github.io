@@ -299,7 +299,7 @@ figcaption small{display:block;color:var(--plume2);font-size:1rem}
 .lexique{display:grid;gap:1.3rem}
 .lexique>div{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.2rem 2rem}
 .lexique dt{font:750 1.1rem/1.4 var(--display);font-stretch:88%}
-.lexique dd{overflow-wrap:anywhere}
+.lexique dd,.code figcaption{overflow-wrap:anywhere}
 .cv{display:grid;grid-template-columns:1fr minmax(0,17rem);gap:2.5rem;align-items:start}
 .cv .actions{margin-top:1.4rem}
 .cv-apercu{display:block;rotate:1.6deg;transition:rotate .5s var(--sort);box-shadow:0 1.4rem 2.6rem -1.2rem #0008}
@@ -403,59 +403,51 @@ figcaption small{display:block;color:var(--plume2);font-size:1rem}
 @keyframes paraitre{from{opacity:0}}
 
 /* ------------------------------------------------ le concert : la page d'arrivée, posée par-dessus l'accueil */
-.concert{--nuit:#161617;--creme:#fdeecb;position:relative;z-index:50;height:100svh;min-height:26rem;overflow:hidden;container-type:size;background:#f28dbb;color:var(--nuit);--fonce:var(--nuit);--clair:var(--creme)}
+.concert{--noir:#141213;--blanc:#fbf7ee;--s:min(82cqw,60cqh,46rem);position:relative;z-index:50;height:100svh;min-height:22rem;overflow:hidden;container-type:size;background:radial-gradient(circle at 50% 42%,#f28dbb 0 28%,#e4261b 45%,#f2b33d 45.2%,#f28dbb 80%);color:var(--blanc);--fonce:var(--blanc);--clair:var(--noir)}
 .js .concert{position:fixed;inset:0;height:auto;min-height:0}
 .js:not(.au-concert) .concert{display:none}
 .au-concert{overflow:hidden}.au-concert body{overflow:hidden}
-.scene-dessin{position:absolute;inset:0;width:100%;height:100%;max-width:none}
-.scene-plateau,.scene-foule,.scene-cadre,.concert-nuit,.concert-disque{pointer-events:none}
-.scene-foule,.scene-cadre{position:absolute;left:50%;bottom:0;width:max(100cqw,160cqh);aspect-ratio:1.6;margin-left:calc(max(100cqw,160cqh) / -2)}
-.scene-foule svg,.dj svg{position:absolute;max-width:none;overflow:visible}
-.danseur{position:absolute;aspect-ratio:220/350;transform-origin:50% 100%}
-.danseur .corps{inset:0;width:100%;height:100%}
-.danseur :is(.bras-g,.bras-d){top:0;width:50%;height:54.29%}
-.bras-g{left:0;transform-origin:66.4% 88.4%}.bras-d{left:50%;transform-origin:33.6% 88.4%}
-.bande-fond{left:0;top:76%;width:100%;height:24%}
-.faisceau{opacity:.28}
-.dj{position:absolute;left:41.25%;top:31.8%;width:17.5%;aspect-ratio:280/300;overflow:hidden}
-.dj svg{inset:0;width:100%;height:100%;overflow:hidden;transform:translateY(102%)}
-.dj-leve{opacity:0}
-.concert-affiche{position:absolute;inset:max(1.2rem,3.2cqh) var(--marge) auto;text-align:center;z-index:1}
-.concert-nom{font:900 min(8.5cqw,23cqh)/.92 var(--display);font-stretch:112%;letter-spacing:-.01em;white-space:nowrap;text-transform:uppercase}
-.concert-qui{width:fit-content;max-width:min(27em,100%);margin:min(2.4cqh,1.2rem) auto 0;padding:.6em 1.2em .7em;border-radius:14px;background:var(--nuit);color:var(--creme);font-size:clamp(1.0625rem,min(1.6cqw,3.4cqh),1.7rem);line-height:1.35;text-wrap:balance}
-.concert-qui b{color:#f2b33d}
-.concert-nuit{position:absolute;inset:0;background:#161617;opacity:0}
-.concert-bouton{position:absolute;z-index:3;left:50%;bottom:max(1.6rem,4.5cqh);translate:-50% 0;white-space:nowrap;background:var(--nuit);color:var(--creme);border-color:var(--creme);font-size:clamp(1.15rem,1.5cqw,1.4rem);padding:.95rem 1.9rem}
-.concert-bouton:hover{background:var(--creme);color:var(--nuit);border-color:var(--nuit)}
-.concert-disque{position:absolute;z-index:4;left:50%;top:58%;width:40vmax;height:40vmax;margin:-20vmax 0 0 -20vmax;border-radius:50%;background:var(--champ);transform:scale(0)}
-.scene-plateau,.scene-arriere,.scene-cadre,.scene-foule{transform-origin:50% 59%}
-@media (max-aspect-ratio:1/1){
-  .concert-affiche{top:max(1.6rem,5cqh)}
-  .concert-nom{font-size:min(14.6cqw,13cqh)}.concert-nom span{display:block}
+.au-concert :is(main,.barre,.toile){opacity:0}
+.concert-ondes{position:absolute;inset:0;width:100%;height:100%}
+.concert-pochette{will-change:transform;position:absolute;left:calc(50cqw - var(--s) / 2);top:calc((100cqh - var(--s) - 8.6rem) * .5);width:var(--s);height:var(--s)}
+.concert-objet{will-change:transform;position:absolute;inset:0;container-type:size;transform:perspective(75rem) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) rotate(-4deg);transition:transform .7s cubic-bezier(.2,.8,.2,1);border-radius:.2rem;box-shadow:0 1.6cqh 4cqh -.4cqh #1a0a1280}
+/* le disque : on n'en voit que le centre, par le trou de la pochette */
+.concert-vinyle{position:absolute;inset:25%;border-radius:50%;background:radial-gradient(circle closest-side,#141213 0 7%,#f2b33d 8% 65%,#0c0b0c 66%,transparent 67%),repeating-radial-gradient(circle,#1b191a 0 .45cqw,#312d2e .6cqw .9cqw)}
+.concert-vinyle::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 6%,#fff5 11%,#fff0 17% 55%,#fff3 61%,#fff0 68%);mask:radial-gradient(circle closest-side,#0000 66%,#000 67%)}
+.concert-vinyle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.concert-vinyle text{font:900 13px var(--display);font-stretch:88%;fill:#141213;text-transform:uppercase}
+.concert-face{position:absolute;inset:0;border-radius:.4cqw;background:var(--blanc);mask:radial-gradient(circle closest-side,#0000 41.8%,#000 42.1%)}
+.concert-film{position:absolute;inset:0;width:100%;height:100%;display:block;mask:radial-gradient(circle closest-side,#0000 41.8%,#000 42.1%)}
+/* l'ombre du carton sur le disque */
+.concert-vinyle::before{content:"";position:absolute;z-index:1;inset:7%;border-radius:50%;box-shadow:inset .5cqw 1.1cqw 1.6cqw #000a}
+.concert-nom{color:var(--noir);letter-spacing:.012em;font:900 30.6cqw/.68 var(--display);text-transform:uppercase;white-space:nowrap}
+.concert-nom span{position:absolute;left:50%;top:calc(5.2cqw + .06em);translate:-50% 0;font-stretch:52.6%}
+.concert-nom span+span{top:auto;bottom:calc(5.2cqw - .06em);font-stretch:74%}
+.concert-lecteur{position:absolute;left:50%;top:calc((100cqh - var(--s) - 8.6rem) * .5 + var(--s) + 1.7rem);translate:-50% 0;width:min(33rem,100cqw - 2 * var(--marge));display:grid;grid-template-columns:auto 1fr;gap:1.1rem;align-items:center;padding:1rem 1.6rem 1.05rem 1.1rem;border-radius:3rem;background:var(--noir);transition:scale .35s cubic-bezier(.2,.8,.2,1)}
+.concert-touche{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:50%;background:var(--blanc);color:var(--noir);transition:background .2s}
+.concert-touche svg{width:1.7rem;height:1.7rem;translate:4% 0}
+.concert-bouton{color:inherit;text-decoration:none;font:800 1.32rem/1.2 var(--display)}
+.concert-bouton::after{content:"";position:absolute;inset:0;border-radius:3rem}
+.concert-bouton:focus-visible{outline:none}.concert-bouton:focus-visible::after{outline:4px solid var(--blanc);outline-offset:3px}
+.concert-qui{margin-top:.25rem;font-size:1rem;line-height:1.35;color:#d9d2c8;text-wrap:pretty}.concert-qui b{color:var(--blanc)}
+.concert-lecteur:hover .concert-touche{background:#f2b33d}
+@media (hover:hover){.concert-lecteur:hover{scale:1.025}}
+@media (max-width:420px){.concert-lecteur{gap:.9rem;padding:.9rem 1.2rem .95rem .9rem;border-radius:2rem}.concert-bouton::after{border-radius:2rem}.concert-touche{width:3rem;height:3rem}.concert-bouton{font-size:1.15rem}}
+@media (max-width:350px){.suite-titre{font-size:2rem!important}}
+@media (max-height:520px) and (min-aspect-ratio:3/2){
+  .concert{--s:min(78cqh,42cqw)}
+  .concert-pochette{left:calc(27cqw - var(--s) / 2);top:calc(50cqh - var(--s) / 2)}
+  .concert-lecteur{left:auto;right:var(--marge);top:50%;translate:0 -50%;width:min(24rem,44cqw)}
 }
 @media (prefers-reduced-motion:no-preference){
-  .danseur,.bande-fond{animation:danse-saute .62s cubic-bezier(.35,0,.4,1) calc(var(--i) * -.17s) infinite alternate}
-  .danseur.balance{animation-name:danse-balance;animation-duration:1.24s;animation-timing-function:ease-in-out}
-  .danseur.ondule{animation-name:danse-ondule;animation-timing-function:ease-in-out}
-  .danseur .bras-g{animation:bras-g 1.24s ease-in-out calc(var(--i) * -.23s) infinite alternate}
-  .danseur .bras-d{animation:bras-d 1.24s ease-in-out calc(var(--i) * -.31s) infinite alternate}
-  .concert.joue :is(.concert-affiche,.concert-bouton){opacity:0;transition:opacity .3s}
-  .concert.joue .concert-nuit{opacity:.55;transition:opacity .5s}
-  .concert.joue .faisceau{animation:faisceau .43s ease-in-out calc(var(--i) * -.2s) infinite alternate}
-  .concert.joue .niveau{transform-origin:0 792px;animation:niveau .32s ease-in-out calc(var(--i) * -.13s) infinite alternate}
-  .concert.joue .danseur{animation-duration:.43s}
-  .concert.joue .dj svg{transform:none;transition:transform .8s cubic-bezier(.2,.9,.25,1) .15s}
-  .concert.joue :is(.scene-plateau,.scene-arriere,.scene-cadre){transform:scale(1.35);transition:transform 2.1s cubic-bezier(.5,0,.2,1)}
-  .concert.joue .scene-foule{transform:translateY(14%) scale(1.3);transition:transform 2.1s cubic-bezier(.5,0,.2,1)}
-  .concert.ouvre .concert-disque{transform:scale(3.8);transition:transform .7s cubic-bezier(.6,0,.3,1)}
+  .concert-vinyle svg{animation:tourne 6s linear infinite}
+  .concert-pochette{animation:poser 1.1s cubic-bezier(.16,1,.3,1) backwards}
+  .concert-lecteur{animation:monter .8s cubic-bezier(.16,1,.3,1) .25s backwards}
+  .concert.joue .concert-lecteur{opacity:0;transform:translateY(3rem);transition:opacity .25s,transform .35s cubic-bezier(.5,0,.8,.4)}
+  .concert.joue .concert-objet{transform:perspective(75rem);box-shadow:none;transition:transform .8s cubic-bezier(.7,0,.36,1),box-shadow .3s}
 }
-@keyframes danse-saute{from{transform:translateY(3%) scaleY(.985)}to{transform:translateY(-6%)}}
-@keyframes danse-balance{from{transform:translateX(-4%) rotate(-5deg)}to{transform:translateX(4%) rotate(5deg)}}
-@keyframes danse-ondule{from{transform:translate(-4%,2%) rotate(-3deg)}to{transform:translate(4%,-4%) rotate(3deg)}}
-@keyframes bras-g{from{transform:rotate(-16deg)}to{transform:rotate(14deg)}}
-@keyframes bras-d{from{transform:rotate(16deg)}to{transform:rotate(-14deg)}}
-@keyframes niveau{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
-@keyframes faisceau{from{opacity:.12;transform:rotate(-9deg)}to{opacity:.5;transform:rotate(9deg)}}
+@keyframes tourne{to{transform:rotate(1turn)}}
+@keyframes poser{from{transform:translateY(12cqh) rotate(9deg) scale(.82);opacity:0}}
 
 /* ------------------------------------------------ passage d'une page à l'autre */
 main.sort .tete-texte,main.sort .feuille,main.sort .suite-lien,main.sort .suite-autres,main.sort .scene-qui,main.sort .choix-titre,main.sort .choix-desc,main.sort .choix-son,main.sort .choix-actions,main.sort .nom{opacity:0;transition:opacity .16s linear}

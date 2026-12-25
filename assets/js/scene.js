@@ -29,7 +29,14 @@ float px;   /* taille d'un pixel, dans un dessin de 100 de côté */
 float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
 `;
 const FIN = /* glsl */`
-void main(){ px=100.*fwidth(v.x); vec3 c = art(v); vec4 e = texture2D(txt, v); c = mix(c, e.rgb/max(e.a,.001), e.a); gl_FragColor = vec4(c,1.); }`;
+/* l'usure d'une pochette qui a vécu : le cercle marqué par le disque, les bords frottés, le grain de l'encre */
+float point(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float bruit(vec2 p){ vec2 i=floor(p), f=fract(p); f*=f*(3.-2.*f); return mix(mix(point(i),point(i+vec2(1.,0.)),f.x),mix(point(i+vec2(0.,1.)),point(i+vec2(1.)),f.x),f.y); }
+void user(inout vec3 c, vec2 u){ vec2 p=u*100.; float n=.5*bruit(p*.35+3.)+.3*bruit(p*1.6)+.2*bruit(p*5.5), a=length(p-vec2(50.5,49.5));
+  float cercle=smoothstep(1.9,0.,abs(a-46.6))*smoothstep(.46,.74,n)+.5*smoothstep(1.2,0.,abs(a-44.2))*smoothstep(.55,.8,n);
+  float q=min(min(p.x,100.-p.x),min(p.y,100.-p.y)), coin=length(max(abs(p-50.)-46.,0.)), bord=.8*smoothstep(.75,0.,q)*smoothstep(.52,.76,n)+smoothstep(3.6,5.6,coin)*smoothstep(.34,.6,n);
+  c=mix(c,vec3(.93,.90,.84),clamp(cercle*.24+bord*.5,0.,.75)); c*=.965+.06*bruit(p*7.); }
+void main(){ px=100.*fwidth(v.x); vec3 c = art(v); vec4 e = texture2D(txt, v); c = mix(c, e.rgb/max(e.a,.001), e.a); user(c,v); gl_FragColor = vec4(c,1.); }`;
 const X = h => "vec3(" + [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4)).join(",") + ")";
 /* Les covers du site, tracées dans un carré de 100 sur 100 (y vers le bas). z(i,n) : force du son pour l'élément i sur n. */
 const OUTILS = /* glsl */`
@@ -272,17 +279,22 @@ export default class Scene {
     const suivant = () => { const c = file.shift(); if (!c || this.perdue) return; this.prete(c); quand(suivant); }; quand(suivant);
   }
 
+  /* ------------------------------ l'arrivée : l'affiche du concert prend la place de la pochette de devant, puis se retourne */
+  poserAffiche() { const c = this.ordre[0], o = this.objet(c); this.affiche = true; this.tAnneau = -9; this.rot = this.rotCible; o.pos = this.cibleDe(o); return Object.assign(this.carre(c), { D: this.D }); }
+  entrer() { this.affiche = true; this.tAnneau = -.42; this.rot = this.rotCible; }
+  tranche() { return this.affiche ? Math.PI / 2 * (1 - sortie(borne((this.tAnneau + .42) / .8, 0, 1))) : 0; }
+
   /* ------------------------------ où doit être une pochette, maintenant */
   rect(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - this.L / 2, y: this.H / 2 - (r.top + r.height / 2) + this.haut, l: r.width, h: r.height }; }
   cibleDe(o) {
     const t = this.temps, C = this.calme ? 0 : 1;
     if (o.mode === "anneau") {
       const n = this.ordre.length, i = this.ordre.indexOf(o.cle), a = (i / n) * TAU - this.rot, G = this.geo; const c = Math.cos(a), s = Math.sin(a);
-      const ouvert = sortie(borne((this.tAnneau - i * .06) / 1.15, 0, 1));
+      const ouvert = sortie(borne((this.tAnneau + (this.affiche ? .16 : 0) - i * .045) / 1.15, 0, 1)), tas = this.affiche ? 0 : 1 - ouvert;
       const avant = Math.pow(borne((c - .55) / .45, 0, 1), 2);
-      const X = s * G.R * G.ecart * ouvert, Z = (c - 1) * G.R * ouvert - (1 - ouvert) * i * 12, inc = G.inc;
-      return { x: G.x + X, y: G.y - Z * Math.sin(inc) * .9 + Math.sin(t * .8 + i) * 4 * C - (1 - ouvert) * this.H * .12, z: Z * Math.cos(inc) + avant * G.S * .10, s: G.S * mix(.9, 1, avant),
-        rx: -.05 * (1 - avant) + this.souris.y * -.06 * avant, ry: (a - s * .38) * ouvert + this.souris.x * .14 * avant, rz: (1 - ouvert) * (i - 3) * .07, d: avant * .0, pli: .5 * (1 - avant) * ouvert };
+      const X = s * G.R * G.ecart * ouvert, Z = (c - 1) * G.R * ouvert - (1 - ouvert) * i * 12 - (this.affiche && i ? 2.4 * ouvert * (1 - ouvert) * G.S : 0), inc = G.inc;   /* elles passent derrière celle de devant */
+      return { x: G.x + X, y: G.y - Z * Math.sin(inc) * .9 + Math.sin(t * .8 + i) * 4 * C * (this.affiche ? ouvert : 1) - tas * this.H * .12, z: Z * Math.cos(inc) + avant * G.S * .10, s: G.S * mix(.9, 1, avant),
+        rx: -.05 * (1 - avant) + this.souris.y * -.06 * avant, ry: (a - s * .38) * ouvert + this.souris.x * .14 * avant - this.tranche(), rz: tas * (i - 3) * .07, d: avant * .0, pli: .5 * (1 - avant) * ouvert };
     }
     if (o.mode === "tete" || o.mode === "suite") {
       const el = this.emplacements && this.emplacements[o.mode]; if (!el) return o.pos;
@@ -308,7 +320,7 @@ export default class Scene {
   depuis(el) { const r = this.rect(el); return { x: r.x, y: r.y - this.haut, z: 0, s: Math.min(r.l, r.h), rx: 0, ry: 0, rz: 0, d: 0, pli: 0 }; }
 
   anneau(geo, dejaLa) {
-    this.geo = geo; this.etat = "anneau"; this.emplacements = null; this.ancrer(null);
+    this.geo = geo; this.etat = "anneau"; this.affiche = false; this.emplacements = null; this.ancrer(null);
     for (const cle in this.objets) if (!this.ordre.includes(cle)) this.partir(this.objets[cle]);
     if (dejaLa === undefined) this.tAnneau = this.calme ? 9 : 0; else this.tAnneau = 9;
     this.ordre.forEach((cle, i) => {
@@ -370,7 +382,7 @@ export default class Scene {
     const dt = this.dernier ? Math.min(.05, (maintenant - this.dernier) / 1000) : .016; this.dernier = maintenant;
     const son = this.lireSon ? this.lireSon(this.spectre) : false; this.sonActif = son;
     if (!this.calme || son) this.temps += dt * (son ? 1.25 : 1);
-    this.tAnneau += dt;
+    this.tAnneau += dt; if (this.affiche && this.tAnneau > 2) this.affiche = false;
     let b = 0, m = 0, h = 0;
     for (let i = 0; i < BANDES; i++) { const x = son ? this.spectre[i] / 255 : 0; this.lisse[i] += (x - this.lisse[i]) * (x > this.lisse[i] ? .45 : .12); this.spectre[i] = this.lisse[i] * 255; if (i < 6) b += this.lisse[i] / 6; else if (i < 18) m += this.lisse[i] / 12; else h += this.lisse[i] / 14; }
     if (this.calme) { b = m = h = 0; this.spectre.fill(0); }

@@ -19,7 +19,6 @@ SITE = ICI
 sys.path.insert(0, str(SITE / "outils"))
 import base as B  # noqa: E402
 import contenu as C  # noqa: E402
-import dessins as D  # noqa: E402
 from PIL import Image  # noqa: E402
 
 ID, t, plain, icone = C.IDENTITE, B.t, B.plain, B.icone
@@ -110,7 +109,7 @@ def palette_cover(cle, a1, a2, teinte=None):
 
 ALBUMS = {
     # couleurs des covers du site : a1 est la cire du vinyle (la deuxième couleur de l'album), a2 la troisième
-    "presentation": palette_cover("accueil", "#d6d6d2", "#9b9b98"),       # A Great Chaos
+    "presentation": palette_cover("accueil", "#d6d6d2", "#9b9b98", "#cdc1a8"),       # A Great Chaos
     "realisations": palette_cover("realisations", "#2f5fb3", "#ffffff"),  # Astroworld
     "ia": palette_cover("ia", "#c9c3bd", "#eeeae6"),                      # Hurry Up Tomorrow
     "apprentissage": palette_cover("apprentissage", "#e2431e", "#f3e3c0", "#d99a5f"),  # Life of a Don
@@ -302,25 +301,22 @@ def morceaux(r):
 
 
 # ------------------------------------------------------------------ le concert : la première chose qu'on voit
-# Les dessins sont ceux de outils/dessins.py, repeints avec les couleurs des sept covers.
-CONCERT = {"#ff5f45": "#f28dbb", "#ff7c4e": "#f49a94", "#ff9c5a": "#f3a768", "#ffc06a": "#f2b33d", "#fff0b8": "#fdeecb", "#ffcf7d": "#f0c878", "#e8342f": "#c8161c",
-           "#d6496a": "#8a43b8", "#a83264": "#6b2fa0", "#6b2358": "#4b2175", "#7d2b63": "#5a2a8a", "#541a4c": "#3a1a5e", "#46154a": "#2c1448", "#5a1c5c": "#3a1a5e",
-           "#ffb066": "#f2b33d", "#1f0d29": "#161617", "#35143f": "#3a3a3d", "#6b3b6e": "#5b5b60", "#3146e0": "#2f5fb3", "#4c62f2": "#c8161c", "#1a2590": "#1d3654",
-           "#a5f5cf": "#9cc3e6", "#e0589a": "#f06aa6", "#5570e0": "#2f5fb3", "#ffb84d": "#f2b33d", "#e0a552": "#d9a04a"}
-
-
 def concert():
-    """La scène de concert, posée par-dessus l'accueil : « Commencer le concert » ouvre les pochettes juste derrière."""
-    dessins = [re.sub(r"#[0-9a-f]{6}", lambda m: CONCERT.get(m[0], m[0]), x).replace('class="barre"', 'class="niveau"') for x in (D.scene_arriere(), D.dj().replace("#3146e0", "#7d1a1d"), D.scene_plateau(), D.foule())]
+    """La première chose qu'on voit, posée par-dessus l'accueil : une pochette de 45 tours trouée, le disque qui tourne dedans,
+    et des ondes de couleur qui en partent (dessinées par app.js). « Commencer le concert » : la pochette rejoint
+    sa place, se retourne, et les autres se déploient."""
+    tour = "Valentin Boubil · Portfolio BUT Informatique · "
     return f"""<section class="concert" aria-label="Le concert">
 <script>(h=>{{const n=performance.getEntriesByType("navigation")[0];if(location.hash||n&&n.type=="back_forward")document.currentScript.parentNode.remove();else h.add("au-concert")}})(document.documentElement.classList)</script>
-{dessins[0]}
-<div class="concert-affiche"><p class="concert-nom"><span>Valentin</span> <span>Boubil</span></p>
-<p class="concert-qui">Étudiant en <b>2e année de BUT Informatique</b>, parcours <abbr title="{ID['parcours_long']}"><b>IAMSI</b></abbr>, à l'{ID['iut']}.</p></div>
-<div class="concert-nuit"></div>
-{dessins[1]}{dessins[2]}{dessins[3]}
-<div class="concert-disque" aria-hidden="true"></div>
-<a class="bouton concert-bouton" href="#contenu">{icone('lecture')} <span>Commencer le concert</span></a>
+<canvas class="concert-ondes" aria-hidden="true"></canvas>
+<div class="concert-pochette"><div class="concert-objet">
+<div class="concert-vinyle" aria-hidden="true"><svg viewBox="0 0 200 200"><path id="tour" d="M100 54a46 46 0 1 1-.01 0" fill="none"/><text><textPath href="#tour" textLength="286">{tour}</textPath></text></svg></div>
+<div class="concert-face"><p class="concert-nom"><span>Valentin</span> <span>Boubil</span></p></div>
+<img class="concert-film" src="assets/img/concert-film.webp" alt="" width="900" height="900">
+</div></div>
+<div class="concert-lecteur"><i class="concert-touche">{icone('lecture')}</i>
+<div><a class="concert-bouton" href="#contenu">Commencer le concert</a>
+<p class="concert-qui">Étudiant en <b>2e année de BUT Informatique</b>, parcours <abbr title="{ID['parcours_long']}"><b>IAMSI</b></abbr>, à l'{ID['iut']}.</p></div></div>
 </section>
 """
 

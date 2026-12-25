@@ -426,8 +426,38 @@ function installer(origine, premier) {
 /* sans 3D : des pochettes fixes, en grille */
 function plat() { racine.classList.remove("trois-d"); racine.classList.add("plat"); if (accueil) { accueil.finir(); accueil = null; } scene = null; }
 
+/* ================================================================== les ondes de l'arrivée : des anneaux de couleur au grain d'aérographe, qui partent du disque */
+function faireOndes(toile, centre) {
+  const g = toile.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" }); if (!g) { toile.remove(); return { finir() {} }; }
+  const rvb = h => "vec3(" + [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4)).join(",") + ")";
+  /* chaque anneau : la couleur de son bord, puis celle vers laquelle il se dissout */
+  const paires = [["#e4261b", "#f2a33d"], ["#f28dbb", "#e4261b"], ["#2f5fb3", "#9ccbf0"], ["#f2b33d", "#f28dbb"], ["#6b2fa0", "#ee5f9c"]];
+  const champ = "vec3(" + getComputedStyle(racine).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(x => (x / 255).toFixed(4)).join(",") + ")";
+  const src = [[g.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"], [g.FRAGMENT_SHADER, `precision highp float; uniform vec3 c; uniform float t,f,k;
+    float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+    void main(){ vec2 d=gl_FragCoord.xy-c.xy; float r=length(d)/c.z, w=1./c.z; if(r<f){ gl_FragColor=vec4(${champ},1.); return; }
+      float a=t-r/.60, n=floor(a), e=a-n, i=mod(n,${paires.length}.), g=h(floor(gl_FragCoord.xy/k)); vec3 A=vec3(0.),B=vec3(0.);
+      ${paires.map(([x, y], i) => `if(i>${i - .5}&&i<${i + .5}){A=${rvb(x)};B=${rvb(y)};}`).join("")}
+      float m=smoothstep(.12,1.02,e); vec3 o=mix(A,B,mix(m,step(g,m),.62)); gl_FragColor=vec4(o+(g-.5)*.05,1.); }`]];
+  const P = g.createProgram(); for (const [t, s] of src) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); g.attachShader(P, o); } g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) { toile.remove(); return { finir() {} }; }
+  g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(P, 0, "p"); g.vertexAttribPointer(g.getAttribLocation(P, "p"), 2, g.FLOAT, false, 0, 0);
+  const u = n => g.getUniformLocation(P, n), uc = u("c"), ut = u("t"), uf = u("f"), uk = u("k"); let t = 1.35, elan = 1, avant = 0, fin = 0, duree = 1, dpr = 1, larg = 0, haut = 0, S = 1, cx = 0, cy = 0;
+  const tailler = () => { dpr = Math.min(devicePixelRatio || 1, 1.25); larg = toile.clientWidth; haut = toile.clientHeight; toile.width = larg * dpr; toile.height = haut * dpr; g.viewport(0, 0, toile.width, toile.height);
+    S = centre.offsetWidth; cx = centre.offsetLeft + S / 2; cy = centre.offsetTop + S / 2; g.uniform3f(uc, cx * dpr, toile.height - cy * dpr, S * dpr); g.uniform1f(uk, Math.max(1, Math.round(dpr * 1.2))); };
+  const image = n => {
+    if (!toile.isConnected) { removeEventListener("resize", surTaille); g.getExtension("WEBGL_lose_context")?.loseContext(); return; }
+    const dt = Math.min(.05, avant ? (n - avant) / 1000 : 0); avant = n; if (toile.clientWidth !== larg || toile.clientHeight !== haut) tailler();
+    elan *= Math.exp(-dt * 1.7); const x = fin ? borne((n - fin) / duree, 0, 1) : 0; t += dt * (.2 + 1.5 * elan + 1.6 * x);
+    g.uniform1f(ut, t); g.uniform1f(uf, x ? (.12 + .88 * x * x) * Math.hypot(larg / 2 + Math.abs(larg / 2 - cx), haut / 2 + Math.abs(haut / 2 - cy)) * 1.02 / S : 0); g.drawArrays(g.TRIANGLES, 0, 3);
+    if (x >= 1) return setTimeout(() => requestAnimationFrame(image), 2000);   /* l'écran est à la couleur de l'accueil : plus rien à dessiner, la mémoire est rendue ensuite */
+    if (!calme()) requestAnimationFrame(image);
+  };
+  const surTaille = () => { if (calme()) requestAnimationFrame(image); }; addEventListener("resize", surTaille); tailler(); requestAnimationFrame(image);
+  return { finir(ms) { duree = ms; fin = performance.now(); } };
+}
+
 /* ================================================================== le concert : on arrive devant la scène, l'accueil attend derrière */
-let enConcert = racine.classList.contains("au-concert") ? 1 : 0;   /* 1 : devant la scène, 2 : le DJ monte et le disque s'ouvre, 0 : fini */
+let enConcert = racine.classList.contains("au-concert") ? 1 : 0;   /* 1 : devant la scène, 2 : la pochette rejoint l'accueil, 0 : fini */
 {
   const c = $(".concert"), derriere = [$(".evitement"), $(".barre"), $("main"), $(".pied")];
   if (c && enConcert) {
@@ -435,13 +465,27 @@ let enConcert = racine.classList.contains("au-concert") ? 1 : 0;   /* 1 : devant
     const finir = () => {
       if (!enConcert) return; enConcert = 0; c.remove(); inerte(false); racine.classList.remove("au-concert"); barreCouleur.content = champ; scrollTo({ top: 0, behavior: "instant" });
       removeEventListener("wheel", molette); removeEventListener("touchstart", pose); removeEventListener("touchmove", glisse); removeEventListener("keydown", touche);
-      if (scene && accueil && !calme()) scene.rot = scene.rotCible - 1.9;   /* l'anneau de pochettes arrive en tournant */
+      if (!calme()) { if (scene && accueil) scene.entrer(); $(".barre").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 250, fill: "backwards" }); }
       if (scene) { scene.pause = false; scene.reveiller(); } const m = $("main"); m.classList.add("arrive"); setTimeout(() => m.classList.remove("arrive"), 1600); m.focus({ preventScroll: true }); relancer();
+    };
+    const pochette = $(".concert-pochette", c), objet = $(".concert-objet", c), ondes = faireOndes($(".concert-ondes", c), pochette);
+    /* la pochette se penche un peu vers la souris */
+    c.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || calme() || enConcert !== 1) return; objet.style.setProperty("--ry", (e.clientX / innerWidth - .5) * 16 + "deg"); objet.style.setProperty("--rx", (.5 - e.clientY / innerHeight) * 12 + "deg"); });
+    /* la couleur de l'accueil part du disque et gagne tout l'écran ; la pochette rejoint la place exacte de celle de devant, se retourne, et les autres se déploient */
+    const ouvrir = async () => {
+      const L = c.clientWidth, H = c.clientHeight, S0 = Math.min(L * .72, H * .54); pochette.getAnimations().forEach(x => x.finish()); const B = pochette.getBoundingClientRect();
+      const a = scene && accueil ? scene.poserAffiche() : { l: (L - S0) / 2, t: (H - S0) / 2, s: S0 };
+      const ici = `translate(${a.l + a.s / 2 - B.left - B.width / 2}px,${a.t + a.s / 2 - B.top - B.height / 2}px)`, k = `scale(${a.s / B.width})`;
+      ondes.finir(760);
+      await pochette.animate([{ transform: "none" }, { transform: `${ici} ${k}` }], { duration: 900, easing: "cubic-bezier(.7,0,.36,1)", fill: "forwards" }).finished;
+      if (!a.D) return pochette.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).finished;
+      scene.pause = false; scene.reveiller(); const p = `${ici} perspective(${a.D}px)`;
+      return pochette.animate([{ transform: `${p} rotateY(0deg) ${k}` }, { transform: `${p} rotateY(90deg) ${k}` }], { duration: 300, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" }).finished;
     };
     const commencer = async geste => {
       if (enConcert !== 1) return; enConcert = 2; if (navigator.userActivation?.hasBeenActive ?? !geste) jouerVideo(musique.infos);   /* le concert commence en musique (un simple défilement n'autorise pas le son) */
       if (calme()) return finir();
-      if (scene) { scene.pause = false; scene.reveiller(); } c.classList.add("joue"); await attendre(1350); c.classList.add("ouvre"); await attendre(720); finir();
+      c.classList.add("joue"); try { await ouvrir(); } finally { finir(); }
     };
     /* faire défiler, glisser ou appuyer sur une flèche commence aussi le concert */
     let y0 = 0; const molette = e => { if (e.deltaY > 0 && !e.ctrlKey) commencer(true); }, pose = e => (y0 = e.touches[0].clientY), glisse = e => { if (e.touches.length === 1 && y0 - e.touches[0].clientY > 40) commencer(true); };
