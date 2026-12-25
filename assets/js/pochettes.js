@@ -37,7 +37,7 @@ export default {
 "album": 1,
 "url": "ia.html",
 "num": "03",
-"info": "4 projets IA · 4 en cours",
+"info": "4 projets IA · 3 en cours",
 "champ": "#7d1a1d",
 "encre": "#eeeae6",
 "papier": "#ffebe9",

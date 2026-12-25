@@ -974,11 +974,11 @@ def page_ia():
   <p class="intro">Les outils changent tous les mois. Plutôt que de suivre de loin, l'apprentissage passe par la pratique, sur des projets personnels : chacun sert à tester une compétence encore nouvelle.</p>
   <ul class="atelier">
     <li><h3><span>Skills</span> Écrire des méthodes réutilisables</h3>
-      <p>Une skill est une fiche de méthode qu'un agent IA relit avant de travailler. Le Stagiaire SCP a les siennes : la charte, la liste des sujets, les étapes de production et de publication. Chaque épisode suit ainsi le même cadre, quel que soit le jour de son lancement.</p></li>
+      <p>Une skill est une fiche de méthode qu'un agent IA relit avant de travailler. Le Stagiaire SCP avait les siennes : la charte, la liste des sujets, les étapes de production et de publication. Chaque épisode suivait ainsi le même cadre, quel que soit le jour de son lancement.</p></li>
     <li><h3><span>Agents</span> Découper le travail comme pour une équipe</h3>
-      <p>Sur Le Stagiaire SCP, toute la chaîne est déléguée à Claude Code : écrire le script en français et en anglais, générer la voix, les sous-titres et la miniature, puis publier sur TikTok, Instagram et YouTube. Le vrai travail est en amont : découper, dire précisément ce qui est attendu, puis contrôler le résultat.</p></li>
+      <p>Sur Le Stagiaire SCP, toute la chaîne était déléguée à Claude Code : écrire le script en français et en anglais, générer la voix, les sous-titres et la miniature, puis publier sur TikTok, Instagram et YouTube. Le vrai travail était en amont : découper, dire précisément ce qui est attendu, puis contrôler le résultat.</p></li>
     <li><h3><span>Automatisations</span> Garder du temps pour les choix</h3>
-      <p>Au lieu de passer des journées à monter des vidéos, le PC reste allumé une heure le soir : des tâches planifiées publient les épisodes, répondent aux commentaires et notent les SCP les plus demandés par les abonnés. Le temps gagné sert à ce qui demande du jugement.</p></li>
+      <p>Toujours sur Le Stagiaire SCP, au lieu de passer des journées à monter des vidéos, le PC restait allumé une heure le soir : des tâches planifiées publiaient les épisodes, répondaient aux commentaires et notaient les SCP les plus demandés par les abonnés. Le temps gagné servait à ce qui demande du jugement.</p></li>
   </ul>
   <p class="prochaine"><strong>Prochaine étape :</strong> créer mes propres sous-agents, apprendre à utiliser des API et automatiser d'autres tâches.</p>
 </section>
