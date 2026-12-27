@@ -150,8 +150,13 @@ CIRES = {
     "sae-1-05-escape-game": "#150708", "sae-1-06-controverse": "#1f5c2c", "sae-2-01-dominion": "#ead7a6", "sae-2-02-attracteurs": "#2c4394",
     "sae-2-03-reseau-coworking": "#f49bc6", "sae-2-04-exploitation-bd": "#0f7479", "sae-2-05-festival": "#74b9ff", "sae-2-06-ateliers-043": "#7a4014",
     "sae-3-01-break-the-code": "#e6b04c", "serveur-cobblemon": "#9b3126", "the-cursed-commerce": "#ffb765", "valgames": "#17253f",
+    "mutation-lab": "#1259dc",
 }
 FONDS = {"code-game-jam-2026": (240, .31, .075)}   # le ciel de nuit de la jaquette (teinte, clarté, saturation)
+
+
+# projets ajoutés après coup : leur fond est choisi à la main, pour ne pas décaler les couleurs des autres
+AJOUTS = {"mutation-lab": (62, .77, .17)}   # l'orange de l'icône du jeu
 
 
 def texte_en_rond(texte, rayon, corps):
@@ -175,7 +180,7 @@ def texte_en_rond(texte, rayon, corps):
 
 def palettes_projets():
     out, precedente = {}, None
-    for i, r in enumerate(C.REALISATIONS):
+    for i, r in enumerate(x for x in C.REALISATIONS if x["slug"] not in AJOUTS):
         h = teinte_image(visuel(r)) if visuel(r) else None
         if h is None:
             h = (i * 137.5 + 40) % 360
@@ -188,6 +193,8 @@ def palettes_projets():
         if r["slug"] in FONDS:
             out[r["slug"]] = palette(*FONDS[r["slug"]], h)
         out[r["slug"]]["a1"] = CIRES[r["slug"]]
+    for cle, (h, L, c) in AJOUTS.items():
+        out[cle] = palette(h, L, c, h) | {"a1": CIRES[cle]}
     return out
 
 
@@ -541,7 +548,7 @@ def fiche(r, prec, suiv):
         liens = '<p class="actions">' + " ".join(f'<a class="bouton" href="{u}" target="_blank" rel="noopener">{l} {icone("externe")}</a>' for l, u in r["liens"]) + "</p>"
     if r.get("reseaux"):
         liens += '<ul class="reseaux" aria-label="Les comptes du projet">' + "".join(
-            f'<li><a href="{u}" target="_blank" rel="noopener" aria-label="{plat} ({lang})">{icone(ic)}<span>{lang}</span></a></li>' for ic, plat, lang, u in r["reseaux"]) + "</ul>"
+            f'<li><a href="{u}" target="_blank" rel="noopener" aria-label="{plat if lang == plat else f"{plat} ({lang})"}">{icone(ic)}<span>{lang}</span></a></li>' for ic, plat, lang, u in r["reseaux"]) + "</ul>"
     preuves = ""
     if r.get("video"):
         v, yt = r["video"], B.id_youtube(r["video"]["yt"])

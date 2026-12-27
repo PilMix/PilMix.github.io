@@ -732,7 +732,7 @@ def page_presentation():
 <section class="bloc bloc-ia" aria-labelledby="titre-iaa">
   <div class="bloc-ia-texte">
     <h2 id="titre-iaa">L'IA comme équipe de production</h2>
-    <p>J'utilise l'IA comme un collaborateur à diriger : le cadrage, les vérifications et les décisions restent humains. De là sont nés des projets comme des vidéos bilingues publiées sur les réseaux, le jeu Roblox « LAST-STOP », mon jeu perso « The Cursed Commerce » et, en premier essai, mon site de mini-jeux « ValGames ».</p>
+    <p>J'utilise l'IA comme un collaborateur à diriger : le cadrage, les vérifications et les décisions restent humains. De là sont nés des projets comme des vidéos bilingues publiées sur les réseaux, les jeux Roblox « LAST-STOP » et « Mutation Lab », mon jeu perso « The Cursed Commerce » et, en premier essai, mon site de mini-jeux « ValGames ».</p>
     <a class="lien-fleche" href="ia.html">Les projets IA et la méthode {icone('fleche')}</a>
   </div>
   <img src="assets/img/ia-scp-cellule.webp" alt="Le stagiaire SCP devant une cellule de confinement, image d'un épisode" width="380" height="676" loading="lazy">
