@@ -552,8 +552,8 @@ def fiche(r, prec, suiv):
     preuves = ""
     if r.get("video"):
         v, yt = r["video"], B.id_youtube(r["video"]["yt"])
-        preuves += (f'<figure class="film"><div class="film-cadre"><a class="film-lien" href="https://www.youtube.com/watch?v={yt}" data-yt="{yt}" data-titre="{plain(v["titre"])}" target="_blank" rel="noopener" aria-label="Lire la vidéo : {plain(v["titre"])}">'
-                    f'{img(v["affiche"], "", rr)}<span class="film-touche" aria-hidden="true">{icone("lecture")} Voir le trailer</span></a></div>'
+        preuves += (f'<figure class="film{" film-haut" if v.get("verticale") else ""}"><div class="film-cadre"><a class="film-lien" href="https://www.youtube.com/watch?v={yt}" data-yt="{yt}" data-titre="{plain(v["titre"])}" target="_blank" rel="noopener" aria-label="Lire la vidéo : {plain(v["titre"])}">'
+                    f'{img(v["affiche"], "", rr)}<span class="film-touche" aria-hidden="true">{icone("lecture")} {v.get("bouton", "Voir le trailer")}</span></a></div>'
                     f'<figcaption>{t(v["legende"])} <small>Vidéo YouTube, chargée seulement si vous cliquez.</small></figcaption></figure>')
     tailles = [Image.open(SITE / "assets/img" / f).size for f, _ in r["preuves"]]
     formes = ["haute" if h > w * 1.15 else "large" if w > h * 1.9 else "" for w, h in tailles]
