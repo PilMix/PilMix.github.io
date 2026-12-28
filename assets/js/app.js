@@ -247,6 +247,9 @@ function lecteurYT(id, titre, pilote, lancer = true) {
   const f = document.createElement("iframe"); f.src = `${YT}/embed/${encodeURIComponent(id)}?${lancer ? "autoplay=1&" : ""}rel=0&playsinline=1${pilote ? "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) : ""}`; f.title = "Vidéo YouTube : " + titre;
   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin"; return f;
 }
+function lecteurFichier(url, titre) {   /* vidéo hébergée sur le site */
+  const v = document.createElement("video"); v.src = url; v.controls = v.autoplay = v.playsInline = true; v.tabIndex = 0; v.setAttribute("aria-label", titre); return v;
+}
 function jouerVideo(d, debut) {   /* debut : reprendre le morceau à zéro */
   musique.arreter(); fermerFilm(); clearTimeout(carte.choix); const avant = carte.tous.get(carte.id); carte.id = carte.cle(d); if (avant && avant.k !== carte.id) { avant.lu = false; carte.dire(avant, "pause"); }
   const c = carte.montrer(d); carte.envie = true; carte.joue = false; c.lu = false; if (debut) carte.dire(c, "seekTo", 0); carte.dire(c, "play");
@@ -364,7 +367,7 @@ async function aller(url, { retour = false, y = null, lien = null } = {}) {
 }
 document.addEventListener("click", e => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const a = e.target.closest("a[href]"); if (!a) return;
-  if (a.matches(".film-lien")) { e.preventDefault(); musique.arreter(); fermerVideo(); fermerFilm(); film = { cadre: a.parentNode, lien: a }; const f = lecteurYT(a.dataset.yt, a.dataset.titre); film.cadre.replaceChildren(f); f.focus(); return; }
+  if (a.matches(".film-lien")) { e.preventDefault(); musique.arreter(); fermerVideo(); fermerFilm(); film = { cadre: a.parentNode, lien: a }; const f = a.dataset.yt ? lecteurYT(a.dataset.yt, a.dataset.titre) : lecteurFichier(a.href, a.dataset.titre); film.cadre.replaceChildren(f); f.focus(); return; }
   if (a.matches(".zoom")) { e.preventDefault(); agrandir(a); return; }
   const u = interne(a); if (!u) return;
   if (chemin(u) === ici) { e.preventDefault(); fermerMenu(); const c = cible(u); if (c) { retenir(); history.pushState(null, "", u.href); c.scrollIntoView({ behavior: calme() ? "instant" : "smooth" }); if (!c.hasAttribute("tabindex")) c.tabIndex = -1; c.focus({ preventScroll: true }); } else scrollTo({ top: 0, behavior: calme() ? "instant" : "smooth" }); return; }

@@ -269,11 +269,9 @@ figcaption{margin-top:.8rem;line-height:1.45;max-width:62ch;font-size:1.05rem}
 figcaption small{display:block;color:var(--plume2);font-size:1rem}
 .preuve-vide{grid-column:1/-1;max-width:62ch}
 .film-cadre{aspect-ratio:16/9;width:100%;background:var(--plume);border-radius:4px;overflow:hidden;max-width:66rem}
-.film-cadre iframe,.film-lien,.film-lien img{display:block;width:100%;height:100%;border:0;object-fit:cover}
+.film-cadre :is(iframe,video),.film-lien,.film-lien img{display:block;width:100%;height:100%;border:0;object-fit:cover}
 .film-lien{position:relative}
 .film-touche{position:absolute;left:1.2rem;bottom:1.2rem;display:flex;align-items:center;gap:.6rem;background:var(--champ);color:var(--encre);padding:.75rem 1.3rem;border-radius:99px;font-weight:700}
-.film-haut .film-cadre{aspect-ratio:9/16;max-width:24rem}
-@media (min-width:861px){.preuves .film-haut{grid-column:span 5;grid-row:span 2}.film-haut .film-cadre{max-width:none}.film-haut~figure:not(.large,.haute){grid-column:span 7}}
 .code pre{overflow:auto;max-height:34rem;padding:1.4rem 1.6rem;border-radius:6px;background:var(--plume);color:var(--papier);font:400 .97rem/1.6 ui-monospace,"DejaVu Sans Mono",Menlo,monospace;tab-size:4}
 .reseaux{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
 .reseaux a{display:flex;align-items:center;gap:.45rem;padding:.5rem .9rem;border:2px solid;border-radius:99px;text-decoration:none;font-weight:600;line-height:1.2}

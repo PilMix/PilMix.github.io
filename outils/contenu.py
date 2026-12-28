@@ -818,8 +818,8 @@ try {
             "<strong>Promotion :</strong> un compte TikTok et une chaîne YouTube en anglais, avec des vidéos réalisées par Claude.",
         ],
         "contribution": "Les idées, les règles du jeu, les choix et les tests : tout sauf l'écriture du code, confiée à Claude Code. Rien n'est gardé sans avoir été relu et essayé.",
-        "video": {"yt": "https://youtu.be/jsvwmXCj1GE", "titre": "J'ai mélangé un poulet et un requin", "affiche": "mutation-lab-video.webp",
-                  "legende": "La première vidéo de promotion, publiée le 27 décembre 2026 : un poulet et un requin donnent un Sharkicken.", "bouton": "Voir la vidéo", "verticale": True},
+        "video": {"fichier": "mutation-lab.mp4", "titre": "La bande-annonce de Mutation Lab", "affiche": "mutation-lab-trailer.webp",
+                  "legende": "La bande-annonce de la page Roblox du jeu : attraper des animaux, fusionner leur ADN, découvrir les mutations."},
         "preuves": [
             ("mutation-lab-labo.webp", "Dans le jeu, en version anglaise : mon laboratoire et les ADN à ramasser devant."),
             ("mutation-lab-place.webp", "Illustration de promotion créée avec ChatGPT : la place centrale, les biomes et quatre créatures."),

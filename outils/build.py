@@ -551,10 +551,15 @@ def fiche(r, prec, suiv):
             f'<li><a href="{u}" target="_blank" rel="noopener" aria-label="{plat if lang == plat else f"{plat} ({lang})"}">{icone(ic)}<span>{lang}</span></a></li>' for ic, plat, lang, u in r["reseaux"]) + "</ul>"
     preuves = ""
     if r.get("video"):
-        v, yt = r["video"], B.id_youtube(r["video"]["yt"])
-        preuves += (f'<figure class="film{" film-haut" if v.get("verticale") else ""}"><div class="film-cadre"><a class="film-lien" href="https://www.youtube.com/watch?v={yt}" data-yt="{yt}" data-titre="{plain(v["titre"])}" target="_blank" rel="noopener" aria-label="Lire la vidéo : {plain(v["titre"])}">'
-                    f'{img(v["affiche"], "", rr)}<span class="film-touche" aria-hidden="true">{icone("lecture")} {v.get("bouton", "Voir le trailer")}</span></a></div>'
-                    f'<figcaption>{t(v["legende"])} <small>Vidéo YouTube, chargée seulement si vous cliquez.</small></figcaption></figure>')
+        v = r["video"]
+        if v.get("fichier"):   # vidéo hébergée sur le site
+            adresse, yt, note = f'{rr}assets/video/{v["fichier"]}', "", "Vidéo chargée seulement si vous cliquez."
+        else:
+            yt = B.id_youtube(v["yt"])
+            adresse, yt, note = f"https://www.youtube.com/watch?v={yt}", f' data-yt="{yt}"', "Vidéo YouTube, chargée seulement si vous cliquez."
+        preuves += (f'<figure class="film"><div class="film-cadre"><a class="film-lien" href="{adresse}"{yt} data-titre="{plain(v["titre"])}" target="_blank" rel="noopener" aria-label="Lire la vidéo : {plain(v["titre"])}">'
+                    f'{img(v["affiche"], "", rr)}<span class="film-touche" aria-hidden="true">{icone("lecture")} Voir le trailer</span></a></div>'
+                    f'<figcaption>{t(v["legende"])} <small>{note}</small></figcaption></figure>')
     tailles = [Image.open(SITE / "assets/img" / f).size for f, _ in r["preuves"]]
     formes = ["haute" if h > w * 1.15 else "large" if w > h * 1.9 else "" for w, h in tailles]
     seules = [i for i, x in enumerate(formes) if not x and formes[i + 1:i + 2] != ["haute"]]
