@@ -513,7 +513,7 @@ def presentation():
     s = B.page_presentation()
     pp = [p for p in re.findall(r"<p\b.*?</p>", nettoyer(inter(s, "titre-pres")), flags=re.S) if "<a" not in p]
     ors = re.findall(r"<dt>.*?</svg>(.*?)</dt><dd>(.*?)</dd>", s, flags=re.S)
-    assert len(pp) == 2 and len(ors) == 3
+    assert len(pp) == 3 and len(ors) == 3
     disques = "".join(f'<li><span class="or" aria-hidden="true"></span><div><h3>{a}</h3><p>{b}</p></div></li>' for a, b in ors)
     ia = re.search(r'id="titre-iaa">(.*?)</h2>\s*(<p>.*?</p>)', s, flags=re.S)
     corps = tete("En quelques mots", intro_de(s), "presentation") + '<div class="feuille">' + \
@@ -582,7 +582,7 @@ def fiche(r, prec, suiv):
         section("h-fait", "Ce qui a été réalisé", f'<div class="volets"><div><h3>{volets[0]}</h3><ul>{li(r["technique"])}</ul></div><div><h3>{volets[1]}</h3><ul>{li(r["gestion"])}</ul></div></div>') + \
         f'<section class="part-champ contribution" aria-labelledby="h-contrib"><h2 id="h-contrib">Ma contribution</h2><p>{t(r["contribution"])}</p></section>' + \
         (f'<section class="part part-large" aria-labelledby="h-preuves"><h2 id="h-preuves">Preuves</h2><div class="preuves preuves-{min(nb, 4)}">{preuves}</div></section>' if preuves else "") + \
-        section("h-ac", "Compétences travaillées", f'<ul class="ac">{li(sorted(r["ac"]))}</ul>') + \
+        section("h-ac", "Compétences travaillées", f'<ul class="ac">{li(sorted(r["ac"]))}</ul><p class="capable">{t(r["capable"])}</p>') + \
         section("h-retiens", "Ce que j'en retiens", f'<div class="volets retiens"><div><h3>{retiens[0]}</h3><p>{t(r["retiens_tech"])}</p></div><div><h3>{retiens[1]}</h3><p>{t(r["retiens_humain"])}</p></div></div>') + "</div></article>"
     corps += suite(suiv["slug"] if suiv else "ia", rr, prec)
     return page(f"realisations/{r['slug']}.html", f"{plain(r['titre'])} · {ID['nom']}", plain(r["resume"]), corps, r["slug"], PROJETS[r["slug"]], rr, "realisations.html", SON_CAT[r["cat"]], "p-fiche")

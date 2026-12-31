@@ -707,6 +707,7 @@ def page_presentation():
   <div class="presentation-texte">
     <p>Je m'appelle Valentin, j'ai 20 ans. Issu d'un bac STI2D option SIN, je suis entré en BUT Informatique à Montpellier-Sète en 2024. Depuis le collège, j'ai toujours été aux commandes des projets de groupe : organiser, répartir le travail et mener une équipe jusqu'à un résultat concret sont des compétences que j'ai pu développer. J'ai été délégué de classe pendant 9 ans, du collège au BUT, et c'est cette envie de mêler technique et management qui m'a guidé vers le parcours IAMSI.</p>
     <p>Je suis ponctuel, rigoureux et adaptable, avec une expérience de terrain : pendant deux étés, j'ai géré le parc informatique des écoles et de la mairie, et conçu une interface de supervision du réseau de la ville. En dehors des cours, je compose sur FL Studio, je fais du montage vidéo, je pratique le handball depuis 14 ans et je joue beaucoup à GeoGuessr.</p>
+    <p>Mon projet : faire ma 3e année de BUT en alternance, puis poursuivre en master. J'hésite encore entre le jeu vidéo, les bases de données et la gestion.</p>
     <p class="liens-suite"><a class="lien-fleche" href="parcours.html">Parcours, compétences et projet {icone('fleche')}</a>
     <a class="lien-fleche" href="passions.html">Toutes les passions {icone('fleche')}</a></p>
   </div>
@@ -928,7 +929,7 @@ def page_parcours():
   <div class="texte-courant">
     <p><strong>À court terme :</strong> effectuer la 3e année de BUT en alternance et obtenir le diplôme.</p>
     <p><strong>À moyen terme :</strong> le parcours IAMSI prépare aux métiers d'intégrateur d'applications, d'assistant chef de projet et de Product Owner. Une direction qui correspond au profil : rester proche de la technique tout en coordonnant les équipes, les utilisateurs et les prestataires. Les meilleurs résultats obtenus sont d'ailleurs en conduite de projet et en bases de données.</p>
-    <p><strong>Après le BUT :</strong> poursuivre en master. La spécialité reste à choisir.</p>
+    <p><strong>Après le BUT :</strong> poursuivre en master. J'hésite encore entre trois voies : le jeu vidéo, les bases de données ou la gestion.</p>
   </div>
 </section>
 
@@ -948,7 +949,7 @@ def page_parcours():
 <section class="bloc cv" aria-labelledby="h-cv">
   <div>
     <h2 id="h-cv">Le CV</h2>
-    <p>Version à jour, au format PDF. Formations, expériences, projets académiques et compétences, sur une page.</p>
+    <p>Version à jour, au format PDF. Formations, expériences, bénévolat et compétences, sur une page.</p>
     <p class="actions"><a class="bouton bouton-route" href="{ID['cv']}" download>{icone('pdf')} Télécharger le CV</a>
     <a class="bouton" href="{ID['cv']}" target="_blank" rel="noopener">Ouvrir dans le navigateur {icone('externe')}</a></p>
   </div>
