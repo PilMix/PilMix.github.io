@@ -127,8 +127,13 @@ def visuel(r):
     return r.get("vignette") or (r["preuves"][0][0] if r["preuves"] else "")
 
 
+# images changées après coup : la couleur reste calculée sur l'ancienne, pour ne pas décaler celles des autres
+TEINTE_DE = {"last-stop-monstre.webp": "last-stop-train.webp"}
+
+
 def teinte_image(f):
     """Teinte dominante d'une image : ses pixels saturés, pondérés."""
+    f = TEINTE_DE.get(f, f)
     im = Image.open(SITE / "assets/img" / f).convert("RGB").resize((48, 48))
     seaux = [0.0] * 36
     for px in im.get_flattened_data():

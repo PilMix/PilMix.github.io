@@ -916,7 +916,7 @@ try {
     },
     {
         "slug": "jeu-roblox",
-        "vignette": "last-stop-train.webp",
+        "vignette": "last-stop-monstre.webp",
         "cat": "ia",
         "titre": "LAST-STOP",
         "sous_titre": "Jeu d'horreur Roblox développé en duo, en pilotant l'IA",
@@ -945,6 +945,7 @@ try {
         ],
         "contribution": "Le rôle de manager : guider l'IA dans les décisions, apporter les idées, fixer les étapes, choisir les musiques. Claude Code écrit le code Luau à partir de ces consignes.",
         "preuves": [
+            ("last-stop-monstre.webp", "Le monstre en 3D, posé sur le wagon."),
             ("last-stop-train.webp", "Les deux wagons immobilisés sur le pont, de nuit, dans la première version du jeu."),
             ("last-stop-croquis.webp", "Mon croquis du monstre posé sur le wagon, point de départ de son design."),
         ],
