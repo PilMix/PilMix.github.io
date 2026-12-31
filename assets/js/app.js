@@ -107,7 +107,7 @@ addEventListener("resize", () => {
 /* ================================================================== musique : des boucles calées entre elles, fondues d'une page à l'autre */
 const lecteur = $(".lecteur");
 const musique = {
-  ctx: null, joue: false, piste: null, tampons: {}, bandes: new Uint8Array(32), depart: 0, volume: +(memoire.lire("volume") ?? 60),
+  ctx: null, joue: false, piste: null, tampons: {}, bandes: new Uint8Array(32), depart: 0, volume: +(memoire.lire("volume") ?? 25),
   actif() { return this.joue && !!this.piste; },
   anime() { return this.actif() || carte.joue; },
   infos: null,

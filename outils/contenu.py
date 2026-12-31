@@ -823,10 +823,10 @@ try {
         "video": {"fichier": "mutation-lab.mp4", "titre": "La bande-annonce de Mutation Lab", "affiche": "mutation-lab-trailer.webp",
                   "legende": "La bande-annonce de la page Roblox du jeu : attraper des animaux, fusionner leur ADN, découvrir les mutations."},
         "preuves": [
-            ("mutation-lab-labo.webp", "Dans le jeu, en version anglaise : mon laboratoire et les ADN à ramasser devant."),
+            ("mutation-lab-ville.webp", "La place et ses laboratoires pendant l'événement Star Hunt, avec l'arène au fond."),
+            ("mutation-lab-expedition.webp", "L'entrée de l'expédition, au bout de la place, où l'on part attraper les animaux."),
             ("mutation-lab-place.webp", "Illustration de promotion créée avec ChatGPT : la place centrale, les biomes et quatre créatures."),
             ("mutation-lab-mutations.webp", "Neuf mutations, comparées sur les créatures dans Roblox Studio."),
-            ("mutation-lab-encyclopedie.webp", "L'encyclopédie : les espèces restent des silhouettes tant qu'elles ne sont pas découvertes (capture d'avant la V2.0)."),
         ],
         "ac": ["C1 · Développer des interfaces utilisateurs", "C5 · Lancer un nouveau projet"],
         "retiens_tech": "La technique peut aujourd'hui se faire en un claquement de doigts. Malgré ça, il faut relire, tester et faire des retours sur ce qui a été produit.",

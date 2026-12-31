@@ -404,7 +404,7 @@ def page(chemin, titre, desc, corps, cle, pal, r="", actif=None, son=None, class
       <ul class="morceaux" aria-labelledby="titre-morceaux">{morceaux(r)}</ul>
       <button type="button" class="bouton bouton-suivant" hidden>Morceau suivant {icone('fleche')}</button>
       <p class="reglages-source">Instrumentales sur SoundCloud et YouTube. Le lecteur est dans le pied de page.</p>
-      <label class="volume">Volume <input type="range" min="0" max="100" value="60"></label>
+      <label class="volume">Volume <input type="range" min="0" max="100" value="25"></label>
       <button type="button" class="bouton bouton-boucle">{icone('lecture')} <span>Boucle originale</span></button>
       <p class="reglages-boucle"></p>
       <p class="reglages-etat" role="status"></p>
