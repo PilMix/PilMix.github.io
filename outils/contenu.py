@@ -102,7 +102,7 @@ REALISATIONS = [
         "role": "Product Owner de l'équipe",
         "outils": ["Docker", "CTFd", "VPS Linux", "JavaScript", "GitLab", "Trello", "Story mapping"],
         "comp": ["C3", "C5", "C6", "C2"],
-        "vedette": True,
+        "vedette": 2,  # rang à la une
         "en_cours": True,
         "resume": "Concevoir et héberger notre propre compétition « Capture The Flag » : une plateforme qui gère équipes, défis, flags et classement.",
         "contexte": "Commande pédagogique du semestre 3 : livrer un site capable d'organiser un CTF, avec des épreuves couvrant le Web, les applications, les systèmes et les réseaux. Le projet avance en sprints notés, avec un dépôt GitLab suivi par l'enseignant et un backlog Trello. Le Sprint 0 servait à préparer l'environnement et à étudier l'existant avant d'écrire la moindre ligne de code.",
@@ -154,7 +154,7 @@ REALISATIONS = [
         "role": "Mise en place du projet, base de données, commandes",
         "outils": ["PHP 8", "PDO", "MariaDB (phpMyAdmin)", "Architecture MVC", "Autoloader PSR-4", "GitLab"],
         "comp": ["C1", "C4", "C6"],
-        "vedette": True,
+        "vedette": 3,  # rang à la une
         "en_cours": False,
         "resume": "Une boutique en ligne complète : catalogue, panier, comptes, commandes en transaction et espace d'administration.",
         "contexte": "Projet de la ressource R3.01 : réaliser un site e-commerce en PHP sans framework, en reprenant l'architecture vue en TD (contrôleur frontal, MVC, repositories génériques). Nous avons choisi de vendre des tomes de mangas. Le site est déployé sur le serveur web de l'IUT.",
@@ -310,7 +310,7 @@ try {
         "role": "World building",
         "outils": ["Unity", "Blender", "GitHub Desktop"],
         "comp": ["C1", "C5", "C6"],
-        "vedette": True,
+        "vedette": 4,  # rang à la une
         "vignette": "cgj25-logo.webp",
         "vignette_pos": "50% 70%",
         "en_cours": False,
@@ -579,7 +579,7 @@ try {
         "role": "Chef de projet",
         "outils": ["Trello", "Roue des émotions", "Site web du projet"],
         "comp": ["C5", "C6"],
-        "vedette": True,
+        "vedette": False,
         "en_cours": False,
         "resume": "Jouer tour à tour le client et le prestataire pour formaliser le cahier des charges d'un escape game.",
         "contexte": "Première SAÉ de gestion du BUT : rédiger une fiche prescripteur (en tant que client) puis une fiche concepteur (en tant que prestataire) pour l'escape game d'un autre groupe.",
@@ -823,7 +823,7 @@ try {
         "role": "Créateur : idées, règles, choix et tests",
         "outils": ["Roblox Studio", "Luau", "Rojo", "Claude Code", "ChatGPT", "Git / GitHub"],
         "comp": ["C1", "C5"],
-        "vedette": False,
+        "vedette": 1,  # rang à la une
         "en_cours": True,
         "resume": "Fusionner l'ADN de deux animaux pour créer des créatures improbables, les exposer dans son laboratoire et compléter sa collection. La V3.4 est sortie, avec neuf animaux à attraper dans quatre biomes et le vol d'ADN entre joueurs.",
         "contexte": "Un jeu Roblox multijoueur, sur PC et mobile, en français et en anglais. Chaque joueur possède un laboratoire : il ramasse ou achète de l'ADN, le mélange dans sa machine à fusion, puis expose ses créatures, qui rapportent de l'argent pour agrandir le labo. Un poulet et un requin donnent par exemple un Sharkicken. Projet personnel mené seul : Claude Code écrit le code, ChatGPT sert aux images et à la recherche d'idées.",
@@ -874,7 +874,7 @@ try {
         "role": "Concepteur et pilote de la chaîne de production",
         "outils": ["Claude Code", "Python", "Synthèse vocale Chatterbox", "Git / GitHub", "Playwright", "TikTok · Instagram · YouTube"],
         "comp": ["C1", "C5", "C6"],
-        "vedette": True,
+        "vedette": 5,  # rang à la une
         "en_cours": False,
         "resume": "Un personnage de stagiaire qui découvre les créatures de l'univers SCP : vingt épisodes courts, un par jour, en français et en anglais, sur trois plateformes.",
         "contexte": "Projet personnel lancé pour apprendre à piloter une production entière avec l'IA. Univers, personnage et charte (structure d'épisode, voix, légendes, crédits) définis en amont. La chaîne a été automatisée à 100 % grâce à Claude Code : au lieu de passer des journées à monter des vidéos, il suffisait de laisser le PC allumé une heure le soir, et les tâches programmées s'exécutaient seules. Les vidéos sont aujourd'hui arrêtées et le dépôt est public. Mon rôle : cadrer, vérifier et décider. Un premier compte de vulgarisation, How It Really Works, avait été créé avant, sans être développé davantage.",

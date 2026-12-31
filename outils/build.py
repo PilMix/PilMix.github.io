@@ -519,7 +519,7 @@ def presentation():
     corps = tete("En quelques mots", intro_de(s), "presentation") + '<div class="feuille">' + \
         section("titre-pres", "Présentation", f'<div class="grand-texte">{"".join(pp)}</div><p class="renvois">{fleche("Parcours, compétences et projet", "parcours.html")} {fleche("Toutes les passions", "passions.html")}</p>', "part-ouverture") + \
         section("titre-rem", "Disques d'or", f'<ul class="ors">{disques}</ul>') + \
-        section("titre-ved", "Réalisations à la une", f'<ol class="singles etagere">{"".join(single(r) for r in C.REALISATIONS if r["vedette"])}</ol><p class="renvois">{fleche(f"Les {N} réalisations", "realisations.html")}</p>', "part-large") + \
+        section("titre-ved", "Réalisations à la une", f'<ol class="singles etagere">{"".join(single(r) for r in sorted((r for r in C.REALISATIONS if r["vedette"]), key=lambda r: r["vedette"]))}</ol><p class="renvois">{fleche(f"Les {N} réalisations", "realisations.html")}</p>', "part-large") + \
         f'<section class="part-champ duo-image" aria-labelledby="titre-iaa"><div><h2 id="titre-iaa">{ia.group(1)}</h2>{ia.group(2)}<p class="renvois">{fleche("Les projets IA et la méthode", "ia.html")}</p></div>{img("ia-scp-cellule.webp", "Le stagiaire SCP devant une cellule de confinement, image d’un épisode".replace("’", "&#39;"))}</section></div>' + suite(suivant("presentation"))
     return page("presentation.html", f"En quelques mots · {ID['nom']}", "Valentin Boubil en quelques mots : parcours, disques d'or, réalisations à la une et méthode avec l'IA.", corps, "presentation", ALBUMS["presentation"], son="presentation")
 
