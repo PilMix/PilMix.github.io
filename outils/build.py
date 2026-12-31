@@ -643,8 +643,10 @@ def apprentissage():
     blocs = ""
     for code, nom, niveau, acs in B.APPRENTISSAGE:
         lignes = "".join(f'<tr><th scope="row">{ac}</th><td>{re.sub(chr(32) + "class=.lien-trace.", "", B.traces(tr))} {t(note)}</td></tr>' for ac, tr, note in acs)
+        ce = "".join(f'<tr><th scope="row">{c}</th><td>{re.sub(chr(32) + "class=.lien-trace.", "", B.traces(tr))}</td></tr>' for c, tr in B.COMPOSANTES[code])
         blocs += (f'<section class="competence"><h3><b>{code}</b> {nom}</h3><p class="niveau">Niveau 2 : {niveau}</p>'
-                  f'<table><thead><tr><th scope="col">Apprentissage critique</th><th scope="col">Mise en pratique et traces</th></tr></thead><tbody>{lignes}</tbody></table></section>')
+                  f'<table><thead><tr><th scope="col">Apprentissage critique</th><th scope="col">Mise en pratique et traces</th></tr></thead><tbody>{lignes}</tbody></table>'
+                  f'<table class="composantes"><thead><tr><th scope="col">Composante essentielle</th><th scope="col">Comment je la mets en œuvre</th></tr></thead><tbody>{ce}</tbody></table></section>')
     notes, voies = dict(C.NOTES_BUT1), ""
     for code, (_, long) in C.COMPETENCES.items():
         pos, moy = C.POSITIONNEMENT_BUT1[code], float(notes[code].replace(",", "."))

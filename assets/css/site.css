@@ -321,6 +321,7 @@ figcaption small{display:block;color:var(--plume2);font-size:1rem}
 .competence h3 b{display:block;font-size:clamp(4rem,8vw,7.5rem);font-weight:900;line-height:.9;color:var(--lien);font-stretch:140%}
 .competence .niveau{grid-column:1;max-width:32ch}
 .competence table{grid-area:1/2/4/3;border-collapse:collapse;width:100%;text-align:left}
+.competence .composantes{grid-area:4/2/5/3;margin-top:clamp(1.5rem,3vw,2.5rem)}
 .competence thead th{font-weight:700;color:var(--plume2);font-size:1rem;padding:0 1.6rem .8rem 0}
 .competence tbody th,.competence td{vertical-align:top;padding:1.1rem 1.6rem 1.1rem 0;border-top:2px solid var(--papier2);line-height:1.45}
 .competence tbody th{width:42%;font-weight:700}
@@ -517,7 +518,7 @@ main.arrive .scene-qui,main.arrive .choix-titre,main.arrive .choix-desc,main.arr
   .groupe>h2{position:static}
   .volets,.regles{grid-template-columns:1fr}
   .preuves figure,.preuves .haute,.preuves-1 .haute{grid-column:1/-1}
-  .competence table{grid-area:auto}
+  .competence table,.competence .composantes{grid-area:auto}
   .etape,.lexique>div{grid-template-columns:1fr}
   .cv-apercu{max-width:15rem}
   .etape-ici{margin-inline:calc(-.7 * var(--marge));padding-inline:calc(.7 * var(--marge))}
@@ -535,7 +536,9 @@ main.arrive .scene-qui,main.arrive .choix-titre,main.arrive .choix-desc,main.arr
   .groupe .single a{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1rem;align-items:start}
   .groupe .single-texte{margin-top:0}
   .competence table,.competence tbody,.competence tr,.competence tbody th,.competence td{display:block;width:auto}
-  .competence thead{position:absolute;clip-path:inset(50%)}
+  .competence thead,.competence thead tr,.competence thead th{display:block;border:0;padding:0}
+  .competence thead th{padding-bottom:.6rem}
+  .competence thead th + th{position:absolute;clip-path:inset(50%)}
   .competence tr{border-top:2px solid var(--papier2);padding:1rem 0}
   .competence tbody th,.competence td{border:0;padding:0}
   .competence td{margin-top:.4rem}

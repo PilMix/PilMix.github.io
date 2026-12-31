@@ -1027,7 +1027,7 @@ APPRENTISSAGE = [
     ("C3", "Administrer des systèmes informatiques communicants complexes", "Déployer des services dans une architecture réseau", [
         ("Concevoir et développer des applications communicantes", "Ressource Programmation système (TD sockets), {{bots-discord|Bots Discord}} reliés aux API de Discord et de YouTube, et en amont le {{rover-lunaire|Rover lunaire (1re STI2D)}}, piloté depuis un smartphone en Bluetooth, et la {{harpe-laser|Harpe laser (Terminale SIN)}} sur carte Arduino.", ""),
         ("Utiliser des serveurs et des services réseaux virtualisés", "Docker et {{sae-3-01-break-the-code|CTFd (SAÉ 3.01)}} sur un VPS, {{serveur-cobblemon|Serveur Cobblemon}} sur Oracle Cloud.", ""),
-        ("Sécuriser les services et données d'un système", "Comptes nominatifs, root désactivé et accès SSH par clés sur le {{serveur-cobblemon|Serveur Cobblemon}}.", ""),
+        ("Sécuriser les services et données d'un système", "Comptes nominatifs et compte root désactivé sur le VPS de {{sae-3-01-break-the-code|Break The Code (SAÉ 3.01)}}, accès SSH par clés sur le {{serveur-cobblemon|Serveur Cobblemon}}.", ""),
     ]),
     ("C4", "Gérer des données de l'information", "Optimiser une base de données, interagir avec une application et mettre en œuvre la sécurité", [
         ("Optimiser les modèles de données de l'entreprise", "Schéma de la {{boutique-manga-php|Boutique de manga (PHP)}} : clés étrangères, contraintes UNIQUE et CHECK. Modèle de données de l'{{sae-2-04-exploitation-bd|exploitation d'une base (SAÉ 2.04)}}.", ""),
@@ -1036,6 +1036,29 @@ APPRENTISSAGE = [
         ("Manipuler des données hétérogènes", "Migration de fichiers CSV vers Oracle ({{sae-2-04-exploitation-bd|SAÉ 2.04}}).", ""),
     ]),
 ]
+
+
+# composantes essentielles : intitulés du référentiel national (V33), puis argument et traces
+COMPOSANTES = {
+    "C2": [
+        ("En formalisant et modélisant des situations complexes", "Pour les {{sae-2-02-attracteurs|attracteurs (SAÉ 2.02)}}, un jeu de stratégie devient un graphe orienté : chaque position est un sommet, chaque coup un arc. Les positions gagnantes se calculent alors au lieu de se deviner. Dans {{exige-gestion-entreprise|EXIGE}}, notre équipe a représenté le marché par un modèle pour comparer 32 256 combinaisons de décisions."),
+        ("En recensant les algorithmes et les structures de données usuels", "En Développement efficace, j'ai programmé en Java des algorithmes « diviser pour régner » : le flocon de von Koch et un arbre fractal, tous deux récursifs. En Cryptographie, j'ai écrit en Python l'algorithme d'Euclide étendu et le chiffrement de Vigenère."),
+        ("En s'appuyant sur des schémas de raisonnement", "Je pars d'un cas simple, puis je généralise. L'attracteur est défini de façon récursive, à partir des positions déjà gagnantes. Pour le {{sae-2-02-attracteurs|jeu de Marienbad}}, un tableau d'équilibre binaire donne le bon coup à chaque tour, et j'ai défendu ce raisonnement au tableau."),
+        ("En justifiant les choix et validant les résultats", "Dans le TP d'optimisation sous Oracle, j'ai ajouté un index et des vues matérialisées, puis comparé les plans d'exécution, le coût estimé et le temps des requêtes avant et après. Dans {{sae-2-01-dominion|Dominion (SAÉ 2.01)}}, ce sont les tests JUnit qui valident l'effet des cartes."),
+    ],
+    "C3": [
+        ("En sécurisant le système d'information", "Sur le VPS de {{sae-3-01-break-the-code|Break The Code (SAÉ 3.01)}}, chacun a son compte, root est désactivé et la plateforme est séparée des machines volontairement vulnérables. Sur le {{serveur-cobblemon|Serveur Cobblemon}}, l'accès se fait par clés SSH et une liste blanche filtre les joueurs."),
+        ("En appliquant les normes en vigueur et les bonnes pratiques architecturales et de sécurité", "Le réseau de l'{{sae-2-03-reseau-coworking|espace de coworking (SAÉ 2.03)}} sépare serveurs, imprimantes, postes fixes et visiteurs en quatre VLAN, filtrés par des listes de contrôle d'accès, avec un adressage privé et du NAT. Dans {{sae-3-01-break-the-code|Break The Code}}, les défis qui ont besoin d'un service tournent dans leurs propres conteneurs Docker."),
+        ("En offrant une qualité de service optimale", "Sur le {{serveur-cobblemon|Serveur Cobblemon}}, j'ai réglé la mémoire et le processeur alloués, puis suivi les performances et les logs pour garder un jeu fluide. À la {{mairie-saint-gely|mairie de Saint-Gély-du-Fesc}}, l'interface Zabbix que j'ai conçue devait montrer en un coup d'œil les équipements en panne ; elle n'a pas pu être terminée avant la fin du contrat."),
+        ("En assurant la continuité d'activité", "Pour le {{serveur-cobblemon|Serveur Cobblemon}}, je sauvegardais le monde et j'essayais les mods avant de les installer sur le vrai serveur. Mon {{bots-discord|Daily Music Bot}} enregistre l'ordre de passage dans un fichier : après un redémarrage, il reprend là où il en était."),
+    ],
+    "C4": [
+        ("En respectant les réglementations sur le respect de la vie privée et la protection des données personnelles", "En droit, sur un cas d'agence de voyages, j'ai appris à repérer les données personnelles, les droits des personnes et les obligations de l'entreprise (RGPD). Notre {{boutique-manga-php|boutique de mangas}} ne demande que le nom, le prénom, l'e-mail, un identifiant et un mot de passe, conservé haché, et chacun peut modifier ou supprimer son compte. Une limite reste à traiter : un compte qui a passé commande ne peut pas être supprimé. Il faudrait l'anonymiser."),
+        ("En respectant les enjeux économiques, sociétaux et écologiques de l'utilisation du stockage de données, ainsi que les différentes infrastructures (data centers, cloud, etc.)", "Pour héberger le {{serveur-cobblemon|Serveur Cobblemon}} et mes {{bots-discord|bots Discord}}, deux critères ont compté : le coût, et ne pas laisser un PC allumé en permanence. La {{sae-1-04-bdd-plongee|base du club de plongée (SAÉ 1.04)}} m'a fait analyser ce qu'apporte le passage du papier à une base centralisée, et la {{sae-1-06-controverse|controverse sur l'IA (SAÉ 1.06)}} m'a fait étudier les facteurs sociaux et écologiques d'une technologie."),
+        ("En s'appuyant sur des bases mathématiques", "Pour l'{{sae-2-04-exploitation-bd|exploitation d'une base (SAÉ 2.04)}}, les indicateurs remis à la direction reposent sur des statistiques : dispersion des moyennes par groupe et quartiles d'échec. Le {{sae-1-01-blackjack|Blackjack (SAÉ 1.01)}} m'avait déjà fait calculer des probabilités de tirage."),
+        ("En assurant la cohérence et la qualité", "Dans la {{boutique-manga-php|boutique de mangas}}, j'ai écrit la commande sous forme de transaction : si le stock manque, tout est annulé. Dans la {{sae-2-04-exploitation-bd|SAÉ 2.04}}, j'ai éliminé les doublons et bloqué les notes négatives par une contrainte. En PL/SQL, j'ai écrit des triggers, dont un qui refuse d'affecter un salarié à plus de trois équipes."),
+    ],
+}
 
 
 def traces(s, racine=""):
